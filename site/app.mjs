@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 // SPDX-License-Identifier: MIT
-const {copy} = JSON.parse(document.getElementById('page-data').textContent);
+const {copy} = JSON.parse(document.querySelector('script#page-data[type="application/json"]').textContent);
 const cards = [...document.querySelectorAll('.contributor-card')];
 const search = document.getElementById('search');
 const languageButton = document.getElementById('language');
@@ -295,6 +295,18 @@ if (lightbox) {
   });
 }
 
+if (location.hash.length > 1) {
+  const targetId = decodeURIComponent(location.hash.slice(1));
+  const targetEl = document.getElementById(targetId);
+  if (targetEl) {
+    const block = targetEl.closest('[data-lang-block]');
+    if (block && block.dataset.langBlock !== language) {
+      setLanguage(block.dataset.langBlock);
+    }
+    requestAnimationFrame(() => targetEl.scrollIntoView({block: 'start'}));
+  }
+}
+
 const tocSidebar = document.querySelector('.blog-toc-sidebar, .job-toc-sidebar');
 if (tocSidebar) {
   const tocLinks = [...tocSidebar.querySelectorAll('a[href^="#"]')];
@@ -308,7 +320,7 @@ if (tocSidebar) {
     });
     let current = visibleHeadings[0]?.id;
     for (const heading of visibleHeadings) {
-      if (heading.getBoundingClientRect().top <= 140) current = heading.id;
+      if (heading.getBoundingClientRect().top <= 165) current = heading.id;
     }
     for (const link of tocLinks) link.classList.toggle('is-active', link === linkById.get(current));
   };

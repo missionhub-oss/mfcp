@@ -15,6 +15,58 @@ const projectMatchers = [
   ['qemu', /\bqemu\b/i],
 ];
 
+export const TASK_TOPIC_TAGS = [
+  {
+    id: 'driver',
+    label: {zh: '驱动与外设', en: 'Drivers'},
+    pattern: /\b(?:driver|uart|spi|i2c|pwm|gpio|adc|saradc|rtc|watchdog|sdhci|sdio|usb|usbfs|udc|dma|gsdma|gzip|ivshmem|virtio|can|iso-?tp|pinctrl|pin\s+control|pin\s+multiplex|clock|reset|eeprom|sensor|peripheral)\b/i,
+  },
+  {
+    id: 'board-soc',
+    label: {zh: '板级与 SoC', en: 'Board & SoC'},
+    pattern: /\b(?:board|soc|machine|rock\s*5b|rk3588|k230|kendryte|spacemit|k3|musepi|allwinner|t153|ch32v307|bsp|dts|devicetree|overlay)\b/i,
+  },
+  {
+    id: 'arch-kernel',
+    label: {zh: '架构与内核', en: 'Arch & Kernel'},
+    pattern: /\b(?:arm64|aarch64|riscv|risc-v|x86-?64|cortex-[mar]|gic|gicv3|smp|paging|pte|kpti|isr|irq|tls|relocation|lto|fpu|tcg|vlen|vector|preempt_rt|kernel|timer|safety|iec\s*61508|queue|shell)\b/i,
+  },
+  {
+    id: 'docs',
+    label: {zh: '文档与译文', en: 'Docs & i18n'},
+    pattern: /\b(?:docs?|documentation|translate|translation|zh_cn|document|readme|guide|notes?|elisa|sashiko)\b/i,
+  },
+  {
+    id: 'testing',
+    label: {zh: '测试与验证', en: 'Testing & CI'},
+    pattern: /\b(?:twister|qtest|pytest|tests?|testing|coverage|difftest|regression|validate|validation|verify)\b/i,
+  },
+  {
+    id: 'packaging',
+    label: {zh: '发行版与打包', en: 'Packaging'},
+    pattern: /\b(?:openruyi|package|packaging|rpm|rpmlint|yocto|recipe|layer|bitbake)\b/i,
+  },
+  {
+    id: 'ai-flow',
+    label: {zh: 'Agent 与 Flow', en: 'Agent & Flow'},
+    pattern: /\b(?:flowverse|hmz|fence|coding[- ]agent|agent|cli|exec|artifact|workload|porting|blender|video|anime|epics?)\b|(?<!-)\bflows?(?!-control)\b/i,
+    projects: ['humanize'],
+  },
+  {
+    id: 'web-remote',
+    label: {zh: '界面与远程', en: 'Web & Remote'},
+    pattern: /\b(?:web\s+page|phones?|mobile|touch|daemon|tailscale|tunnel|pair|untrusted\s+network|screen-reader|keyboard|push\s+notification|follow\s+notifications|responsive|system\s+service)\b/i,
+    projects: ['humanize'],
+  },
+  {
+    id: 'npu-accel',
+    label: {zh: '加速与仿真', en: 'NPU & Accel'},
+    pattern: /\b(?:rknpu|npu|matmul|moe|gqa|mha|kv\s*cache|llm|gpu|cosim)\b/i,
+  },
+];
+
+const topicTagMap = new Map(TASK_TOPIC_TAGS.map(tag => [tag.id, tag]));
+
 const markdown = new Marked({gfm: true, breaks: false});
 
 const sanitizeOptions = {
@@ -111,6 +163,40 @@ export function extractYear(issue) {
   if (years.length === 1) return Number(years[0]);
   if (issue.created_at) return programYearAt(issue.created_at);
   return null;
+}
+
+export function extractTaskTags(issue, resolvedProjects = extractProjects(issue)) {
+  const rawLabels = labelNames(issue);
+  const tagMap = new Map();
+
+  for (const name of rawLabels) {
+    if (name.startsWith('project/') || /^difficulty\/level[0-4]$/.test(name) || /^20\d{2}$/.test(name)) continue;
+    const slug = name.toLowerCase();
+    if (!tagMap.has(slug)) {
+      const known = topicTagMap.get(slug);
+      tagMap.set(slug, {
+        id: slug,
+        label: known ? known.label : {zh: name, en: name},
+        source: 'label',
+      });
+    }
+  }
+
+  const titleText = cleanTaskTitle(issue.title, issue.number);
+  for (const topic of TASK_TOPIC_TAGS) {
+    if (topic.projects && !topic.projects.some(pid => resolvedProjects.includes(pid))) continue;
+    if (topic.pattern.test(titleText) && !tagMap.has(topic.id)) {
+      tagMap.set(topic.id, {id: topic.id, label: topic.label, source: 'topic'});
+      if (tagMap.size >= 3) break;
+    }
+  }
+
+  const tagDetails = [...tagMap.values()];
+  return {
+    labels: rawLabels,
+    tags: tagDetails.map(tag => tag.id),
+    tagDetails,
+  };
 }
 
 export function extractMentors(body) {
@@ -255,6 +341,7 @@ export function parseTaskIssue(issue, {rules, repositoryUrl = 'https://github.co
   const xp = level !== null && Array.isArray(rules?.points) ? rules.points[level] ?? null : null;
   const year = extractYear(issue);
   const projects = extractProjects(issue);
+  const {labels, tags, tagDetails} = extractTaskTags(issue, projects);
   const mentors = extractMentors(issue.body ?? '');
   const mentorDetails = mentors.map(login => {
     const known = knownUsers.get(login.toLowerCase());
@@ -293,6 +380,9 @@ export function parseTaskIssue(issue, {rules, repositoryUrl = 'https://github.co
     xp,
     year,
     projects,
+    labels,
+    tags,
+    tagDetails,
     assignees,
     mentors,
     mentorDetails,
@@ -331,6 +421,16 @@ export function buildTaskCatalog(issues, options = {}) {
     id,
     items.filter(item => item.projects.includes(id)).length,
   ]));
+  const tagFacetMap = new Map();
+  for (const item of items) {
+    for (const tag of item.tagDetails ?? []) {
+      if (!tagFacetMap.has(tag.id)) {
+        tagFacetMap.set(tag.id, {id: tag.id, label: tag.label, count: 0});
+      }
+      tagFacetMap.get(tag.id).count += 1;
+    }
+  }
+  const tags = [...tagFacetMap.values()].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id, 'en'));
 
   return {
     items,
@@ -339,6 +439,7 @@ export function buildTaskCatalog(issues, options = {}) {
       years,
       levels,
       projects: knownProjects.map(project => ({...project, count: projectCounts[project.id] ?? 0})),
+      tags,
     },
   };
 }

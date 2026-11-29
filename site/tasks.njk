@@ -1,6 +1,7 @@
 {# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission #}
 {# SPDX-License-Identifier: MIT #}
 {% macro t(key) %}<span data-i18n="{{ key }}">{{ copy[key].zh }}</span>{% endmacro %}
+{% macro localized(value) %}<span data-en="{{ value.en }}" data-zh="{{ value.zh }}">{{ value.zh }}</span>{% endmacro %}
 {% macro projectLabel(id) %}{% for p in projects %}{% if p.id == id %}{{ p.name }}{% endif %}{% endfor %}{% endmacro %}
 <!doctype html>
 <html lang="zh-CN">
@@ -134,6 +135,18 @@
         </div>
       </div>
 
+      {% if tasks.facets.tags.length %}
+      <div class="tasks-filter-row">
+        <span class="tasks-filter-label">{{ t('tasks.filter.tag') }}</span>
+        <div class="filter-chip-group" id="tag-filter-group">
+          <button class="filter-chip is-active" type="button" data-tag="all" aria-pressed="true">{{ t('tasks.filter.allTags') }}</button>
+          {% for tag in tasks.facets.tags %}
+          <button class="filter-chip" type="button" data-tag="{{ tag.id }}" aria-pressed="false">{{ localized(tag.label) }} <span class="chip-count" data-tag-count="{{ tag.id }}">{{ tag.count }}</span></button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
       <div class="tasks-filter-meta">
         <p role="status" aria-live="polite">
           {{ t('tasks.filter.showing') }}
@@ -146,15 +159,26 @@
       </div>
     </section>
 
+    <aside class="tasks-project-banner js-only" id="tasks-project-banner" hidden aria-live="polite">
+      <div class="tasks-project-banner-copy">
+        <p class="tasks-project-banner-title">{{ t('tasks.roadmapBanner.prefix') }} <strong id="tasks-project-banner-name"></strong></p>
+        <p class="tasks-project-banner-hint">{{ t('tasks.roadmapBanner.hint') }}</p>
+      </div>
+      <a class="button secondary tasks-banner-roadmap-btn" id="tasks-project-banner-link" href="{{ homePath }}projects/">{{ t('tasks.roadmapBanner.cta') }} <span aria-hidden="true">→</span></a>
+    </aside>
+
     <section class="tasks-board" aria-labelledby="tasks-title">
+      <noscript><p class="tasks-noscript-note">{{ t('tasks.noscriptHint') }}</p></noscript>
       <div class="tasks-grid" id="tasks-grid">
         {% for task in tasks.items %}
         <article class="task-card status-{{ task.status }}"
+          id="task-{{ task.number }}"
           data-number="{{ task.number }}"
           data-status="{{ task.status }}"
           data-level="{{ task.level if task.level !== null else '' }}"
           data-year="{{ task.year if task.year !== null else '' }}"
           data-projects="{{ task.projects | join(',') }}"
+          data-tags="{{ task.tags | join(',') }}"
           data-assignees="{% for person in task.assignees %}{{ person.login | lower }}{% if not loop.last %},{% endif %}{% endfor %}"
           data-mentors="{{ task.mentors | join(',') | lower }}"
           data-updated="{{ task.updatedAt or '' }}">
@@ -164,6 +188,7 @@
             {% if task.level !== null %}<span class="task-pill pill-level level-{{ task.level }}">L{{ task.level }}</span>{% else %}<span class="task-pill pill-level">{{ t('tasks.filter.pendingLevel') }}</span>{% endif %}
             {% if task.year %}<span class="task-pill pill-year">{{ task.year }}</span>{% endif %}
             {% for pid in task.projects %}<span class="task-pill pill-project">{{ projectLabel(pid) }}</span>{% endfor %}
+            {% for tag in task.tagDetails %}<span class="task-pill pill-tag" data-quick-tag="{{ tag.id }}">{{ localized(tag.label) }}</span>{% endfor %}
           </div>
 
           <h2 class="task-card-title"><a href="{{ task.url }}" target="_blank" rel="noopener noreferrer" data-open-task="{{ task.number }}">{{ task.displayTitle }}</a></h2>

@@ -174,7 +174,7 @@
           </li>
         </ol>
       </div>
-      <div class="project-grid">{% for project in projects %}<a class="project-card project-{{ project.id }}" href="{{ project.url or (repositoryUrl ~ '/blob/main/projects/' ~ project.id ~ '/README.md') }}" target="_blank" rel="noopener noreferrer"><h3 class="project-wordmark">{{ project.name }}<span aria-hidden="true">↗</span></h3><p>{{ t('tracks.' ~ project.id) }}</p></a>{% endfor %}</div>
+      <div class="project-grid">{% for project in projects %}<a class="project-card project-{{ project.id }}" href="projects/{{ project.id }}/"><h3 class="project-wordmark">{{ project.name }}<span aria-hidden="true">→</span></h3><p>{{ t('tracks.' ~ project.id) }}</p></a>{% endfor %}</div>
     </section>
 
     <section class="section container partners-section" id="partners" aria-labelledby="partners-title">
