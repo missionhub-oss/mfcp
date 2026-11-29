@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 // SPDX-License-Identifier: MIT
-const pageData = JSON.parse(document.getElementById('page-data').textContent);
+const pageData = JSON.parse(document.querySelector('script#page-data[type="application/json"]').textContent);
 const {
   copy,
   homePath = '',
@@ -13,7 +13,7 @@ const {
 const SESSION_KEY = 'mfcp.github.session.v1';
 const LEGACY_LOGIN_KEY = 'mfcp.github.login';
 const USERNAME_RE = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i;
-const RESERVED_ROUTES = new Set(['assets', 'events', 'leaderboard', 'news', 'profile', 'slides', 'tasks']);
+const RESERVED_ROUTES = new Set(['assets', 'blogs', 'events', 'jobs', 'leaderboard', 'news', 'profile', 'projects', 'slides', 'tasks']);
 
 const trigger = document.getElementById('account-trigger');
 const dialog = document.getElementById('account-dialog');
@@ -415,7 +415,10 @@ function renderProfilePage() {
         ? `<p class="resume-project-summary">${escapeHtml(localized(proj.summary))}</p>`
         : '';
       const name = escapeHtml(localized(proj.name));
-      const nameHref = proj.url ?? `${homePath}tasks/?project=${encodeURIComponent(proj.id)}`;
+      const knownIds = new Set((pageData.projects ?? []).map(item => item.id));
+      const nameHref = proj.url ?? (knownIds.has(proj.id)
+        ? `${homePath}projects/${encodeURIComponent(proj.id)}/`
+        : `${homePath}tasks/?project=${encodeURIComponent(proj.id)}`);
       const nameAttrs = proj.url ? 'target="_blank" rel="noopener noreferrer"' : '';
       return `
         <li class="resume-project-item">

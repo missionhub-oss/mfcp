@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 import {mkdir, writeFile, copyFile, cp, readFile, rm, access} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {resolve, join} from 'node:path';
+import {resolve, join, dirname} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import nunjucks from 'nunjucks';
@@ -13,6 +13,7 @@ import {loadHallOfFame} from './lib/hall-of-fame.mjs';
 import {loadJobs, defaultJobsDirectory} from './lib/jobs.mjs';
 import {loadNews} from './lib/news.mjs';
 import {loadBlogs} from './lib/blogs.mjs';
+import {loadRoadmaps, defaultProjectsDirectory} from './lib/roadmaps.mjs';
 import {copy, projects, communityUrl} from '../site/content.mjs';
 
 const siteDirectory = fileURLToPath(new URL('../site/', import.meta.url));
@@ -22,10 +23,10 @@ const template = new nunjucks.Environment(new nunjucks.FileSystemLoader(siteDire
 template.addFilter('date', value => new Intl.DateTimeFormat('zh-CN', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'}).format(new Date(value)));
 template.addFilter('jsonScript', value => new nunjucks.runtime.SafeString(JSON.stringify(value).replaceAll('<', '\\u003c')));
 
-export async function buildPages(directory = '.', {output = join(directory, 'site-dist'), sha, issues, jobsDirectory = defaultJobsDirectory} = {}) {
+export async function buildPages(directory = '.', {output = join(directory, 'site-dist'), sha, issues, jobsDirectory = defaultJobsDirectory, projectsDirectory = defaultProjectsDirectory} = {}) {
   sha ??= execFileSync('git', ['rev-parse', 'HEAD'], {cwd: directory, encoding: 'utf8'}).trim();
   const program = await loadProgram(directory, {sha, issues});
-  const assetNames = ['site.css', 'app.mjs', 'account.mjs', 'events.mjs', 'jobs.css', 'jobs.mjs', 'news.css', 'blogs.css', 'tasks.css', 'tasks.mjs'];
+  const assetNames = ['site.css', 'app.mjs', 'account.mjs', 'events.mjs', 'jobs.css', 'jobs.mjs', 'news.css', 'blogs.css', 'projects.css', 'tasks.css', 'tasks.mjs'];
   const assetVersions = Object.fromEntries(await Promise.all(assetNames.map(async name =>
     [name, createHash('sha256').update(await readFile(join(siteDirectory, name))).digest('hex').slice(0, 16)])));
   const community = await loadCommunity();
@@ -34,9 +35,19 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   const jobs = await loadJobs(jobsDirectory);
   const news = await loadNews();
   const blogs = await loadBlogs();
+  const roadmaps = await loadRoadmaps(projectsDirectory);
+  const projectTaskStats = Object.fromEntries(projects.map(project => {
+    const items = program.taskCatalog.items.filter(item => item.projects.includes(project.id));
+    return [project.id, {
+      total: items.length,
+      available: items.filter(item => item.status === 'available').length,
+      claimed: items.filter(item => item.status === 'claimed').length,
+      completed: items.filter(item => item.status === 'completed').length,
+    }];
+  }));
   const siteUrl = 'https://missionhub-oss.github.io/mfcp/';
   const repositorySlug = 'missionhub-oss/mfcp';
-  const common = {projects, program, community, communityUrl, events, repositoryUrl, assetVersions, siteUrl, isNews: false, isBlogs: false, isEvents: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
+  const common = {projects, projectTaskStats, program, community, communityUrl, events, repositoryUrl, assetVersions, siteUrl, isNews: false, isBlogs: false, isEvents: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
   const pagePayload = (pageCopy, homePath, extra = {}) => ({
     copy: pageCopy,
     homePath,
@@ -108,7 +119,7 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   await mkdir(join(output, 'profile'), {recursive: true});
   await writeFile(join(output, 'profile/index.html'), profilePage);
 
-  const reservedRoutes = new Set(['assets', 'blogs', 'events', 'jobs', 'leaderboard', 'news', 'profile', 'slides', 'tasks']);
+  const reservedRoutes = new Set(['assets', 'blogs', 'events', 'jobs', 'leaderboard', 'news', 'profile', 'projects', 'slides', 'tasks']);
   for (const person of program.participants) {
     const slug = person.login.toLowerCase();
     if (reservedRoutes.has(slug)) continue;
@@ -247,8 +258,61 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
+
+  const blogBySlug = new Map(blogs.map(post => [post.slug, post]));
+  const roadmapsWithStats = roadmaps.map(item => ({
+    ...item,
+    taskStats: projectTaskStats[item.id] ?? {total: 0, available: 0, claimed: 0, completed: 0},
+  }));
+
+  async function writeProjectPage(roadmap) {
+    const path = roadmap ? `projects/${roadmap.id}/` : 'projects/';
+    const homePath = roadmap ? '../../' : '../';
+    const pageCopy = {...copy,
+      'meta.title': roadmap
+        ? {en: `${roadmap.localizedTitle.en} · MFCP Roadmaps`, zh: `${roadmap.title} · MFCP 项目路线图`}
+        : {en: 'Project Roadmaps · Mission Forge Contributor Program', zh: '项目路线图 · MFCP 开源人才培养计划'},
+      'meta.description': roadmap
+        ? {en: roadmap.localizedSummary.en, zh: roadmap.summary}
+        : copy['projects.description'],
+    };
+
+    let relatedBlogs = [];
+    if (roadmap) {
+      relatedBlogs = (roadmap.related_blogs ?? [])
+        .map(slug => blogBySlug.get(slug))
+        .filter(Boolean);
+    }
+
+    const body = template.render('projects.njk', {
+      ...common,
+      copy: pageCopy,
+      payload: pagePayload(pageCopy, homePath, roadmap ? {projectId: roadmap.id} : {}),
+      roadmap,
+      roadmaps: roadmapsWithStats,
+      relatedBlogs,
+      homePath,
+      pageUrl: new URL(path, siteUrl).href,
+    });
+    const target = join(output, path);
+    await mkdir(target, {recursive: true});
+    await writeFile(join(target, 'index.html'), body);
+    if (roadmap) {
+      await writeFile(join(target, 'roadmap.md'), roadmap.raw.zh);
+      if (roadmap.raw.en) await writeFile(join(target, 'roadmap.en.md'), roadmap.raw.en);
+      for (const asset of roadmap.assets ?? []) {
+        const dest = join(target, asset.src);
+        await mkdir(dirname(dest), {recursive: true});
+        await copyFile(asset.path, dest);
+      }
+    }
+  }
+  await rm(join(output, 'projects'), {recursive: true, force: true});
+  await writeProjectPage(null);
+  for (const roadmap of roadmapsWithStats) await writeProjectPage(roadmap);
+
   console.log(`Built MFCP website for ${program.stats.participants} contributors at ${sha}.`);
-  return {program, html, output, news, blogs, jobs};
+  return {program, html, output, news, blogs, jobs, roadmaps: roadmapsWithStats};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await buildPages(resolve(process.argv[2] || '.'));

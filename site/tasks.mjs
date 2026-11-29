@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 // SPDX-License-Identifier: MIT
-const pageData = JSON.parse(document.getElementById('page-data').textContent);
+const pageData = JSON.parse(document.querySelector('script#page-data[type="application/json"]').textContent);
 const {
   copy,
+  homePath = '../',
   repositoryUrl = 'https://github.com/missionhub-oss/mfcp',
   repositorySlug = 'missionhub-oss/mfcp',
   rulesPoints = [0, 10, 30, 60, 100],
@@ -18,6 +19,18 @@ const projectMatchers = [
   ['humanize', /\bhumanize\b/i],
   ['qemu', /\bqemu\b/i],
 ];
+const topicTags = [
+  {id: 'driver', label: {zh: '驱动与外设', en: 'Drivers'}, pattern: /\b(?:driver|uart|spi|i2c|pwm|gpio|adc|saradc|rtc|watchdog|sdhci|sdio|usb|usbfs|udc|dma|gsdma|gzip|ivshmem|virtio|can|iso-?tp|pinctrl|pin\s+control|pin\s+multiplex|clock|reset|eeprom|sensor|peripheral)\b/i},
+  {id: 'board-soc', label: {zh: '板级与 SoC', en: 'Board & SoC'}, pattern: /\b(?:board|soc|machine|rock\s*5b|rk3588|k230|kendryte|spacemit|k3|musepi|allwinner|t153|ch32v307|bsp|dts|devicetree|overlay)\b/i},
+  {id: 'arch-kernel', label: {zh: '架构与内核', en: 'Arch & Kernel'}, pattern: /\b(?:arm64|aarch64|riscv|risc-v|x86-?64|cortex-[mar]|gic|gicv3|smp|paging|pte|kpti|isr|irq|tls|relocation|lto|fpu|tcg|vlen|vector|preempt_rt|kernel|timer|safety|iec\s*61508|queue|shell)\b/i},
+  {id: 'docs', label: {zh: '文档与译文', en: 'Docs & i18n'}, pattern: /\b(?:docs?|documentation|translate|translation|zh_cn|document|readme|guide|notes?|elisa|sashiko)\b/i},
+  {id: 'testing', label: {zh: '测试与验证', en: 'Testing & CI'}, pattern: /\b(?:twister|qtest|pytest|tests?|testing|coverage|difftest|regression|validate|validation|verify)\b/i},
+  {id: 'packaging', label: {zh: '发行版与打包', en: 'Packaging'}, pattern: /\b(?:openruyi|package|packaging|rpm|rpmlint|yocto|recipe|layer|bitbake)\b/i},
+  {id: 'ai-flow', label: {zh: 'Agent 与 Flow', en: 'Agent & Flow'}, pattern: /\b(?:flowverse|hmz|fence|coding[- ]agent|agent|cli|exec|artifact|workload|porting|blender|video|anime|epics?)\b|(?<!-)\bflows?(?!-control)\b/i, projects: ['humanize']},
+  {id: 'web-remote', label: {zh: '界面与远程', en: 'Web & Remote'}, pattern: /\b(?:web\s+page|phones?|mobile|touch|daemon|tailscale|tunnel|pair|untrusted\s+network|screen-reader|keyboard|push\s+notification|follow\s+notifications|responsive|system\s+service)\b/i, projects: ['humanize']},
+  {id: 'npu-accel', label: {zh: '加速与仿真', en: 'NPU & Accel'}, pattern: /\b(?:rknpu|npu|matmul|moe|gqa|mha|kv\s*cache|llm|gpu|cosim)\b/i},
+];
+const topicTagMap = new Map(topicTags.map(tag => [tag.id, tag]));
 
 const grid = document.getElementById('tasks-grid');
 const searchInput = document.getElementById('task-search');
@@ -26,6 +39,10 @@ const sortSelect = document.getElementById('task-sort');
 const kpiButtons = [...document.querySelectorAll('[data-kpi-status]')];
 const projectButtons = [...document.querySelectorAll('#project-filter-group [data-project]')];
 const levelButtons = [...document.querySelectorAll('#level-filter-group [data-level]')];
+const tagFilterGroup = document.getElementById('tag-filter-group');
+const projectBanner = document.getElementById('tasks-project-banner');
+const projectBannerName = document.getElementById('tasks-project-banner-name');
+const projectBannerLink = document.getElementById('tasks-project-banner-link');
 const mineButtons = [...document.querySelectorAll('.tasks-mine-chips [data-mine]')];
 const visibleCountEl = document.getElementById('tasks-visible-count');
 const totalCountEl = document.getElementById('tasks-total-count');
@@ -63,6 +80,8 @@ let filters = {
   status: 'all',
   project: 'all',
   level: 'all',
+  tag: 'all',
+  label: '',
   year: 'all',
   sort: 'newest',
   mine: 'all',
@@ -72,6 +91,12 @@ let filters = {
 
 function currentLang() {
   return document.documentElement.lang === 'en' ? 'en' : 'zh';
+}
+
+function localized(value) {
+  if (typeof value === 'string') return value;
+  const lang = currentLang();
+  return value?.[lang] ?? value?.zh ?? value?.en ?? '';
 }
 
 function text(key) {
@@ -256,6 +281,24 @@ function parseLiveIssue(issue) {
 
   const bodyHtml = issue.body_html ? sanitizeLiveHtml(issue.body_html) : '';
   const displayTitle = (issue.title ?? `Task #${issue.number}`).replace(/^\[task\]\s*/i, '').trim() || issue.title;
+  const tagMap = new Map();
+  for (const name of names) {
+    if (name.startsWith('project/') || /^difficulty\/level[0-4]$/.test(name) || /^20\d{2}$/.test(name)) continue;
+    const slug = name.toLowerCase();
+    if (!tagMap.has(slug)) {
+      const known = topicTagMap.get(slug);
+      tagMap.set(slug, {id: slug, label: known ? known.label : {zh: name, en: name}, source: 'label'});
+    }
+  }
+  for (const topic of topicTags) {
+    if (topic.projects && !topic.projects.some(pid => taskProjects.includes(pid))) continue;
+    if (topic.pattern.test(displayTitle) && !tagMap.has(topic.id)) {
+      tagMap.set(topic.id, {id: topic.id, label: topic.label, source: 'topic'});
+      if (tagMap.size >= 3) break;
+    }
+  }
+  const tagDetails = [...tagMap.values()];
+  const taskTags = tagDetails.map(tag => tag.id);
   const assignees = (issue.assignees ?? []).map(person => ({
     id: person.id,
     login: person.login,
@@ -292,6 +335,9 @@ function parseLiveIssue(issue) {
     xp,
     year,
     projects: taskProjects,
+    labels: names,
+    tags: taskTags,
+    tagDetails,
     assignees,
     mentors: mentorList,
     mentorDetails,
@@ -316,6 +362,8 @@ function hydrateSearchIndex(items) {
       item.displayTitle,
       item.summary,
       ...(item.projects ?? []).map(id => `${id} ${projectMap.get(id) ?? ''}`),
+      ...(item.labels ?? []),
+      ...(item.tagDetails ?? []).map(tag => `${tag.id} ${tag.label?.zh ?? ''} ${tag.label?.en ?? ''}`),
       ...(item.assignees ?? []).map(a => a.login),
       ...(item.mentors ?? []),
       item.level !== null ? `l${item.level}` : '',
@@ -333,6 +381,10 @@ function readFiltersFromUrl() {
   if (project && (project === 'all' || projectIds.includes(project))) filters.project = project;
   const level = params.get('level');
   if (level !== null && ['all', '1', '2', '3', '4'].includes(level)) filters.level = level;
+  const tag = params.get('tag');
+  if (tag) filters.tag = tag.trim().toLowerCase();
+  const label = params.get('label');
+  if (label) filters.label = label.trim().toLowerCase();
   const year = params.get('year');
   if (year && (/^20\d{2}$/.test(year) || year === 'all')) filters.year = year;
   const sort = params.get('sort');
@@ -348,6 +400,8 @@ function syncUrlFromFilters() {
   if (filters.status !== 'all') params.set('status', filters.status);
   if (filters.project !== 'all') params.set('project', filters.project);
   if (filters.level !== 'all') params.set('level', filters.level);
+  if (filters.tag !== 'all') params.set('tag', filters.tag);
+  if (filters.label) params.set('label', filters.label);
   if (filters.year !== 'all') params.set('year', filters.year);
   if (filters.sort !== 'newest') params.set('sort', filters.sort);
   if (filters.mine !== 'all') params.set('mine', filters.mine);
@@ -389,6 +443,110 @@ function updateStatsAndFacets() {
     yearSelect.value = years.map(String).includes(current) ? current : 'all';
     filters.year = yearSelect.value;
   }
+
+  renderTagFilterChips();
+}
+
+function renderTagFilterChips() {
+  if (!tagFilterGroup) return;
+  const activeFocusTag = document.activeElement?.closest?.('#tag-filter-group [data-tag]')?.dataset.tag ?? null;
+  const activeFocusLabel = document.activeElement?.closest?.('#tag-filter-group [data-clear-label]') ? true : false;
+  const scoped = filters.project === 'all'
+    ? tasks
+    : tasks.filter(task => (task.projects ?? []).includes(filters.project));
+  const tagMap = new Map();
+  for (const task of scoped) {
+    for (const tag of task.tagDetails ?? []) {
+      if (!tagMap.has(tag.id)) tagMap.set(tag.id, {id: tag.id, label: tag.label, count: 0});
+      tagMap.get(tag.id).count += 1;
+    }
+  }
+  const facets = [...tagMap.values()].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id, 'en'));
+  if (filters.tag !== 'all' && !facets.some(f => f.id === filters.tag)) {
+    const known = topicTagMap.get(filters.tag);
+    facets.push({
+      id: filters.tag,
+      label: known ? known.label : {zh: filters.tag, en: filters.tag},
+      count: 0,
+    });
+  }
+
+  const desiredSpecs = [
+    {key: 'tag:all', attr: 'data-tag', value: 'all', active: filters.tag === 'all' && !filters.label, text: text('tasks.filter.allTags'), count: null},
+    ...facets.map(tag => ({
+      key: `tag:${tag.id}`,
+      attr: 'data-tag',
+      value: tag.id,
+      active: filters.tag === tag.id,
+      text: localized(tag.label),
+      count: tag.count,
+    })),
+  ];
+  if (filters.label) {
+    desiredSpecs.push({
+      key: `label:${filters.label}`,
+      attr: 'data-clear-label',
+      value: filters.label,
+      active: true,
+      text: `${text('tasks.filter.labelPrefix')} ${filters.label} ×`,
+      count: null,
+    });
+  }
+
+  const existingByKey = new Map();
+  for (const el of [...tagFilterGroup.children]) {
+    const key = el.hasAttribute('data-clear-label')
+      ? `label:${el.getAttribute('data-clear-label')}`
+      : `tag:${el.getAttribute('data-tag')}`;
+    existingByKey.set(key, el);
+  }
+
+  const orderedNodes = desiredSpecs.map(spec => {
+    let btn = existingByKey.get(spec.key);
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'filter-chip';
+      btn.setAttribute(spec.attr, spec.value);
+    }
+    btn.classList.toggle('is-active', spec.active);
+    btn.setAttribute('aria-pressed', String(spec.active));
+    const expectedHtml = spec.count !== null
+      ? `${escapeHtml(spec.text)} <span class="chip-count">${spec.count}</span>`
+      : escapeHtml(spec.text);
+    if (btn.innerHTML !== expectedHtml) btn.innerHTML = expectedHtml;
+    return btn;
+  });
+
+  const keepSet = new Set(orderedNodes);
+  for (const el of [...tagFilterGroup.children]) {
+    if (!keepSet.has(el)) el.remove();
+  }
+  for (let i = 0; i < orderedNodes.length; i += 1) {
+    const node = orderedNodes[i];
+    if (tagFilterGroup.children[i] !== node) {
+      tagFilterGroup.insertBefore(node, tagFilterGroup.children[i] ?? null);
+    }
+  }
+
+  if (activeFocusTag) {
+    const sameBtn = tagFilterGroup.querySelector(`[data-tag="${CSS.escape(activeFocusTag)}"]`);
+    if (sameBtn && document.activeElement !== sameBtn) sameBtn.focus({preventScroll: true});
+  } else if (activeFocusLabel) {
+    const fallback = tagFilterGroup.querySelector('[data-clear-label], [data-tag="all"]');
+    if (fallback && document.activeElement !== fallback) fallback.focus({preventScroll: true});
+  }
+}
+
+function updateProjectBanner() {
+  if (!projectBanner) return;
+  if (filters.project === 'all' || !projectMap.has(filters.project)) {
+    projectBanner.hidden = true;
+    return;
+  }
+  projectBanner.hidden = false;
+  if (projectBannerName) projectBannerName.textContent = projectMap.get(filters.project) ?? filters.project;
+  if (projectBannerLink) projectBannerLink.href = `${homePath}projects/${encodeURIComponent(filters.project)}/`;
 }
 
 function updateControlStates() {
@@ -412,12 +570,14 @@ function updateControlStates() {
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   }
+  renderTagFilterChips();
+  updateProjectBanner();
   if (searchInput && searchInput.value !== filters.q) searchInput.value = filters.q;
   if (yearSelect) yearSelect.value = filters.year;
   if (sortSelect) sortSelect.value = filters.sort;
 
   const hasFilters = filters.status !== 'all' || filters.project !== 'all' ||
-    filters.level !== 'all' || filters.year !== 'all' || filters.mine !== 'all' ||
+    filters.level !== 'all' || filters.tag !== 'all' || Boolean(filters.label) || filters.year !== 'all' || filters.mine !== 'all' ||
     Boolean(filters.q.trim());
   if (resetBtn) resetBtn.hidden = !hasFilters;
 }
@@ -433,6 +593,8 @@ function filterTasks() {
     if (filters.status !== 'all' && task.status !== filters.status) return false;
     if (filters.project !== 'all' && !task.projects.includes(filters.project)) return false;
     if (filters.level !== 'all' && String(task.level ?? '') !== filters.level) return false;
+    if (filters.tag !== 'all' && !(task.tags ?? []).includes(filters.tag)) return false;
+    if (filters.label && !(task.labels ?? []).some(label => label.toLowerCase() === filters.label)) return false;
     if (filters.year !== 'all' && String(task.year ?? '') !== filters.year) return false;
     if (filters.mine !== 'all' && account?.signedIn) {
       const isAssignee = (task.assignees ?? []).some(a => a.id === uid || a.login?.toLowerCase() === loginLower);
@@ -482,7 +644,9 @@ function renderCardHtml(task) {
     : `<span class="task-pill pill-level">${escapeHtml(text('tasks.filter.pendingLevel'))}</span>`;
   const yearPill = task.year ? `<span class="task-pill pill-year">${task.year}</span>` : '';
   const projectPills = (task.projects ?? []).map(pid =>
-    `<span class="task-pill pill-project">${escapeHtml(projectMap.get(pid) ?? pid)}</span>`).join('');
+    `<button class="task-pill pill-project" type="button" data-quick-project="${escapeHtml(pid)}" aria-pressed="${filters.project === pid}">${escapeHtml(projectMap.get(pid) ?? pid)}</button>`).join('');
+  const tagPills = (task.tagDetails ?? []).map(tag =>
+    `<button class="task-pill pill-tag" type="button" data-quick-tag="${escapeHtml(tag.id)}" aria-pressed="${filters.tag === tag.id}">${escapeHtml(localized(tag.label))}</button>`).join('');
 
   const peopleHtml = task.assignees?.length
     ? `<span class="task-meta-item"><span class="task-meta-label">${escapeHtml(text('tasks.card.assignee'))}</span>${task.assignees.map(person => `
@@ -504,11 +668,11 @@ function renderCardHtml(task) {
   const ctaText = task.status === 'available' ? text('tasks.card.claim') : text('tasks.card.openGithub');
 
   return `
-    <article class="task-card status-${escapeHtml(task.status)}" data-number="${task.number}">
+    <article class="task-card status-${escapeHtml(task.status)}" id="task-${task.number}" data-number="${task.number}">
       <div class="task-card-top">
         <span class="task-status-badge badge-${escapeHtml(task.status)}">${escapeHtml(statusText)}</span>
         <span class="task-number">#${task.number}</span>
-        ${levelPill}${yearPill}${projectPills}
+        ${levelPill}${yearPill}${projectPills}${tagPills}
       </div>
       <h2 class="task-card-title"><a href="${escapeHtml(task.url)}" target="_blank" rel="noopener noreferrer" data-open-task="${task.number}">${escapeHtml(task.displayTitle)}</a></h2>
       <div class="task-card-meta">
@@ -557,8 +721,10 @@ function openTaskDetail(number) {
   const yearPill = task.year ? `<span class="task-pill pill-year">${task.year}</span>` : '';
   const projectPills = (task.projects ?? []).map(pid =>
     `<span class="task-pill pill-project">${escapeHtml(projectMap.get(pid) ?? pid)}</span>`).join('');
+  const tagPills = (task.tagDetails ?? []).map(tag =>
+    `<span class="task-pill pill-tag">${escapeHtml(localized(tag.label))}</span>`).join('');
 
-  detailBadgesEl.innerHTML = `${statusBadge}${numberPill}${levelPill}${yearPill}${projectPills}`;
+  detailBadgesEl.innerHTML = `${statusBadge}${numberPill}${levelPill}${yearPill}${projectPills}${tagPills}`;
   detailTitleEl.textContent = task.displayTitle;
 
   const metaParts = [];
@@ -692,7 +858,7 @@ async function syncLiveFromGitHub() {
 }
 
 function resetAllFilters() {
-  filters = {...filters, status: 'all', project: 'all', level: 'all', year: 'all', mine: 'all', q: '', page: 1};
+  filters = {...filters, status: 'all', project: 'all', level: 'all', tag: 'all', label: '', year: 'all', mine: 'all', q: '', page: 1};
   renderTasks();
 }
 
@@ -723,6 +889,24 @@ for (const btn of levelButtons) {
     renderTasks();
   });
 }
+tagFilterGroup?.addEventListener('click', event => {
+  const clearLabel = event.target.closest('[data-clear-label]');
+  if (clearLabel) {
+    filters.label = '';
+    filters.page = 1;
+    renderTasks();
+    tagFilterGroup.querySelector('[data-tag="all"]')?.focus({preventScroll: true});
+    return;
+  }
+  const btn = event.target.closest('[data-tag]');
+  if (!btn) return;
+  const chosen = btn.dataset.tag;
+  filters.tag = chosen;
+  if (chosen === 'all') filters.label = '';
+  filters.page = 1;
+  renderTasks();
+  tagFilterGroup.querySelector(`[data-tag="${CSS.escape(chosen)}"]`)?.focus({preventScroll: true});
+});
 for (const btn of mineButtons) {
   btn.addEventListener('click', () => {
     filters.mine = btn.dataset.mine;
@@ -759,6 +943,26 @@ nextBtn?.addEventListener('click', () => {
 });
 
 grid?.addEventListener('click', event => {
+  const quickTag = event.target.closest('[data-quick-tag]');
+  if (quickTag) {
+    event.preventDefault();
+    const id = quickTag.getAttribute('data-quick-tag');
+    filters.tag = filters.tag === id ? 'all' : id;
+    filters.page = 1;
+    renderTasks();
+    tagFilterGroup?.querySelector(`[data-tag="${CSS.escape(filters.tag)}"]`)?.focus({preventScroll: true});
+    return;
+  }
+  const quickProject = event.target.closest('[data-quick-project]');
+  if (quickProject) {
+    event.preventDefault();
+    const id = quickProject.getAttribute('data-quick-project');
+    filters.project = filters.project === id ? 'all' : id;
+    filters.page = 1;
+    renderTasks();
+    document.querySelector(`#project-filter-group [data-project="${CSS.escape(filters.project)}"]`)?.focus({preventScroll: true});
+    return;
+  }
   const triggerEl = event.target.closest('[data-open-task]');
   if (!triggerEl) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

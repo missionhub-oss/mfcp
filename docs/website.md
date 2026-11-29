@@ -171,10 +171,12 @@ the `Project / 实践项目` section) and mentors, and renders sanitized
 issue Markdown into `site-dist/tasks/index.html` and
 `site-dist/tasks/tasks-data.json`.
 
-Visitors can filter tasks by status, difficulty level (`L1`–`L4`), year,
+Visitors can filter tasks by status, difficulty level (`L1`–`L4`), topic/label tag, year,
 project track, keyword search and sort order, open the full synced issue
 content in a detail dialog (with `#task-<number>` deep links), or click
 live sync to fetch the latest GitHub Issues state directly in the browser.
+Filtering by a project displays a contextual banner linking to that project's
+standalone learning roadmap under `projects/<id>/`.
 
 The header actions place language switching, the GitHub account control
 powered by `site/account.mjs`, and at the far top-right a GitHub
@@ -283,6 +285,20 @@ The build produces `site-dist/blogs/index.html`,
 `site-dist/blogs/<slug>/index.html`, and copies `blogs/assets/` into
 `site-dist/blogs/assets/`. `blogs` is reserved alongside the other top-level
 site sections so per-username profile routes never shadow the blog pages.
+
+## Project roadmaps
+
+Clicking any project card on the homepage navigates in the same browser tab to
+a standalone project roadmap page at `projects/<id>/`.
+
+Each project maintains its bilingual roadmap Markdown files at
+`projects/<id>/roadmap.md` and `projects/<id>/roadmap.en.md` with YAML front
+matter validated by `scripts/lib/roadmaps.mjs`. The build renders
+`site-dist/projects/index.html` and `site-dist/projects/<id>/index.html` with
+sanitized Markdown content and related MFCP posts, and copies the raw
+`roadmap.md` / `roadmap.en.md` alongside each page for direct consumption by
+coding agents. `projects` is reserved alongside the other top-level site
+sections.
 
 ## Published records and rankings
 

@@ -1,0 +1,71 @@
+/* SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission */
+/* SPDX-License-Identifier: MIT */
+.projects-main{padding-block:52px 92px}
+html[lang="zh-CN"] [data-lang-block="en"]{display:none}
+html[lang="en"] [data-lang-block="zh"]{display:none}
+
+/* Projects index cards */
+.projects-heading{max-width:740px;margin-bottom:48px}
+.projects-page .projects-heading h1{font-size:clamp(2.4rem,4.6vw,3.8rem);letter-spacing:-.035em;margin-bottom:18px}
+.projects-heading .section-description{max-width:42em}
+.roadmaps-card-grid{--card-gap:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--card-gap)}
+.roadmap-index-card{flex:0 0 calc((100% - 2 * var(--card-gap))/3);min-width:0;display:flex;flex-direction:column;gap:14px;padding:28px 26px;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--red);border-radius:3px;transition:border-color .18s,transform .18s}
+.roadmap-index-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.projects-page .roadmap-card-name{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:clamp(22px,2vw,26px);line-height:1.25;letter-spacing:-.02em;max-width:none;margin:0}
+.roadmap-card-name>span{font-size:20px;color:var(--accent);font-weight:400;transition:transform .18s}
+.roadmap-index-card:hover .roadmap-card-name>span{transform:translateX(3px)}
+.roadmap-index-card p{margin:0;color:var(--muted);font-size:16px;line-height:1.7}
+
+/* Standalone roadmap */
+.roadmap-header{max-width:760px;margin:0 auto 40px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.roadmap-breadcrumb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-bottom:18px}
+.roadmap-breadcrumb a:hover{color:var(--accent)}
+.projects-page .roadmap-header h1{font-size:clamp(2rem,3.4vw,2.75rem);line-height:1.3;letter-spacing:-.025em;max-width:none;margin-bottom:0;text-wrap:balance;overflow-wrap:anywhere}
+
+.roadmap-article{max-width:760px;margin-inline:auto;min-width:0}
+.roadmap-body{font-size:17px;line-height:1.9;overflow-wrap:anywhere}
+.roadmap-body p{line-height:inherit;margin-bottom:20px}
+.projects-page .roadmap-body h2{max-width:none;line-height:1.4;margin:48px 0 18px;padding-top:26px;border-top:1px solid var(--line);font-size:25px;letter-spacing:-.015em;scroll-margin-top:104px}
+.projects-page .roadmap-body h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.projects-page .roadmap-body h3{max-width:none;line-height:1.5;margin:30px 0 12px;font-size:19.5px;letter-spacing:0;color:var(--text);scroll-margin-top:104px}
+.roadmap-body a{color:#f48a6a;text-decoration:underline;text-underline-offset:4px}
+.roadmap-body a:hover{color:var(--text)}
+.roadmap-body strong{color:#fff}
+.roadmap-body ul,.roadmap-body ol{padding-left:1.5em;margin:0 0 22px}
+.roadmap-body li{margin-bottom:8px;line-height:1.85}
+.roadmap-body pre{padding:18px 20px;background:#161616;overflow:auto;border:1px solid var(--line);border-radius:3px;font-size:14px;line-height:1.65;margin:22px 0}
+.roadmap-body code{font-family:var(--mono);font-size:.88em;padding:2px 6px;background:#ffffff12;border-radius:3px}
+.roadmap-body pre code{padding:0;background:transparent;font-size:inherit}
+.roadmap-body blockquote{margin:0 0 24px;padding:15px 20px;border-left:3px solid var(--accent);background:var(--surface);color:var(--text);font-size:15.5px;line-height:1.8}
+.roadmap-body blockquote p:last-child{margin-bottom:0}
+.roadmap-callout-title{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
+.roadmap-callout.is-warning,.roadmap-callout.is-caution{border-left-color:#e5a93c}
+.roadmap-callout.is-warning .roadmap-callout-title,.roadmap-callout.is-caution .roadmap-callout-title{color:#f1c46d}
+.roadmap-table-scroll{width:100%;overflow-x:auto;margin:24px 0;border:1px solid var(--line);border-radius:3px}
+.roadmap-body table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.65}
+.roadmap-body th{background:#1e1d1c;color:var(--text);font-weight:600}
+.roadmap-body th,.roadmap-body td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:11px 14px;text-align:left;vertical-align:top}
+.roadmap-body th:last-child,.roadmap-body td:last-child{border-right:0}
+.roadmap-body tbody tr:last-child td{border-bottom:0}
+
+.roadmap-related{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+.projects-page .roadmap-related h2{max-width:none;font-size:22px;line-height:1.4;letter-spacing:-.015em;margin:0 0 16px}
+.roadmap-related-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:15.5px;line-height:1.6}
+.roadmap-related-list a{color:var(--text);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.roadmap-related-list a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+
+.roadmap-footer{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:32px;margin-top:44px;border-top:1px solid var(--line)}
+
+@media(max-width:960px){.roadmap-index-card{flex-basis:calc((100% - var(--card-gap))/2)}}
+@media(max-width:800px){.projects-main{padding-top:38px}.projects-page .roadmap-header h1{font-size:28px}}
+@media(max-width:640px){.roadmap-index-card{flex-basis:100%;padding:24px 22px}.roadmap-header{padding-bottom:20px;margin-bottom:28px}.roadmap-body{font-size:16px;line-height:1.85}.roadmap-body blockquote{padding:14px 16px}.roadmap-footer .text-link{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.roadmap-index-card:hover,.roadmap-index-card:hover .roadmap-card-name>span{transform:none}}
+
+/* Warm-paper light theme */
+html[data-theme="light"] .roadmap-index-card{background:#f5f3ea}
+html[data-theme="light"] .roadmap-body strong{color:#141414}
+html[data-theme="light"] .roadmap-body a{color:#b22600}
+html[data-theme="light"] .roadmap-body pre,html[data-theme="light"] .roadmap-body th{background:#e5e2d5}
+html[data-theme="light"] .roadmap-body code{background:#14141410}
+html[data-theme="light"] .roadmap-callout.is-warning,html[data-theme="light"] .roadmap-callout.is-caution{border-left-color:#9e6600}
+html[data-theme="light"] .roadmap-callout.is-warning .roadmap-callout-title,html[data-theme="light"] .roadmap-callout.is-caution .roadmap-callout-title{color:#8a5600}
