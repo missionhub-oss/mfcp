@@ -3,8 +3,81 @@
   "github_login": "zhenbaii",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 60,
+  "contributions": [
+    {
+      "id": "task-79",
+      "issue": 79,
+      "participant_id": 185492090,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v7",
+        "sha": "ed218e6899f3236d6673805589e915a0e2f225a1"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 79,
+          "comment": 7272646906
+        },
+        "actor": 62325246,
+        "at": "2026-11-30T08:13:59Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7272649268",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 79,
+              "comment": 7272649268
+            },
+            "actor": 62325246,
+            "at": "2026-11-30T08:14:06Z",
+            "digest": "f519665c4c908c3c2a2f355f0b022330e47d2611e310738b98e1c0a2e050d5ed",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/125008\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 125008,
+              "author": 185492090,
+              "merge_commit": "1b12088b123044d8e816f88d92f97b7557f4f4a7",
+              "merged_at": "2026-11-24T15:06:40Z",
+              "commits": [
+                "6fec2b56496a2d0380c78e9645f1e9355d9d249a",
+                "76c71bc3f9f1397b728169f4f81cad88e59c3207"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/125008"
+            }
+          ],
+          "points": 60
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 79,
+              "comment": 7272646906
+            },
+            "actor": 62325246,
+            "at": "2026-11-30T08:13:59Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-53",
@@ -30,9 +103,11 @@
     }
   ],
   "adjustments": [],
+  "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 53
+    "kind": "comment",
+    "issue": 79,
+    "comment": 7272649268
   },
-  "updated_at": "2026-10-25T02:36:35Z"
+  "updated_at": "2026-11-30T08:14:06Z"
 }
