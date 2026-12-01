@@ -21,7 +21,7 @@ function setTheme(next, persist = false) {
   theme = next === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = theme;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.content = theme === 'light' ? '#eeece1' : '#111111';
+  if (metaTheme) metaTheme.content = theme === 'light' ? '#f6f6f4' : '#111111';
   if (themeButton) {
     const labelKey = theme === 'light' ? 'a11y.themeDark' : 'a11y.themeLight';
     themeButton.setAttribute('aria-pressed', String(theme === 'light'));

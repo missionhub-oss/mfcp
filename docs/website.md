@@ -45,9 +45,12 @@ warm paper `#EEECE1`. Neutral shades and transparent overlays support the
 web layout. The header includes a daytime/nighttime theme toggle (`#theme-toggle`,
 remembered in `localStorage` as `mfcp.theme`, defaulting to system
 `prefers-color-scheme: light` when unset) whose daytime palette matches the
-MissionHub warm paper band (`#EEECE1` background, `#141414` ink, `#4D4C47` muted
-copy and `#B22600` accents), including warm-paper styling for the contributor
-growth roadmap and light-mode partner logo contrast adjustments (such as
+MissionHub community website (`#F6F6F4` background, `#EDEDEA` secondary surfaces,
+`#FCFCFB` panels, `#141414` ink, `#5F5F5C` muted copy, `#DADAD6` borders and
+`#C30003` brand accents). The joining section uses `#EEECE1` warm paper.
+Shared light surface rules cover the homepage, task plaza, articles, jobs,
+project roadmaps, profile panels and account dialogs. The contributor
+growth roadmap uses the same neutral surfaces and light-mode partner logo contrast adjustments (such as
 multiplying the RustSBI mark directly onto the paper background and inverting
 white-only marks). The supplied transparent Process Mission PNG uses the page background.
 Typography uses system sans-serif fonts with PingFang SC and Microsoft
