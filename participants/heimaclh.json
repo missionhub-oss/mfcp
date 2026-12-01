@@ -1,4 +1,39 @@
 {
   "github_id": 165570813,
-  "github_login": "heimaclh"
+  "github_login": "heimaclh",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-389",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v7",
+        "sha": "ed218e6899f3236d6673805589e915a0e2f225a1"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 389
+        },
+        "actor": 165570813,
+        "at": "2026-12-01T08:21:10Z",
+        "digest": "647d506ed534939c7cd277f17001655f89748f7845d95cdddf63f22a6ff8e70e",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/389\",\"merge_commit\":\"f16fb4aee4fe7e3b89ab177ab4c0eb6467cde847\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 389
+  },
+  "updated_at": "2026-12-01T08:21:10Z"
 }
