@@ -73,7 +73,7 @@ body:
     id: acceptance
     attributes:
       label: Acceptance criteria / 验收条件
-      description: Steps, expected results and required evidence / 操作步骤、预期结果和验证证据
+      description: Preserve technical checks and evidence; specify the target repository's human co-author tags and DCO rules / 保留技术检查和验证证据，明确目标仓库的人类协作者标签、签署顺序与 DCO 要求及例外
     validations:
       required: true
   - type: input
