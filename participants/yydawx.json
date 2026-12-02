@@ -3,7 +3,7 @@
   "github_login": "yydawx",
   "schema_version": 1,
   "level": 1,
-  "experience": 120,
+  "experience": 180,
   "contributions": [
     {
       "id": "task-158",
@@ -157,6 +157,22 @@
       "issue": 178,
       "participant_id": 195621032,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 178,
+              "comment": 6704942314
+            },
+            "actor": 62325246,
+            "at": "2026-11-07T09:15:35Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 3,
       "policy": {
         "id": "2026.v7",
@@ -189,7 +205,6 @@
             "digest": "4386ad55c66acae97c136befa313b9d9943f45dee2c0d44236ba2057306e49d1",
             "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/125901\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "zephyrproject-rtos/zephyr",
@@ -205,6 +220,71 @@
               "url": "https://github.com/zephyrproject-rtos/zephyr/pull/125901"
             }
           ],
+          "points": 60,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-163",
+      "issue": 163,
+      "participant_id": 195621032,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v7",
+        "sha": "ed218e6899f3236d6673805589e915a0e2f225a1"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 163,
+          "comment": 6704938549
+        },
+        "actor": 62325246,
+        "at": "2026-11-07T09:15:14Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7333558584",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 163,
+              "comment": 7333558584
+            },
+            "actor": 62325246,
+            "at": "2026-12-02T03:07:29Z",
+            "digest": "7ff6df3331de9e6a645c465a9decf8deb8c3ff1f0db1f490da8b5588a0e03c1c",
+            "details": "{\"pull_requests\":[\"https://github.com/processmission/qemu/pull/59\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "processmission/qemu",
+              "number": 59,
+              "author": 195621032,
+              "merge_commit": "cf6098cd93544c7cca2b94a057725b662789d4c6",
+              "merged_at": "2026-12-01T13:56:23Z",
+              "commits": [
+                "74bd220b81cff34c8f258f9231a531c1877ee9d4",
+                "2eb93d8aa6d51bd8a77faa5dbac3ee8f3f6bb644",
+                "29d85a095eb65c3d5a2b9b22f293407d69976ed1",
+                "ad4e9628cea8b434c3ace5eac22324c533cb04a2",
+                "a3a28ee2781a272b0ef3e8a7ed1c01479f628ba3",
+                "968a060a008789472bdb839f5cca2e23c04276bc",
+                "792fb42174186e63b9bee0120ce74989035a32ae",
+                "448f7c9b8c266c9d4448f9b3e40e03aae00935b7",
+                "3c2628be3121f65eccbdb77d43dee63f2846893c",
+                "a609642828dd8ecb3240fcddd0df4e474ef0976a"
+              ],
+              "url": "https://github.com/processmission/qemu/pull/59"
+            }
+          ],
           "points": 60
         }
       ],
@@ -214,11 +294,11 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 178,
-              "comment": 6704942314
+              "issue": 163,
+              "comment": 6704938549
             },
             "actor": 62325246,
-            "at": "2026-11-07T09:15:35Z",
+            "at": "2026-11-07T09:15:14Z",
             "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
             "details": "{\"mentor\":\"@zevorn\"}"
           }
@@ -254,8 +334,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 178,
-    "comment": 7092490726
+    "issue": 163,
+    "comment": 7333558584
   },
-  "updated_at": "2026-11-23T05:32:09Z"
+  "updated_at": "2026-12-02T03:07:29Z"
 }
