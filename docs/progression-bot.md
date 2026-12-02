@@ -226,8 +226,20 @@ closed task can be reopened by commenting on it.
   the new main; unrelated check failures still stop the run.
 - `Contributor progression`: serializes writes and reconciles updated records
   and pending sources every ten minutes.
-- `Close stale tasks`: closes unassigned Task issues older than thirty days,
-  once a day.
+- `Inspect task progress`: checks the cached patrol receipt daily and inspects
+  Task issues every fifteen days. Claimed tasks receive a progress/blocker
+  check-in at most once per fifteen days. Thirty days without a responsible
+  contributor's issue comment or verifiable activity on their linked upstream
+  PR releases that contributor's assignment. Unclaimed tasks close as Not
+  planned after thirty days from creation, the latest release, or reopening.
+  A release starts a fresh thirty-day claiming period. Bot comments and issue
+  body edits do not count as contributor progress. PR commits, the author's
+  PR comments and human reviews count; inaccessible evidence prevents release.
+  Bot-confirmed pending settlements defer assignment release. Mutations
+  recheck the task state and assignment. Manual workflow dispatch
+  forces an inspection. `MFCP_TASK_PATROL_STATE` stores the validated receipt;
+  successful write runs advance it, while dry runs and failed inspections do
+  not. Comment markers prevent duplicate reminders after a cache miss.
 - `Contributor notifications`: serializes congratulations after record updates
   and issue closure, and retries hourly. Participant records come from the
   checked-out default-branch commit, read through Git without per-file API

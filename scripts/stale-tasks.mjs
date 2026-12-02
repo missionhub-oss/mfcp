@@ -1,45 +1,187 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 // SPDX-License-Identifier: MIT
-import { pathToFileURL } from 'node:url';
-import { createClient, DEFAULT_REPOSITORY } from './lib/github.mjs';
+import {pathToFileURL} from 'node:url';
+import {setOutput} from '@actions/core';
+import {marked} from 'marked';
+import {z} from 'zod';
+import {createClient, DEFAULT_REPOSITORY, apiUsage} from './lib/github.mjs';
+import {readProcessingState, saveProcessingState} from './lib/processing-state.mjs';
+import {parseCommand} from './lib/commands.mjs';
 
+export const PATROL_DAYS = 15;
 export const STALE_DAYS = 30;
 export const STALE_MARKER = '<!-- mfcp-stale-task -->';
 const DAY = 86_400_000;
+const stateSchema = z.object({version: z.literal(1).default(1), lastPatrolAt: z.iso.datetime().optional()});
+const timestamp = value => Number.isFinite(Date.parse(value)) ? Date.parse(value) : null;
+const human = user => user && user.type !== 'Bot' && !user.login?.endsWith('[bot]');
+const age = (since, now) => Math.floor((now.getTime() - Date.parse(since)) / DAY);
+const newest = dates => new Date(Math.max(...dates.map(timestamp).filter(value => value !== null))).toISOString();
 
-export function staleTasks(issues, now = new Date()) {
-  const cutoff = now.getTime() - STALE_DAYS * DAY;
-  return issues.filter(issue => !issue.pull_request && issue.state === 'open' &&
-    issue.type?.name === 'Task' && (issue.assignees ?? []).length === 0 &&
-    Date.parse(issue.created_at) < cutoff);
+export function patrolDue(state, now = new Date()) {
+  const last = timestamp(state.lastPatrolAt);
+  if (last !== null && last > now.getTime()) throw new Error('Task patrol receipt is in the future.');
+  return last === null || now.getTime() - last >= PATROL_DAYS * DAY;
 }
 
-export function staleNotice(issue, now = new Date()) {
-  const created = new Date(issue.created_at).toISOString().slice(0, 10);
-  const days = Math.floor((now.getTime() - Date.parse(issue.created_at)) / DAY);
-  return `${STALE_MARKER}
-This task was created on ${created} and has had no Assignee for ${days} days, so it was closed automatically.
-
-Comment here if you would like it reopened, or propose a new task.`;
+export function unassignedSince(issue, timeline) {
+  return newest([issue.created_at, ...timeline.filter(event => ['unassigned', 'reopened'].includes(event.event)).map(event => event.created_at)]);
 }
 
-async function closeStale(client, issue, now, write) {
-  const comments = await client.list(`${client.root}/issues/${issue.number}/comments`);
-  if (!comments.some(comment => String(comment.body ?? '').includes(STALE_MARKER)) && write) {
-    await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body: staleNotice(issue, now)});
+export function claimActivity(issue, timeline, assignee) {
+  const assignment = timeline.filter(event => event.event === 'assigned' && event.assignee?.id === assignee.id && timestamp(event.created_at) !== null).at(-1);
+  if (!assignment) return null;
+  const reports = timeline.filter(event => event.event === 'commented' && event.user?.id === assignee.id && human(event.user) &&
+    String(event.body ?? '').trim() && timestamp(event.created_at) >= timestamp(assignment.created_at));
+  return {assignment, lastActivity: newest([assignment.created_at, ...reports.flatMap(event => [event.created_at, event.updated_at])])};
+}
+
+export function reminderMarker(issue, assignee, assignment) {
+  return `<!-- mfcp-task-reminder:${issue.number}:${assignee.id}:${assignment.id} -->`;
+}
+
+export function reminderDue(issue, timeline, assignee, activity, now, botLogin) {
+  const marker = reminderMarker(issue, assignee, activity.assignment);
+  const notices = timeline.filter(event => event.event === 'commented' && event.user?.login === botLogin && String(event.body ?? '').includes(marker));
+  return age(newest([activity.assignment.created_at, ...notices.map(event => event.created_at)]), now) >= PATROL_DAYS;
+}
+
+export function staleNotice(issue, now = new Date(), since = issue.created_at) {
+  return `${STALE_MARKER}\nThis task has remained unassigned since ${new Date(since).toISOString().slice(0, 10)} for ${age(since, now)} days, so it is being closed as Not planned.\n\nComment here if you would like it reopened, or propose a new task.`;
+}
+
+export function linkedPullRequests(issue, timeline) {
+  const targets = new Set();
+  const add = href => {
+    let url;
+    try {url = new URL(href);} catch {return;}
+    if (url.protocol !== 'https:' || url.hostname !== 'github.com') return;
+    const match = /^\/([\w.-]+)\/([\w.-]+)\/pull\/(\d+)\/?$/.exec(url.pathname);
+    if (match) targets.add(`repos/${match[1]}/${match[2]}/pulls/${match[3]}`);
+  };
+  for (const event of timeline) if (event.event === 'cross-referenced' && event.source?.issue?.pull_request) add(event.source.issue.html_url);
+  const texts = [issue.body, ...timeline.filter(event => event.event === 'commented' && human(event.user)).map(event => event.body)];
+  for (const text of texts) marked.walkTokens(marked.lexer(text || ''), token => {if (token.type === 'link') add(token.href);});
+  return [...targets];
+}
+
+async function upstreamActivity(client, paths, assignee, cache) {
+  const dates = [];
+  for (const path of paths) {
+    if (!cache.has(path)) cache.set(path, client.request(path));
+    const pr = await cache.get(path);
+    if (pr.user?.id !== assignee.id) continue;
+    const key = `${path}:activity`;
+    if (!cache.has(key)) cache.set(key, (async () => {
+      const commits = await client.list(`${path}/commits`);
+      const comments = await client.list(path.replace('/pulls/', '/issues/') + '/comments');
+      const inlineComments = await client.list(`${path}/comments`);
+      const reviews = await client.list(`${path}/reviews`);
+      return {commits, comments: [...comments, ...inlineComments], reviews};
+    })());
+    const {commits, comments, reviews} = await cache.get(key);
+    dates.push(pr.created_at, pr.merged_at);
+    for (const commit of commits) if (commit.author?.type !== 'Bot' && !commit.commit?.author?.name?.endsWith('[bot]')) dates.push(commit.commit?.author?.date, commit.commit?.committer?.date);
+    for (const comment of comments) if (comment.user?.id === assignee.id && human(comment.user)) dates.push(comment.created_at, comment.updated_at);
+    for (const review of reviews) if (human(review.user)) dates.push(review.submitted_at);
   }
-  if (write) await client.request(`${client.root}/issues/${issue.number}`, 'PATCH', {state: 'closed', state_reason: 'not_planned'});
-  console.log(`${write ? 'closed' : 'would close'} #${issue.number} (created ${issue.created_at}, no assignee)`);
+  return dates.filter(value => timestamp(value) !== null);
+}
+
+async function currentTask(client, snapshot) {
+  const issue = await client.request(`${client.root}/issues/${snapshot.number}`);
+  if (issue.state !== 'open' || issue.type?.name !== 'Task' || issue.updated_at !== snapshot.updated_at ||
+    JSON.stringify((issue.assignees ?? []).map(user => user.id).sort()) !== JSON.stringify((snapshot.assignees ?? []).map(user => user.id).sort())) {
+    console.log(`Skipped #${snapshot.number}: task changed during inspection.`);
+    return null;
+  }
+  return issue;
+}
+
+async function settlementInProgress(client, timeline, botLogin) {
+  const reopened = Math.max(0, ...timeline.filter(event => event.event === 'reopened').map(event => timestamp(event.created_at) ?? 0));
+  for (const event of timeline) {
+    if (event.event !== 'commented' || !human(event.user) || timestamp(event.created_at) < reopened) continue;
+    let command;
+    try {command = parseCommand(event.body, process.env.MFCP_APP_SLUG || 'mfcp-progress');} catch {continue;}
+    if (command?.action !== 'settle') continue;
+    const reactions = await client.list(`${client.root}/issues/comments/${event.id}/reactions`);
+    if (reactions.some(reaction => reaction.user?.type === 'Bot' && reaction.user.login === botLogin && ['eyes', '+1'].includes(reaction.content))) return true;
+  }
+  return false;
+}
+
+async function inspectTask(client, issue, now, write, botLogin, cache) {
+  const timeline = await client.list(`${client.root}/issues/${issue.number}/timeline`);
+  const assignees = issue.assignees ?? [];
+  if (!assignees.length) {
+    const since = unassignedSince(issue, timeline);
+    if (age(since, now) < STALE_DAYS) return;
+    if (write) {
+      if (!await currentTask(client, issue)) return;
+      const marker = `<!-- mfcp-task-expiry:${issue.number}:${since} -->`;
+      if (!timeline.some(event => event.user?.login === botLogin && String(event.body ?? '').includes(marker))) {
+        await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body: `${marker}\n${staleNotice(issue, now, since)}`});
+      }
+      await client.request(`${client.root}/issues/${issue.number}`, 'PATCH', {state: 'closed', state_reason: 'not_planned'});
+    }
+    console.log(`${write ? 'closed' : 'would close'} #${issue.number}: unassigned since ${since}.`);
+    return;
+  }
+  const inactive = [];
+  const reminders = [];
+  for (const assignee of assignees) {
+    const activity = claimActivity(issue, timeline, assignee);
+    if (!activity) {console.log(`Skipped #${issue.number} @${assignee.login}: assignment history is unavailable.`); continue;}
+    let last = activity.lastActivity;
+    if (age(last, now) >= STALE_DAYS) last = newest([last, ...await upstreamActivity(client, linkedPullRequests(issue, timeline), assignee, cache)]);
+    if (age(last, now) >= STALE_DAYS) inactive.push(assignee);
+    else if (reminderDue(issue, timeline, assignee, activity, now, botLogin)) reminders.push({assignee, activity});
+  }
+  if (inactive.length) {
+    if (await settlementInProgress(client, timeline, botLogin)) {
+      console.log(`Skipped #${issue.number}: settlement is being processed or task completion is pending.`);
+      return;
+    }
+    if (write) {
+      if (!await currentTask(client, issue)) return;
+      await client.request(`${client.root}/issues/${issue.number}/assignees`, 'DELETE', {assignees: inactive.map(user => user.login)});
+      await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body:
+        `<!-- mfcp-task-released:${issue.number}:${now.toISOString()} -->\n${inactive.map(user => `@${user.login}`).join(' ')}：最近一次可核验推进记录距今已满 30 天，已取消任务分配。${inactive.length === assignees.length ? '本任务重新开放认领；连续 30 天无人认领时，将自动关闭为 Not planned。' : '其他负责人的分配保持有效。'}\n\n如需继续，请在本 Issue 说明已有成果和遇到的阻碍，并重新申请认领。`});
+    }
+    console.log(`${write ? 'released' : 'would release'} #${issue.number}: ${inactive.map(user => user.login).join(', ')}.`);
+    return;
+  }
+  if (reminders.length && write && !await currentTask(client, issue)) return;
+  for (const {assignee, activity} of reminders) {
+    if (write) await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body:
+      `${reminderMarker(issue, assignee, activity.assignment)}\n@${assignee.login}，这项任务目前进展怎么样？是否遇到了需要导师协助的阻碍？请在本 Issue 更新已完成的内容、验证结果或上游补丁链接。\n\nBot 每 15 天巡检一次。连续 30 天没有负责人评论或可核验的上游推进记录时，会取消分配并重新开放认领。`});
+    console.log(`${write ? 'reminded' : 'would remind'} #${issue.number} @${assignee.login}.`);
+  }
 }
 
 export async function main(argv = process.argv.slice(2), now = new Date()) {
   const write = argv.includes('--write');
+  const statePath = process.env.MFCP_TASK_PATROL_STATE;
+  const state = await readProcessingState(statePath, stateSchema);
+  const due = argv.includes('--force') || patrolDue(state, now);
+  if (argv.includes('--check-due')) {setOutput('due', String(due)); return 0;}
+  if (!due) {console.log('Task patrol is not due; no GitHub API requests made.'); return 0;}
   const client = createClient(process.env.GITHUB_TOKEN, process.env.GITHUB_REPOSITORY || DEFAULT_REPOSITORY);
-  const issues = await client.list(`${client.root}/issues?state=open&sort=created&direction=asc`);
-  const stale = staleTasks(issues, now);
-  console.log(`${stale.length} stale task${stale.length === 1 ? '' : 's'} out of ${issues.length} open issues.`);
-  for (const issue of stale) await closeStale(client, issue, now, write);
-  return stale.length;
+  const issues = await client.list(`${client.root}/issues?state=open&type=Task&sort=created&direction=asc`);
+  const tasks = issues.filter(issue => !issue.pull_request && issue.type?.name === 'Task');
+  const botLogin = `${process.env.MFCP_APP_SLUG || 'mfcp-progress'}[bot]`;
+  const cache = new Map();
+  let failures = 0;
+  for (const issue of tasks) {
+    if (!(issue.assignees ?? []).length && age(issue.created_at, now) < STALE_DAYS) continue;
+    try {await inspectTask(client, issue, now, write, botLogin, cache);}
+    catch (error) {failures++; console.error(`#${issue.number}: ${error.message}`);}
+  }
+  console.log(JSON.stringify({tasks: tasks.length, failures, api: apiUsage()}));
+  if (failures) throw new Error(`Task patrol could not verify ${failures} task(s); receipt was not advanced.`);
+  if (write) await saveProcessingState(statePath, {version: 1, lastPatrolAt: now.toISOString()}, stateSchema);
+  return tasks.length;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
