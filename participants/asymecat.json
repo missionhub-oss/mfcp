@@ -3,7 +3,7 @@
   "github_login": "asymecat",
   "schema_version": 1,
   "level": 2,
-  "experience": 100,
+  "experience": 130,
   "contributions": [
     {
       "id": "task-154",
@@ -294,6 +294,83 @@
           "mentor_id": 81150281
         }
       ]
+    },
+    {
+      "id": "task-159",
+      "issue": 159,
+      "participant_id": 191454483,
+      "mentor_id": 62325246,
+      "difficulty": 2,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 30,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 159,
+          "comment": 6704937625
+        },
+        "actor": 62325246,
+        "at": "2026-11-07T09:15:08Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7365666313",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 159,
+              "comment": 7365666313
+            },
+            "actor": 62325246,
+            "at": "2026-12-03T02:37:00Z",
+            "digest": "755b958563327af7581f6760b75a5c19e348adaa50fa34241c3bccddfe26dea0",
+            "details": "{\"pull_requests\":[\"https://github.com/processmission/qemu/pull/55\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "processmission/qemu",
+              "number": 55,
+              "author": 191454483,
+              "merge_commit": "a854eeedd2347bdbc843fac02474a105721f9fbe",
+              "merged_at": "2026-11-19T15:36:17Z",
+              "commits": [
+                "b687472a0adc153265b026ccbc52495aea310b26",
+                "1d1b8e5e38c2b4766ca2c5bc0d4c1405eb29642e",
+                "52d7f9c336e4601b4ac4193dd2282221866993d5",
+                "a39ed4ee111e5101353e034caa242b0c87e99fa9",
+                "268a5c7eb2c92d130f12becb1d82c5caf50d3eaa",
+                "4f282e9f83734b1ed3a16a35646f797bdd32d9fd",
+                "0f7d74cb5a66c373e32e8a90509a246be425677e"
+              ],
+              "url": "https://github.com/processmission/qemu/pull/55"
+            }
+          ],
+          "points": 30
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 159,
+              "comment": 6704937625
+            },
+            "actor": 62325246,
+            "at": "2026-11-07T09:15:08Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
     }
   ],
   "promotions": [
@@ -346,9 +423,9 @@
   "adjustments": [],
   "recognitions": [],
   "last_event": {
-    "kind": "policy",
-    "participant": 191454483,
-    "policy": "2026.v8"
+    "kind": "comment",
+    "issue": 159,
+    "comment": 7365666313
   },
-  "updated_at": "2026-12-03T09:50:00+08:00"
+  "updated_at": "2026-12-03T02:37:00Z"
 }
