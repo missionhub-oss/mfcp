@@ -51,3 +51,30 @@ test('an actual settlement request cannot close the task before its credit is pu
   const outcome = errorOutcome(new Error('Settlement is recorded; automatic closure is pending. GitHub did not confirm completion.'));
   assert.equal(outcome.status, 'waiting');
 });
+
+test('signoffs accepts consecutive trailing DCO paragraphs while ignoring body prose', () => {
+  const split = [
+    'hw/i2c: fix RK3588 transfer semantics',
+    '',
+    'Fix register read and repeated START behavior.',
+    '',
+    'Signed-off-by: Shengyu Deng <dengsy0207@gmail.com>',
+    '',
+    'Signed-off-by: Chao Liu <chao.liu@processmission.com>',
+  ].join('\n');
+  assert.deepEqual(signoffs(split), [
+    'shengyu deng <dengsy0207@gmail.com>',
+    'chao liu <chao.liu@processmission.com>',
+  ]);
+
+  const buried = [
+    'hw/i2c: example',
+    '',
+    'Signed-off-by: Not A Trailer <fake@example.com>',
+    '',
+    'Explanation text continues after the example.',
+    '',
+    'Signed-off-by: Shengyu Deng <dengsy0207@gmail.com>',
+  ].join('\n');
+  assert.deepEqual(signoffs(buried), ['shengyu deng <dengsy0207@gmail.com>']);
+});
