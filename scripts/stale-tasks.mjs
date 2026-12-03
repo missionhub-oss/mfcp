@@ -50,6 +50,18 @@ export function staleNotice(issue, now = new Date(), since = issue.created_at) {
   return `${STALE_MARKER}\nThis task has remained unassigned since ${new Date(since).toISOString().slice(0, 10)} for ${age(since, now)} days, so it is being closed as Not planned.\n\nComment here if you would like it reopened, or propose a new task.`;
 }
 
+export function reminderNotice(issue, assignee, assignment) {
+  return `${reminderMarker(issue, assignee, assignment)}\n@${assignee.login}, how is this task progressing, and have you run into any blockers where a mentor can help? Please post an update in this issue with your completed work, verification results, or upstream patch links.\n\nThe bot checks in every ${PATROL_DAYS} days. If ${STALE_DAYS} days pass without an assignee comment or verifiable upstream activity, the assignment will be released and the task reopened for claiming.`;
+}
+
+export function releaseNotice(issue, inactive, allReleased, now = new Date()) {
+  const mentions = inactive.map(user => `@${user.login}`).join(' ');
+  const availability = allReleased
+    ? `This task is open for claiming again; if it remains unassigned for ${STALE_DAYS} days, it will be closed as Not planned.`
+    : 'Other assignments on this task remain active.';
+  return `<!-- mfcp-task-released:${issue.number}:${now.toISOString()} -->\n${mentions}: ${STALE_DAYS} days have passed since the last verifiable progress update, so your assignment has been released. ${availability}\n\nIf you would like to continue, share your progress and any blockers in this issue to request reassignment.`;
+}
+
 export function linkedPullRequests(issue, timeline) {
   const targets = new Set();
   const add = href => {
@@ -147,7 +159,7 @@ async function inspectTask(client, issue, now, write, botLogin, cache) {
       if (!await currentTask(client, issue)) return;
       await client.request(`${client.root}/issues/${issue.number}/assignees`, 'DELETE', {assignees: inactive.map(user => user.login)});
       await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body:
-        `<!-- mfcp-task-released:${issue.number}:${now.toISOString()} -->\n${inactive.map(user => `@${user.login}`).join(' ')}：最近一次可核验推进记录距今已满 30 天，已取消任务分配。${inactive.length === assignees.length ? '本任务重新开放认领；连续 30 天无人认领时，将自动关闭为 Not planned。' : '其他负责人的分配保持有效。'}\n\n如需继续，请在本 Issue 说明已有成果和遇到的阻碍，并重新申请认领。`});
+        releaseNotice(issue, inactive, inactive.length === assignees.length, now)});
     }
     console.log(`${write ? 'released' : 'would release'} #${issue.number}: ${inactive.map(user => user.login).join(', ')}.`);
     return;
@@ -155,7 +167,7 @@ async function inspectTask(client, issue, now, write, botLogin, cache) {
   if (reminders.length && write && !await currentTask(client, issue)) return;
   for (const {assignee, activity} of reminders) {
     if (write) await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body:
-      `${reminderMarker(issue, assignee, activity.assignment)}\n@${assignee.login}，这项任务目前进展怎么样？是否遇到了需要导师协助的阻碍？请在本 Issue 更新已完成的内容、验证结果或上游补丁链接。\n\nBot 每 15 天巡检一次。连续 30 天没有负责人评论或可核验的上游推进记录时，会取消分配并重新开放认领。`});
+      reminderNotice(issue, assignee, activity.assignment)});
     console.log(`${write ? 'reminded' : 'would remind'} #${issue.number} @${assignee.login}.`);
   }
 }
