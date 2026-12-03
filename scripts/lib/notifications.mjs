@@ -13,6 +13,19 @@ export const notificationStateSchema = z.strictObject({
   })).default({}),
 });
 
+function latestSettledTaskIssue(profile) {
+  let latest = null;
+  for (const task of profile.contributions) {
+    const settlement = activeSettlement(profile, task);
+    if (!settlement) continue;
+    const at = Date.parse(settlement.proof.at);
+    if (!latest || at > latest.at || (at === latest.at && task.issue > latest.issue)) {
+      latest = {issue: task.issue, at};
+    }
+  }
+  return latest?.issue ?? null;
+}
+
 export function notificationsFor(profile) {
   const p = validateProfile(profile, participantPath(profile.github_login));
   const messages = [];
@@ -31,14 +44,27 @@ export function notificationsFor(profile) {
   }
   for (const promotion of p.promotions) {
     const source = promotion.proof.source;
-    const issue = source.kind === 'registration' ? source.pr : source.issue;
+    let issue;
+    let afterCompletion = false;
+    if (source.kind === 'registration') {
+      issue = source.pr;
+    } else if (source.kind === 'policy') {
+      const settledIssue = latestSettledTaskIssue(p);
+      const registrationPr = p.promotions.find(event => event.proof.source.kind === 'registration')?.proof.source.pr ?? null;
+      issue = settledIssue ?? registrationPr;
+      afterCompletion = Boolean(settledIssue);
+      if (!issue) continue;
+    } else {
+      issue = source.issue;
+      afterCompletion = promotion.to === 2;
+    }
     if (!issue) throw new Error('Promotion notification needs its original issue or registration PR.');
     const welcome = promotion.to === 1
       ? "You've forked the repository, submitted your own registration PR, and brought it through to merge — a great first step in open-source collaboration! Welcome to the Mission Forge Contributor Program (MFCP). We're glad you're here, and we look forward to learning and contributing alongside you!"
       : 'Your contributions and growth have earned you this new level. Thank you for the care and effort you bring to the community!';
     messages.push({
       kind: 'promotion', issue,
-      afterCompletion: promotion.to === 2 && source.kind !== 'registration',
+      afterCompletion,
       key: digest({participant: p.github_id, kind: 'promotion', record: promotion.id}),
       body: `🚀 Congratulations, ${mention}! You've advanced from **L${promotion.from} to L${promotion.to}**!\n\n` +
         `${welcome}\n\nYour promotion is now recorded in your contributor profile. Well earned — keep exploring, sharing what you learn, and helping the community move forward!`,

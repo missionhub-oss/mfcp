@@ -8,13 +8,15 @@ const login = z.string().regex(/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i);
 const date = z.iso.datetime({offset: true});
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
 const level = z.number().int().min(0).max(4);
+const policyId = z.string().regex(/^20\d{2}\.v\d+$/);
 const source = z.discriminatedUnion('kind', [
   z.strictObject({kind: z.literal('comment'), issue: id, comment: id}),
   z.strictObject({kind: z.literal('registration'), pr: id}),
   z.strictObject({kind: z.literal('reopened'), issue: id, event: id}),
   z.strictObject({kind: z.literal('completed'), issue: id, event: id}),
+  z.strictObject({kind: z.literal('policy'), participant: id, policy: policyId}),
 ]);
-const policy = z.strictObject({id: z.string().regex(/^20\d{2}\.v\d+$/), sha});
+const policy = z.strictObject({id: policyId, sha});
 const proof = z.strictObject({source, actor: id, at: date, digest: z.string().length(64), details: z.string()});
 const upstream = z.strictObject({repository: z.string(), number: id, author: id,
   merge_commit: sha, merged_at: date, commits: z.array(sha).nonempty(), url: z.url()});
@@ -38,9 +40,9 @@ export const profileSchema = identitySchema.extend({
   contributions: z.array(contribution), promotions: z.array(promotion), adjustments: z.array(adjustment),
   recognitions: z.array(recognition).default([]), last_event: source.nullable(), updated_at: date.nullable(),
 });
-const threshold = z.strictObject({experience: z.number().int().nonnegative(), tasks: id,
-  pull_requests: id, level2_tasks: z.number().int().nonnegative(), level3_tasks: z.number().int().nonnegative()});
-export const rulesSchema = z.strictObject({id: z.string().regex(/^20\d{2}\.v\d+$/),
+const threshold = z.strictObject({experience: z.number().int().nonnegative(), tasks: z.number().int().nonnegative(),
+  pull_requests: z.number().int().nonnegative(), level2_tasks: z.number().int().nonnegative(), level3_tasks: z.number().int().nonnegative()});
+export const rulesSchema = z.strictObject({id: policyId,
   year: z.number().int().min(2026), effective_at: date,
   points: z.array(z.number().int().nonnegative()).length(5), level2: threshold, level3: threshold,
   level4_recommendations: id, review_approvals: id,

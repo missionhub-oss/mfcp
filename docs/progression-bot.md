@@ -224,8 +224,11 @@ closed task can be reopened by commenting on it.
   verification under GitHub Actions, including its failure or cancellation.
   A candidate whose base advanced while its checks were running is rebuilt on
   the new main; unrelated check failures still stop the run.
-- `Contributor progression`: serializes writes and reconciles updated records
-  and pending sources every ten minutes.
+- `Contributor progression`: serializes writes and reconciles updated records,
+  pending sources and active-rule L1 → L2 re-evaluations every ten minutes.
+  When a new rule version makes existing L1 contributors eligible without a pending
+  reversal, the bot publishes automatic `policy` progression records and cleans up
+  their temporary branches after merge.
 - `Inspect task progress`: checks the cached patrol receipt daily and inspects
   Task issues every fifteen days. Claimed tasks receive a progress/blocker
   check-in at most once per fifteen days. Thirty days without a responsible
@@ -246,6 +249,8 @@ closed task can be reopened by commenting on it.
   requests. The run reports that commit; later changes are processed by a
   subsequent run. Task completion is announced before a
   related L2 promotion, with separate notification keys preventing duplicates.
+  Rule-reevaluation L1 → L2 promotions post to the contributor's latest
+  completed task issue (or registration PR when no settled task exists).
 - `MFCP website`: validates records, tests, builds and deploys the bilingual
   GitHub Pages website after every push to `main`, including published level
   and contribution updates. See [website behavior](website.md).

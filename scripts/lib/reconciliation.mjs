@@ -2,19 +2,21 @@
 // SPDX-License-Identifier: MIT
 import {z} from 'zod';
 import {execFileSync} from 'node:child_process';
-import {activeSettlement, digest, participantPath} from './profile.mjs';
-import {readProfiles, isParticipantRename} from './progression.mjs';
+import {activeSettlement, digest, eligible, participantPath, totals} from './profile.mjs';
+import {currentRules, hasPendingReversal, readProfiles, isParticipantRename} from './progression.mjs';
 import {isBotCommand} from './commands.mjs';
 import {isTaskIssue} from './issue-types.mjs';
 import {isRateLimited, overlapSince} from './processing-state.mjs';
 import {errorOutcome} from './command-feedback.mjs';
 
 const id = z.number().int().positive();
+const policyId = z.string().regex(/^20\d{2}\.v\d+$/);
 const sourceSchema = z.discriminatedUnion('kind', [
   z.strictObject({kind: z.literal('comment'), issue: id, comment: id}),
   z.strictObject({kind: z.literal('registration'), pr: id}),
   z.strictObject({kind: z.literal('reopened'), issue: id, event: id}),
   z.strictObject({kind: z.literal('completed'), issue: id, event: id}),
+  z.strictObject({kind: z.literal('policy'), participant: id, policy: policyId}),
 ]);
 export const reconciliationStateSchema = z.strictObject({
   version: z.literal(1).default(1), scope: z.string().default(''),
@@ -45,8 +47,8 @@ export function completedRegistrationPRs(profiles) {
     .map(promotion => promotion.proof.source.pr)));
 }
 
-export async function collectReconciliationWork(client, state, {slug, botId, full = false, snapshot} = {}) {
-  const started = new Date().toISOString();
+export async function collectReconciliationWork(client, state, {slug, botId, full = false, snapshot, now = new Date().toISOString()} = {}) {
+  const started = now;
   const ref = await client.head();
   const profiles = snapshot?.ref === ref ? snapshot.profiles : await readProfiles(client, ref);
   const registered = completedRegistrationPRs(profiles);
@@ -58,6 +60,13 @@ export async function collectReconciliationWork(client, state, {slug, botId, ful
     const key = sourceKey(source);
     if (state.completed[key] !== fingerprint || state.pending[key]) work.set(key, {source, fingerprint});
   };
+  const {rules, sha} = await currentRules(client, ref, started);
+  for (const {profile} of profiles) {
+    if (profile.level === 1 && eligible(profile, rules.level2) && !await hasPendingReversal(client, profile.github_id, slug)) {
+      add({kind: 'policy', participant: profile.github_id, policy: rules.id},
+        digest({policy: rules.id, sha, level: profile.level, totals: totals(profile)}));
+    }
+  }
   for (const issue of issues) {
     if (issue.pull_request) {
       if (registered.has(issue.number) || issue.user.type === 'Bot' && issue.state !== 'open') continue;
