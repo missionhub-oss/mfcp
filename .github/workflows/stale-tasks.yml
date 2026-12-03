@@ -29,7 +29,7 @@ jobs:
           path: .mfcp-runtime/task-patrol.json
           key: mfcp-task-patrol-v1-${{ github.repository_id }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: mfcp-task-patrol-v1-${{ github.repository_id }}-
-      - name: Check fifteen-day patrol interval
+      - name: Check weekly patrol interval
         id: due
         run: node scripts/stale-tasks.mjs --check-due ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
         env:
