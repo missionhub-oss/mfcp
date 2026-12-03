@@ -23,6 +23,7 @@ test('blogs publishes top-level Markdown articles with standalone URLs and valid
     const indexPath = resolve(output, 'blogs/index.html');
     const index = load(await readFile(indexPath, 'utf8'));
     assert.deepEqual(blogs.map(post => post.slug), [
+      'rk3588-ioc-qemu-zephyr',
       'zephyr-ivshmem-flat-driver',
       'rustsbi-security-firmware-2026',
       'humanize-runtime-and-flow-science',
@@ -30,7 +31,7 @@ test('blogs publishes top-level Markdown articles with standalone URLs and valid
       'linux-contribution-workflow',
       'zephyr-contribution-workflow',
     ]);
-    assert.deepEqual(blogs.map(post => post.published_at), ['2026-11-26', '2026-11-20', '2026-11-13', '2026-11-06', '2026-10-30', '2026-10-23']);
+    assert.deepEqual(blogs.map(post => post.published_at), ['2026-12-03', '2026-11-26', '2026-11-20', '2026-11-13', '2026-11-06', '2026-10-30', '2026-10-23']);
     assert.deepEqual(index('.blog-entry h2 a').map((_, element) => index(element).attr('href')).get(),
       blogs.map(post => `${post.slug}/`));
     assert.deepEqual(index('.blog-entry').map((_, element) => index(element).hasClass('is-reversed')).get(),
@@ -186,6 +187,24 @@ test('blogs publishes top-level Markdown articles with standalone URLs and valid
     assert.ok(!ivshmem('.blog-toc-sidebar ul[data-lang-block="en"]').text().includes('&amp;'));
     const ivshmemHeadingIds = ivshmem('.blog-body [id]').map((_, element) => ivshmem(element).attr('id')).get();
     assert.equal(new Set(ivshmemHeadingIds).size, ivshmemHeadingIds.length);
+
+    const rk3588Path = resolve(output, 'blogs/rk3588-ioc-qemu-zephyr/index.html');
+    const rk3588 = load(await readFile(rk3588Path, 'utf8'));
+    assert.equal(rk3588('.blog-body[lang="zh-CN"] .blog-media img').length, 35);
+    assert.equal(rk3588('.blog-body[lang="en"] .blog-media img').length, 35);
+    for (const lang of ['zh-CN', 'en']) {
+      const srcs = rk3588(`.blog-body[lang="${lang}"] .blog-media img`).map((_, element) => rk3588(element).attr('src')).get();
+      for (let i = 1; i <= 35; i += 1) {
+        const expected = `../assets/rk3588-ioc-qemu-zephyr/slide-${String(i).padStart(2, '0')}.webp`;
+        assert.ok(srcs.includes(expected), `Missing slide image in RK3588 IOC (${lang}) blog: ${expected}`);
+      }
+    }
+    assert.ok(rk3588('.blog-toc-sidebar ul[data-lang-block="zh"] a').length >= 5);
+    assert.ok(rk3588('.blog-toc-sidebar ul[data-lang-block="en"] a').length >= 5);
+    assert.ok(rk3588('.blog-toc-sidebar ul[data-lang-block="en"]').text().includes('Q&A'));
+    assert.ok(!rk3588('.blog-toc-sidebar ul[data-lang-block="en"]').text().includes('&amp;'));
+    const rk3588HeadingIds = rk3588('.blog-body [id]').map((_, element) => rk3588(element).attr('id')).get();
+    assert.equal(new Set(rk3588HeadingIds).size, rk3588HeadingIds.length);
   } finally {
     await rm(output, {recursive: true, force: true});
   }
