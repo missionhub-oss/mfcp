@@ -216,9 +216,14 @@ closed task can be reopened by commenting on it.
 
 ## Workflow and branch controls
 
+- `PR check trigger`: lightweight zero-permission workflow triggered on
+  `pull_request` and `pull_request_review` events targeting `main` without
+  checking out PR code, signaling `Refresh open PR checks` through
+  `workflow_run`.
 - `Refresh open PR checks`: validates open pull requests targeting `main`
   (`JSON format and fields`, `validate`, `Progression integrity` and `check`)
-  using trusted default-branch code after pushes to `main` and on a ten-minute
+  using trusted default-branch code after `PR check trigger` completes, on
+  human PR comments, after pushes to `main`, and on a fallback ten-minute
   schedule, exiting early without installing dependencies when no PR is open.
 - `Automatic progression checks`: validates each candidate once before main
   can advance. The three required check names report the result of that shared
@@ -274,7 +279,8 @@ files or validation scripts. Runtime changes execute after reviewed merge to mai
 The public-repository approval setting still applies to any future workflow
 that uses `pull_request` to execute contributor-supplied code.
 
-After main changes and on a ten-minute schedule, `Refresh open PR checks` reads
+After `PR check trigger` completes, on human PR comments, after main changes,
+and on a fallback ten-minute schedule, `Refresh open PR checks` reads
 open PR update times and their current checks (exiting early when no PR targets
 `main`). It reuses confirmed successful
 checks when the update time, head, base, title, author and trusted validator
