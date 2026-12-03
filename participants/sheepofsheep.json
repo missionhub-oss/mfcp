@@ -1,4 +1,39 @@
 {
   "github_id": 179953784,
-  "github_login": "SheepofSheep"
+  "github_login": "SheepofSheep",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-395",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 395
+        },
+        "actor": 179953784,
+        "at": "2026-12-03T02:03:20Z",
+        "digest": "b23d0d8c764bd0bb0f99e428fe46d1e570a12c4011d1a4017c7a20c472cd7c07",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/395\",\"merge_commit\":\"ab921abeabe809c9e893cc20d6cf2169ca9f4c33\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 395
+  },
+  "updated_at": "2026-12-03T02:03:20Z"
 }
