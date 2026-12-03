@@ -16,13 +16,7 @@ import {cleanupProgressionBranches} from '../scripts/lib/branch-cleanup.mjs';
 import {gitBlobSha} from '../scripts/read-pr-input.mjs';
 
 const v7 = rulesSchema.parse(JSON.parse(await readFile(new URL('../programs/2026/rules/v7.json', import.meta.url), 'utf8')));
-const v8 = rulesSchema.parse({
-  ...v7,
-  id: '2026.v8',
-  effective_at: '2026-12-03T09:50:00+08:00',
-  level2: {experience: 100, tasks: 0, pull_requests: 0, level2_tasks: 2, level3_tasks: 0},
-  level3: {experience: 300, tasks: 0, pull_requests: 0, level2_tasks: 6, level3_tasks: 2},
-});
+const v8 = rulesSchema.parse(JSON.parse(await readFile(new URL('../programs/2026/rules/v8.json', import.meta.url), 'utf8')));
 const yydawxRaw = JSON.parse(await readFile(new URL('../participants/yydawx.json', import.meta.url), 'utf8'));
 const wzxzhuxiRaw = JSON.parse(await readFile(new URL('../participants/wzxzhuxi.json', import.meta.url), 'utf8'));
 
@@ -51,11 +45,6 @@ async function createRepoServer({profiles, openPulls = [], branches = [], bot = 
     const path = `programs/2026/rules/${name}`;
     const raw = await readFile(path);
     files.set(path, {raw, sha: gitBlobSha(raw)});
-  }
-  if (!ruleNames.includes('v8.json')) {
-    ruleNames.push('v8.json');
-    const raw = Buffer.from(JSON.stringify(v8, null, 2) + '\n');
-    files.set('programs/2026/rules/v8.json', {raw, sha: gitBlobSha(raw)});
   }
   const govRaw = await readFile('programs/2026/governance.json');
   files.set('programs/2026/governance.json', {raw: govRaw, sha: gitBlobSha(govRaw)});
@@ -187,7 +176,6 @@ test('policy re-evaluation promotes eligible L1 contributors, notifies on latest
     const sandbox = await mkdtemp('.mfcp-runtime/rules-pages-');
     try {
       await cp('programs', join(sandbox, 'programs'), {recursive: true});
-      await writeFile(join(sandbox, 'programs/2026/rules/v8.json'), JSON.stringify(v8, null, 2) + '\n');
       await mkdir(join(sandbox, 'participants'), {recursive: true});
       await writeFile(join(sandbox, 'participants/yydawx.json'), JSON.stringify(first.after, null, 2) + '\n');
       await writeFile(join(sandbox, 'participants/wzxzhuxi.json'), JSON.stringify(wzxzhuxi, null, 2) + '\n');

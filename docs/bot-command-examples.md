@@ -209,7 +209,7 @@ L4 的导师评估格式：
 
 ## 提交 L3 晋级审核：promote
 
-由独立年度维护者发表，候选人需要满足年度任务、PR 和积分条件：
+由独立年度维护者发表，候选人需要满足年度规则中的积分和任务难度条件：
 
 ```text
 @mfcp-progress promote @hongquan-prog L3 mentor <endorse评论链接> interview <interview评论链接>

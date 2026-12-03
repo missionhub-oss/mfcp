@@ -12,7 +12,7 @@
 
 参与流程见[参与规则](../../docs/program.md)，任务提议按[贡献指南](../../CONTRIBUTING.md)提交。
 
-贡献者晋级采用 [2026 年晋级规则](progression.md)，自动化使用 [v7 规则](rules/v7.json)。
+贡献者晋级采用 [2026 年晋级规则](progression.md)，自动化使用 [v8 规则](rules/v8.json)。
 openRuyi 任务使用 `project/linux` 标签，上游目标为 `openRuyi-Project/openRuyi`
 和 `openRuyi-Project/homepage`。Sashiko 使用 `project/linux`，上游目标为
 `sashiko-dev/sashiko`。Humanize 任务使用 `project/humanize` 标签，
