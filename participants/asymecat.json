@@ -2,7 +2,7 @@
   "github_id": 191454483,
   "github_login": "asymecat",
   "schema_version": 1,
-  "level": 1,
+  "level": 2,
   "experience": 100,
   "contributions": [
     {
@@ -229,6 +229,22 @@
       "issue": 88,
       "participant_id": 191454483,
       "mentor_id": 81150281,
+      "mentors": [
+        {
+          "mentor_id": 81150281,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 88,
+              "comment": 7249427639
+            },
+            "actor": 81150281,
+            "at": "2026-11-29T02:26:19Z",
+            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+            "details": "{\"mentor\":\"@hongquan-prog\"}"
+          }
+        }
+      ],
       "difficulty": 2,
       "policy": {
         "id": "2026.v7",
@@ -261,7 +277,6 @@
             "digest": "633aaaf89295fa1f0e287c93a289e92b4633507d34198618960be041537cd3e8",
             "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/125937\"]}"
           },
-          "mentor_id": 81150281,
           "upstream": [
             {
               "repository": "zephyrproject-rtos/zephyr",
@@ -275,23 +290,8 @@
               "url": "https://github.com/zephyrproject-rtos/zephyr/pull/125937"
             }
           ],
-          "points": 30
-        }
-      ],
-      "mentors": [
-        {
-          "mentor_id": 81150281,
-          "configuration": {
-            "source": {
-              "kind": "comment",
-              "issue": 88,
-              "comment": 7249427639
-            },
-            "actor": 81150281,
-            "at": "2026-11-29T02:26:19Z",
-            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
-            "details": "{\"mentor\":\"@hongquan-prog\"}"
-          }
+          "points": 30,
+          "mentor_id": 81150281
         }
       ]
     }
@@ -318,14 +318,37 @@
       "reason": "Identity registration PR merged.",
       "evidence": [],
       "review_pr": null
+    },
+    {
+      "id": "policy-2026.v8-level2",
+      "from": 1,
+      "to": 2,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "policy",
+          "participant": 191454483,
+          "policy": "2026.v8"
+        },
+        "actor": 191454483,
+        "at": "2026-12-03T09:50:00+08:00",
+        "digest": "29618a049e40d4e3b67dc9c044862a2a58ea464a4521bd95fdf1095a8d5e6cf5",
+        "details": "{\"policy\":\"2026.v8\",\"sha\":\"aeeecc125973fd36cd409367d773389428c61ae4\",\"totals\":{\"experience\":100,\"tasks\":4,\"pull_requests\":4,\"level2_tasks\":3,\"level3_tasks\":0}}"
+      },
+      "reason": "Annual experience and L2+ tasks thresholds met.",
+      "evidence": [],
+      "review_pr": null
     }
   ],
   "adjustments": [],
   "recognitions": [],
   "last_event": {
-    "kind": "comment",
-    "issue": 88,
-    "comment": 7249476698
+    "kind": "policy",
+    "participant": 191454483,
+    "policy": "2026.v8"
   },
-  "updated_at": "2026-11-29T02:31:02Z"
+  "updated_at": "2026-12-03T09:50:00+08:00"
 }
