@@ -155,8 +155,24 @@ async function evidenceComment(client, url, action, candidate, level, governance
   return data.proof;
 }
 
+const TRAILER_LINE = /^[A-Za-z][A-Za-z0-9-]*:\s+\S/;
+const isTrailerParagraph = paragraph => {
+  const lines = paragraph.split('\n').filter(line => line.length > 0);
+  return lines.length > 0 && TRAILER_LINE.test(lines[0]) &&
+    lines.every(line => TRAILER_LINE.test(line) || /^[ \t]+\S/.test(line));
+};
+
+function normalizeTrailingTrailers(message) {
+  const paragraphs = String(message ?? '').replace(/\r\n/g, '\n').trimEnd().split(/\n{2,}/);
+  let start = paragraphs.length;
+  while (start > 1 && isTrailerParagraph(paragraphs[start - 1])) start -= 1;
+  if (start >= paragraphs.length - 1) return message;
+  return `${[...paragraphs.slice(0, start), paragraphs.slice(start).join('\n')].join('\n\n')}\n`;
+}
+
 export function signoffs(message) {
-  const trailers = execFileSync('git', ['interpret-trailers', '--parse'], {input: message, encoding: 'utf8'});
+  const trailers = execFileSync('git', ['interpret-trailers', '--parse'],
+    {input: normalizeTrailingTrailers(message), encoding: 'utf8'});
   return trailers.split('\n').filter(line => line.toLowerCase().startsWith('signed-off-by:'))
     .map(line => line.slice(line.indexOf(':') + 1).trim().toLowerCase());
 }
