@@ -166,7 +166,7 @@ Team member and cannot be the contributor. The first eligible mentor in
 configuration order is stored with the settlement, regardless of optional patch
 signatures.
 Each upstream PR receives credit once
-among active settlements. The active 2026.v7 rules accept GitHub PRs from the repositories listed in the
+among active settlements. The active 2026.v8 rules accept GitHub PRs from the repositories listed in the
 [annual project rules](../programs/2026/progression.md#实践项目与上游仓库), including
 `humanfia/humanize`, `humanfia/flowverse`, `openRuyi-Project/openRuyi`, `openRuyi-Project/homepage`,
 `sashiko-dev/sashiko` and `processmission/qemu`. Humanize tasks use `project/humanize`;
