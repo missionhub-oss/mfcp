@@ -7,7 +7,7 @@ The public website is built with `npm run build:pages` and deployed from
 `site-dist/` by `.github/workflows/pages.yml`. Pushes to `main` and manual
 workflow runs publish a new snapshot. Changes to issues with the native GitHub
 Issue Type `Task` also publish a new
-snapshot, with an hourly refresh covering changes made by automation.
+snapshot, with a six-hour refresh covering changes made by automation.
 The first visit uses Chinese; the language control remembers the visitor's
 English or Chinese preference.
 
@@ -334,8 +334,9 @@ an Assignee runs the same build and deployment workflow. Setting the native
 type to `Task` triggers a rebuild even when the issue was created without it.
 Removing the `Task` type triggers a rebuild using the removed type in the event
 payload, so the published count reflects the change. Other issue types skip
-event-driven builds. Pushes to `main`, manual runs and hourly refreshes remain
-available independently of issue type.
+event-driven builds. Pushes to `main` and manual runs execute the full test
+suite before deployment; Task issue events and six-hour refreshes rebuild and
+deploy without re-running unit tests.
 
 The task issue template sets `type: Task`, and the repository's issue preparation
 script includes that field in its REST payload. After creation, verify that

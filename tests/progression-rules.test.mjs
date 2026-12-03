@@ -24,6 +24,14 @@ function l1Snapshot(record, path) {
   const clone = normalizeProfile(structuredClone(record), path);
   clone.promotions = clone.promotions.filter(event => event.to <= 1);
   clone.level = clone.promotions.length ? 1 : 0;
+  if (clone.last_event?.kind === 'policy') {
+    const proofs = [
+      ...clone.promotions.map(event => event.proof),
+      ...clone.contributions.flatMap(task => task.settlements.map(settlement => settlement.proof)),
+    ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    clone.last_event = proofs[0]?.source ?? null;
+    clone.updated_at = proofs[0]?.at ?? null;
+  }
   return clone;
 }
 

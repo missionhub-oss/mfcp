@@ -9,7 +9,11 @@ permissions:
   issues: write
 jobs:
   moderate:
-    if: github.repository_id == '1428030862' && !github.event.issue.pull_request
+    if: >-
+      github.repository_id == '1428030862' && !github.event.issue.pull_request &&
+      (github.event_name != 'issue_comment' ||
+       github.event.comment.user.type != 'Bot' ||
+       github.event.comment.user.login != format('{0}[bot]', vars.MFCP_APP_SLUG))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -17,11 +21,34 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
+      - name: Check registered human participant
+        id: fast_check
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+          const user = process.env.GITHUB_EVENT_NAME === "issues" ? event.issue?.user : event.comment?.user;
+          let ok = false;
+          if (user && user.type === "User" && Number.isSafeInteger(user.id) && user.id > 0 && /^[a-z0-9-]{1,39}$/i.test(user.login || "")) {
+            const file = `participants/${user.login.toLowerCase()}.json`;
+            try {
+              if (fs.existsSync(file)) {
+                const rec = JSON.parse(fs.readFileSync(file, "utf8"));
+                ok = rec.github_id === user.id && typeof rec.github_login === "string" && rec.github_login.toLowerCase() === user.login.toLowerCase();
+              }
+            } catch {}
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `registered=${ok}\n`);
+          '
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: steps.fast_check.outputs.registered != 'true'
         with:
           node-version: '22'
+          cache: 'npm'
       - run: npm ci --ignore-scripts
+        if: steps.fast_check.outputs.registered != 'true'
       - name: Enforce participant registration
+        if: steps.fast_check.outputs.registered != 'true'
         run: node scripts/membership.mjs moderate
         env:
           GITHUB_TOKEN: ${{ github.token }}

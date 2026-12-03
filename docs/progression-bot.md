@@ -216,19 +216,23 @@ closed task can be reopened by commenting on it.
 
 ## Workflow and branch controls
 
-- `Registration`: JSON and GitHub identity checks for participant PRs.
-- `Progression integrity`: validates source evidence, authorization and
-  immutable annual rules using trusted default-branch code.
+- `Refresh open PR checks`: validates open pull requests targeting `main`
+  (`JSON format and fields`, `validate`, `Progression integrity` and `check`)
+  using trusted default-branch code after pushes to `main` and on a ten-minute
+  schedule, exiting early without installing dependencies when no PR is open.
 - `Automatic progression checks`: validates each candidate once before main
   can advance. The three required check names report the result of that shared
   verification under GitHub Actions, including its failure or cancellation.
   A candidate whose base advanced while its checks were running is rebuilt on
   the new main; unrelated check failures still stop the run.
-- `Contributor progression`: serializes writes and reconciles updated records,
-  pending sources and active-rule L1 → L2 re-evaluations every ten minutes.
-  When a new rule version makes existing L1 contributors eligible without a pending
-  reversal, the bot publishes automatic `policy` progression records and cleans up
-  their temporary branches after merge.
+- `Contributor progression`: serializes writes on task comments, task closure
+  or reopening, human pushes to `participants/*.json` or `programs/*/rules/*.json`,
+  and an hourly reconciliation sweep. When a new rule version makes existing L1
+  contributors eligible without a pending reversal, the bot publishes automatic
+  `policy` progression records and cleans up their temporary branches after merge.
+- `Membership`: moderates unregistered issue authors and commenters, skipping
+  trusted application bot comments and fast-checking registered human accounts
+  against `participants/*.json` before installing dependencies.
 - `Inspect task progress`: checks the cached patrol receipt daily and inspects
   Task issues every fifteen days. Claimed tasks receive a progress/blocker
   check-in at most once per fifteen days. Thirty days without a responsible
@@ -244,7 +248,7 @@ closed task can be reopened by commenting on it.
   successful write runs advance it, while dry runs and failed inspections do
   not. Comment markers prevent duplicate reminders after a cache miss.
 - `Contributor notifications`: serializes congratulations after record updates
-  and issue closure, and retries hourly. Participant records come from the
+  and completed Task issue closure, and retries every six hours. Participant records come from the
   checked-out default-branch commit, read through Git without per-file API
   requests. The run reports that commit; later changes are processed by a
   subsequent run. Task completion is announced before a
@@ -253,10 +257,12 @@ closed task can be reopened by commenting on it.
   completed task issue (or registration PR when no settled task exists).
 - `MFCP website`: validates records, tests, builds and deploys the bilingual
   GitHub Pages website after every push to `main`, including published level
-  and contribution updates. See [website behavior](website.md).
+  and contribution updates, and refreshes every six hours or on Task issue
+  changes without re-running unit tests. See [website behavior](website.md).
 
-PR checks run automatically on `pull_request_target`, including for first-time
-contributors. Validation code and npm dependencies come from the default branch.
+PR checks run through `Refresh open PR checks` on default-branch events instead
+of `pull_request_target`, including for first-time contributors. Validation code
+and npm dependencies come from the default branch.
 The repository check reads selected regular files from the proposed merge
 through the GitHub API, validates contributor
 JSON and rules, checks JavaScript syntax without running submitted scripts,
@@ -268,7 +274,8 @@ The public-repository approval setting still applies to any future workflow
 that uses `pull_request` to execute contributor-supplied code.
 
 After main changes and on a ten-minute schedule, `Refresh open PR checks` reads
-open PR update times and their current checks. It reuses confirmed successful
+open PR update times and their current checks (exiting early when no PR targets
+`main`). It reuses confirmed successful
 checks when the update time, head, base, title, author and trusted validator
 revision match. Missing, failed, replaced or pending checks remain eligible for
 validation. Maintainer permissions and applicable review approvals are checked

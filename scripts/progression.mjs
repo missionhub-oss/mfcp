@@ -248,7 +248,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else if (values['verify-pr']) {
     const {verifyIntegrity} = await import('./lib/integrity.mjs');
     result = await verifyIntegrity(client, Number(values['verify-pr']));
-  } else if (values.reconcile || ['schedule', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME)) {
+  } else if (values.reconcile || ['push', 'schedule', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME)) {
     const batch = await collectReconciliationWork(client, state, {slug: process.env.MFCP_APP_SLUG,
       botId: Number(process.env.MFCP_BOT_ID), full: state.revalidate || values['full-scan'], snapshot: readProfileSnapshot()});
     for (const item of batch.work) state.pending[sourceKey(item.source)] = item;

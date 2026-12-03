@@ -5,16 +5,16 @@ on:
   issues:
     types: [opened, edited, deleted, transferred, assigned, unassigned, closed, reopened, labeled, unlabeled, typed, untyped]
   schedule:
-    - cron: '23 * * * *'
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
   issues: read
-concurrency:
-  group: mfcp-pages
-  cancel-in-progress: false
 jobs:
   build:
+    concurrency:
+      group: mfcp-pages-build
+      cancel-in-progress: true
     if: >-
       github.repository_id == '1428030862' && github.ref == 'refs/heads/main' &&
       (github.event_name != 'issues' || github.event.issue.type.name == 'Task' ||
@@ -31,10 +31,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+          cache: 'npm'
       - run: npm ci --ignore-scripts
       - name: Validate published records
         run: node scripts/run-check.mjs check.mjs
       - name: Test site and contributor behavior
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: npm test
       - name: Build the bilingual MFCP website
         run: node scripts/run-check.mjs build-pages.mjs
@@ -43,6 +45,9 @@ jobs:
           path: site-dist
   deploy:
     needs: build
+    concurrency:
+      group: mfcp-pages-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
