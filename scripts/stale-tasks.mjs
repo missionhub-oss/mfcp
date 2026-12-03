@@ -8,7 +8,8 @@ import {createClient, DEFAULT_REPOSITORY, apiUsage} from './lib/github.mjs';
 import {readProcessingState, saveProcessingState} from './lib/processing-state.mjs';
 import {parseCommand} from './lib/commands.mjs';
 
-export const PATROL_DAYS = 15;
+export const PATROL_DAYS = 7;
+export const MAX_MISSED_CHECKINS = 2;
 export const STALE_DAYS = 30;
 export const STALE_MARKER = '<!-- mfcp-stale-task -->';
 const DAY = 86_400_000;
@@ -40,10 +41,22 @@ export function reminderMarker(issue, assignee, assignment) {
   return `<!-- mfcp-task-reminder:${issue.number}:${assignee.id}:${assignment.id} -->`;
 }
 
+export function remindersSince(issue, timeline, assignee, assignment, since, botLogin) {
+  const marker = reminderMarker(issue, assignee, assignment);
+  const cutoff = timestamp(since);
+  return timeline.filter(event => event.event === 'commented' && event.user?.login === botLogin &&
+    String(event.body ?? '').includes(marker) && (cutoff === null || timestamp(event.created_at) >= cutoff));
+}
+
 export function reminderDue(issue, timeline, assignee, activity, now, botLogin) {
-  const marker = reminderMarker(issue, assignee, activity.assignment);
-  const notices = timeline.filter(event => event.event === 'commented' && event.user?.login === botLogin && String(event.body ?? '').includes(marker));
-  return age(newest([activity.assignment.created_at, ...notices.map(event => event.created_at)]), now) >= PATROL_DAYS;
+  const notices = remindersSince(issue, timeline, assignee, activity.assignment, activity.assignment.created_at, botLogin);
+  return age(newest([activity.lastActivity, ...notices.map(event => event.created_at)]), now) >= PATROL_DAYS;
+}
+
+export function releaseDue(issue, timeline, assignee, activity, last, now, botLogin) {
+  if (age(last, now) >= STALE_DAYS) return true;
+  const unanswered = remindersSince(issue, timeline, assignee, activity.assignment, last, botLogin);
+  return unanswered.length >= MAX_MISSED_CHECKINS && age(newest(unanswered.map(event => event.created_at)), now) >= PATROL_DAYS;
 }
 
 export function staleNotice(issue, now = new Date(), since = issue.created_at) {
@@ -51,7 +64,7 @@ export function staleNotice(issue, now = new Date(), since = issue.created_at) {
 }
 
 export function reminderNotice(issue, assignee, assignment) {
-  return `${reminderMarker(issue, assignee, assignment)}\n@${assignee.login}, how is this task progressing, and have you run into any blockers where a mentor can help? Please post an update in this issue with your completed work, verification results, or upstream patch links.\n\nThe bot checks in every ${PATROL_DAYS} days. If ${STALE_DAYS} days pass without an assignee comment or verifiable upstream activity, the assignment will be released and the task reopened for claiming.`;
+  return `${reminderMarker(issue, assignee, assignment)}\n@${assignee.login}, how is this task progressing, and have you run into any blockers where a mentor can help? Please post an update in this issue with your completed work, verification results, or upstream patch links.\n\nThe bot checks in every ${PATROL_DAYS} days. If there is no assignee comment or verifiable upstream activity after ${MAX_MISSED_CHECKINS} consecutive check-ins, the assignment will be released and the task reopened for claiming.`;
 }
 
 export function releaseNotice(issue, inactive, allReleased, now = new Date()) {
@@ -59,7 +72,7 @@ export function releaseNotice(issue, inactive, allReleased, now = new Date()) {
   const availability = allReleased
     ? `This task is open for claiming again; if it remains unassigned for ${STALE_DAYS} days, it will be closed as Not planned.`
     : 'Other assignments on this task remain active.';
-  return `<!-- mfcp-task-released:${issue.number}:${now.toISOString()} -->\n${mentions}: ${STALE_DAYS} days have passed since the last verifiable progress update, so your assignment has been released. ${availability}\n\nIf you would like to continue, share your progress and any blockers in this issue to request reassignment.`;
+  return `<!-- mfcp-task-released:${issue.number}:${now.toISOString()} -->\n${mentions}: no assignee comment or verifiable upstream progress update was recorded after more than ${MAX_MISSED_CHECKINS} weekly check-ins, so your assignment has been released. ${availability}\n\nIf you would like to continue, share your progress and any blockers in this issue to request reassignment.`;
 }
 
 export function linkedPullRequests(issue, timeline) {
@@ -146,9 +159,11 @@ async function inspectTask(client, issue, now, write, botLogin, cache) {
     const activity = claimActivity(issue, timeline, assignee);
     if (!activity) {console.log(`Skipped #${issue.number} @${assignee.login}: assignment history is unavailable.`); continue;}
     let last = activity.lastActivity;
-    if (age(last, now) >= STALE_DAYS) last = newest([last, ...await upstreamActivity(client, linkedPullRequests(issue, timeline), assignee, cache)]);
-    if (age(last, now) >= STALE_DAYS) inactive.push(assignee);
-    else if (reminderDue(issue, timeline, assignee, activity, now, botLogin)) reminders.push({assignee, activity});
+    if (releaseDue(issue, timeline, assignee, activity, last, now, botLogin)) {
+      last = newest([last, ...await upstreamActivity(client, linkedPullRequests(issue, timeline), assignee, cache)]);
+    }
+    if (releaseDue(issue, timeline, assignee, activity, last, now, botLogin)) inactive.push(assignee);
+    else if (reminderDue(issue, timeline, assignee, {...activity, lastActivity: last}, now, botLogin)) reminders.push({assignee, activity});
   }
   if (inactive.length) {
     if (await settlementInProgress(client, timeline, botLogin)) {

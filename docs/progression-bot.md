@@ -234,11 +234,12 @@ closed task can be reopened by commenting on it.
   trusted application bot comments and fast-checking registered human accounts
   against `participants/*.json` before installing dependencies.
 - `Inspect task progress`: checks the cached patrol receipt daily and inspects
-  Task issues every fifteen days. Claimed tasks receive a progress/blocker
-  check-in at most once per fifteen days. Thirty days without a responsible
-  contributor's issue comment or verifiable activity on their linked upstream
-  PR releases that contributor's assignment. Unclaimed tasks close as Not
-  planned after thirty days from creation, the latest release, or reopening.
+  Task issues every seven days. Claimed tasks receive a weekly progress/blocker
+  check-in. Missing more than two consecutive weekly check-ins without a
+  responsible contributor's issue comment or verifiable activity on their linked
+  upstream PR (or thirty days of inactivity) releases that contributor's
+  assignment. Unclaimed tasks close as Not planned after thirty days from
+  creation, the latest release, or reopening.
   A release starts a fresh thirty-day claiming period. Bot comments and issue
   body edits do not count as contributor progress. PR commits, the author's
   PR comments and human reviews count; inaccessible evidence prevents release.
