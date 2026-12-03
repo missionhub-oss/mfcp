@@ -12,10 +12,26 @@ import {programYearAt, taskYear} from './program-year.mjs';
 import {isTaskIssue} from './issue-types.mjs';
 export { parseCommand } from './commands.mjs';
 
-const eventKey = source => `${source.kind}-${source.comment ?? source.pr ?? source.event}`;
+const eventKey = source => `${source.kind}-${source.comment ?? source.pr ?? source.event ?? source.policy}`;
 const requireRole = (ids, actor, message) => {if (!ids.includes(actor)) throw new Error(message);};
 const recordedTask = (profiles, issue) => profiles.flatMap(record => record.profile.contributions).find(task => task.issue === issue.number);
 const recordedYear = task => task ? Number(task.policy.id.split('.')[0]) : undefined;
+
+function level2Reason(threshold) {
+  const labels = {
+    experience: 'experience',
+    tasks: 'accepted tasks',
+    pull_requests: 'merged PRs',
+    level2_tasks: 'L2+ tasks',
+    level3_tasks: 'L3+ tasks',
+  };
+  const active = Object.entries(threshold)
+    .filter(([, required]) => required > 0)
+    .map(([key]) => labels[key] ?? key);
+  if (!active.length) return 'Annual L2 progression thresholds met.';
+  if (active.length === 1) return `Annual ${active[0]} threshold met.`;
+  return `Annual ${active.slice(0, -1).join(', ')} and ${active.at(-1)} thresholds met.`;
+}
 
 export async function currentRules(client, ref, time, year = programYearAt(time)) {
   const entries = await client.request(`${client.root}/contents/programs/${year}/rules?ref=${ref}`);
@@ -188,9 +204,9 @@ export function isParticipantRename(pr, files) {
     participantFilePattern.test(file.previous_filename ?? '');
 }
 
-export async function buildProposal(client, source, ref, {slug, reviewPr = null} = {}) {
+export async function buildProposal(client, source, ref, {slug, reviewPr = null, now = new Date().toISOString()} = {}) {
   const profiles = await readProfiles(client, ref);
-  let selected, proof, action, data, issue, settings, commandSource;
+  let selected, proof, action, data, issue, settings, commandSource, activeRules;
   if (source.kind === 'comment') {
     const read = await readComment(client, source, slug);
     ({action, data} = read.command);
@@ -262,15 +278,36 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null}
     if (!selected) return null;
     action = 'revoke';
     proof = {source, actor: event.actor.id, at: event.created_at, digest: digest(event.id), details: JSON.stringify({reason: 'Task reopened; completion must be reviewed.'})};
+  } else if (source.kind === 'policy') {
+    selected = profiles.find(p => p.profile.github_id === source.participant);
+    if (!selected) throw new Error('Contributor is not registered.');
+    if (selected.profile.level !== 1) return null;
+    activeRules = await currentRules(client, ref, now);
+    if (activeRules.rules.id !== source.policy) return null;
+    if (!eligible(selected.profile, activeRules.rules.level2)) return null;
+    if (await hasPendingReversal(client, selected.profile.github_id, slug)) return null;
+    action = 'reevaluate';
+    const effectiveAt = selected.profile.updated_at &&
+      Date.parse(selected.profile.updated_at) > Date.parse(activeRules.rules.effective_at)
+      ? selected.profile.updated_at
+      : activeRules.rules.effective_at;
+    const summary = totals(selected.profile);
+    proof = {
+      source,
+      actor: selected.profile.github_id,
+      at: effectiveAt,
+      digest: digest({policy: {id: activeRules.rules.id, sha: activeRules.sha}, participant: selected.profile.github_id, totals: summary}),
+      details: JSON.stringify({policy: activeRules.rules.id, sha: activeRules.sha, totals: summary}),
+    };
   } else throw new Error('Unsupported source.');
   if (!selected) throw new Error('Contributor is not registered.');
   const before = selected.profile;
   const after = structuredClone(before);
   const key = eventKey(source);
-  if (equal(before.last_event, source) || before.promotions.some(p => p.id === key) || before.adjustments.some(a => a.id === key) ||
+  if (equal(before.last_event, source) || before.promotions.some(p => p.id === key || p.id === `${key}-level2`) || before.adjustments.some(a => a.id === key) ||
       before.contributions.some(c => c.configuration.source.comment === source.comment && source.kind === 'comment' ||
         c.stages.some(s => equal(s.proof.source, source)) || c.settlements.some(s => s.id === key))) return null;
-  const {rules, sha, governance} = await currentRules(client, ref, proof.at);
+  const {rules, sha, governance} = activeRules ?? await currentRules(client, ref, proof.at);
   const policy = {id: rules.id, sha};
   let mode = 'auto';
   let task = issue && after.contributions.find(c => c.issue === issue.number);
@@ -365,7 +402,7 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null}
   if (before.level >= 3) mode = 'review';
   if (mode === 'auto' && after.level === 1 && eligible(after, rules.level2) && !await hasPendingReversal(client, before.github_id, slug)) {
     after.promotions.push({id: `${key}-level2`, from: 1, to: 2, policy, proof,
-      reason: 'Annual experience, independent tasks and merged PR thresholds met.', evidence: [], review_pr: null});
+      reason: level2Reason(rules.level2), evidence: [], review_pr: null});
     after.level = 2;
   }
   after.last_event = source;

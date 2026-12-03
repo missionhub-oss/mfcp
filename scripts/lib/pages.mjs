@@ -21,8 +21,14 @@ const repoToProjectId = repo => {
 
 export const repositoryUrl = 'https://github.com/missionhub-oss/mfcp';
 const usernameOrder = (a, b) => a.login.toLowerCase().localeCompare(b.login.toLowerCase(), 'en');
-const evidenceUrl = source => source.kind === 'registration' ? `${repositoryUrl}/pull/${source.pr}`
-  : `${repositoryUrl}/issues/${source.issue}${source.kind === 'comment' ? `#issuecomment-${source.comment}` : ''}`;
+const evidenceUrl = source => {
+  if (source.kind === 'registration') return `${repositoryUrl}/pull/${source.pr}`;
+  if (source.kind === 'policy') {
+    const [year, version] = source.policy.split('.');
+    return `${repositoryUrl}/blob/main/programs/${year}/rules/${version}.json`;
+  }
+  return `${repositoryUrl}/issues/${source.issue}${source.kind === 'comment' ? `#issuecomment-${source.comment}` : ''}`;
+};
 
 export function rankParticipants(participants) {
   const ranked = participants.filter(person => person.level < 4)
