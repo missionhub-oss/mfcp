@@ -3,7 +3,7 @@
   "github_login": "zhangjingchen2023",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
+  "experience": 30,
   "contributions": [],
   "promotions": [
     {
@@ -30,9 +30,27 @@
     }
   ],
   "adjustments": [],
+  "recognitions": [
+    {
+      "id": "recognition-issue-9",
+      "points": 30,
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 9,
+          "comment": 7366350240
+        },
+        "actor": 62325246,
+        "at": "2026-12-03T03:14:19Z",
+        "digest": "6d8eaad19179ed91422f768f71820bf1c21f7a37703618f77432af940f8f5e63",
+        "details": "{\"issue\":9,\"points\":30}"
+      },
+      "reason": "Maintainer acceptance for task #9 (L2 analysis and upstream coordination)."
+    }
+  ],
   "last_event": {
     "kind": "registration",
     "pr": 38
   },
-  "updated_at": "2026-10-24T06:04:00Z"
+  "updated_at": "2026-12-03T03:14:19Z"
 }
