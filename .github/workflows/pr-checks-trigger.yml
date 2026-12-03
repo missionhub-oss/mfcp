@@ -1,0 +1,21 @@
+name: PR check trigger
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+permissions: {}
+concurrency:
+  group: mfcp-pr-check-trigger-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  trigger:
+    if: >-
+      github.repository_id == '1428030862' &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Signal trusted PR checks
+        run: echo "Requested trusted PR checks."
