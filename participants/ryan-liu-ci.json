@@ -3,13 +3,29 @@
   "github_login": "Ryan-LIU-CI",
   "schema_version": 1,
   "level": 1,
-  "experience": 30,
+  "experience": 40,
   "contributions": [
     {
       "id": "task-8",
       "issue": 8,
       "participant_id": 75163652,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 8,
+              "comment": 6328320174
+            },
+            "actor": 62325246,
+            "at": "2026-10-21T22:51:52Z",
+            "digest": "b9f2f2e7adc47eac6e546cc57be013b7f7db62ee9e04a0c2e31c01c5ed5cf612",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 2,
       "policy": {
         "id": "2026.v7",
@@ -42,7 +58,6 @@
             "digest": "a652dcf03ee901a3f46e6ed0c6e5b9691f8411df0678d5a0cbeb3d16540a6011",
             "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/124028\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "zephyrproject-rtos/zephyr",
@@ -56,22 +71,78 @@
               "url": "https://github.com/zephyrproject-rtos/zephyr/pull/124028"
             }
           ],
-          "points": 30
+          "points": 30,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-275",
+      "issue": 275,
+      "participant_id": 75163652,
+      "mentor_id": 81150281,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 275,
+          "comment": 7030558064
+        },
+        "actor": 81150281,
+        "at": "2026-11-20T04:37:30Z",
+        "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+        "details": "{\"mentor\":\"@hongquan-prog\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7397955163",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 275,
+              "comment": 7397955163
+            },
+            "actor": 81150281,
+            "at": "2026-12-04T01:32:48Z",
+            "digest": "cf984674d9ab15421012c7e9df839f158121733e5366bc0bb77c5d71225d7720",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/127450\"]}"
+          },
+          "mentor_id": 81150281,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 127450,
+              "author": 75163652,
+              "merge_commit": "d336dea7d95d8ba616f39fe8f07a0053fc7b3fed",
+              "merged_at": "2026-12-03T22:28:32Z",
+              "commits": [
+                "1439345fcbadc7267445aab43e7292659c88204f"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/127450"
+            }
+          ],
+          "points": 10
         }
       ],
       "mentors": [
         {
-          "mentor_id": 62325246,
+          "mentor_id": 81150281,
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 8,
-              "comment": 6328320174
+              "issue": 275,
+              "comment": 7030558064
             },
-            "actor": 62325246,
-            "at": "2026-10-21T22:51:52Z",
-            "digest": "b9f2f2e7adc47eac6e546cc57be013b7f7db62ee9e04a0c2e31c01c5ed5cf612",
-            "details": "{\"mentor\":\"@zevorn\"}"
+            "actor": 81150281,
+            "at": "2026-11-20T04:37:30Z",
+            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+            "details": "{\"mentor\":\"@hongquan-prog\"}"
           }
         }
       ]
@@ -105,8 +176,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 8,
-    "comment": 7001131112
+    "issue": 275,
+    "comment": 7397955163
   },
-  "updated_at": "2026-11-19T05:59:10Z"
+  "updated_at": "2026-12-04T01:32:48Z"
 }
