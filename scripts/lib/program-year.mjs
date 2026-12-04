@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 // SPDX-License-Identifier: MIT
-export const programYearAt = time => Number(new Intl.DateTimeFormat('en', {
-  timeZone: 'Asia/Shanghai', year: 'numeric',
-}).format(new Date(time)));
+import {programYearAt} from '../../shared/time.mjs';
+
+export {programYearAt};
 
 export function taskYear(issue, {at = new Date(), recordedYear, required = true} = {}) {
   const years = issue.labels.map(label => typeof label === 'string' ? label : label.name).filter(name => /^\d{4}$/.test(name));

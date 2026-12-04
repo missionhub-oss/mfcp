@@ -1,0 +1,141 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+// SPDX-License-Identifier: MIT
+
+/*
+Component gallery canvas: real components laid directly on one page, with no cards, titles, descriptions or preview frames.
+The page reuses mfcp-container / mfcp-page and endfield's --ef-* variables; widths follow the
+real proportions on the original pages across 12 columns, collapsing to one column below 900 / 700.
+*/
+
+.gallery-page {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.gallery-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+
+// --- Canvas: 12-column grid with endfield rhythm; the components themselves add no frames ---
+.gallery-canvas {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+.gallery-item {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
+}
+
+// --- Layout of the shared UI samples: row/column gaps only, no frames ---
+:global(.gallery-primitive-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+/* Pagination sets container-type, so it collapses to a few pixels without a width in a flex row */
+:global(.gallery-primitive-row .ef-pagination) {
+  flex: 1 0 100%;
+  width: 100%;
+}
+
+:global(.gallery-primitive-stack) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+:global(.gallery-primitive-count) {
+  margin-inline-start: 0.35em;
+  font-family: var(--ef-font-tech);
+  font-size: var(--ef-text-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+:global(.gallery-primitive-ghost) {
+  margin-block-start: 0.5rem;
+}
+
+// --- Allocate columns by the real width on the original pages, so list rows and full-width blog cards do not end up in a half column ---
+.gallery-item[data-demo="leaderboard/PersonListCard"],
+.gallery-item[data-demo="blogs/BlogCard"] {
+  grid-column: 1 / -1;
+}
+
+.gallery-item[data-demo="leaderboard/AmbassadorCard"] {
+  grid-column: span 4;
+}
+
+.gallery-item[data-demo="news/NewsCard"],
+.gallery-item[data-demo="projects/ProjectCard"] {
+  grid-column: span 4;
+}
+
+.gallery-item[data-demo="jobs/JobCard"],
+.gallery-item[data-demo="events/EventCard"],
+.gallery-item[data-demo="profile/ProfilePanel"],
+.gallery-item[data-demo="tasks/TaskCard"],
+.gallery-item[data-demo="account/AccountSignInForm"] {
+  grid-column: span 6;
+}
+
+.gallery-item[data-demo="jobs/JobCard"],
+.gallery-item[data-demo="events/EventCard"],
+.gallery-item[data-demo="profile/ProfilePanel"],
+.gallery-item[data-demo="tasks/TaskCard"] {
+  max-width: 630px;
+  justify-self: start;
+}
+
+.gallery-item[data-demo="account/AccountSignInForm"] {
+  max-width: 580px;
+  justify-self: start;
+}
+
+// Shared UI sits two per row; each item fills its column without extra side padding.
+.gallery-item[data-demo^="ui/"] {
+  grid-column: span 6;
+}
+
+@media (max-width: 900px) {
+  .gallery-canvas {
+    gap: 2rem;
+  }
+
+  .gallery-item[data-demo^="leaderboard/"],
+  .gallery-item[data-demo^="news/"],
+  .gallery-item[data-demo^="blogs/"],
+  .gallery-item[data-demo^="jobs/"],
+  .gallery-item[data-demo^="projects/"],
+  .gallery-item[data-demo^="events/"],
+  .gallery-item[data-demo="profile/ProfilePanel"],
+  .gallery-item[data-demo="tasks/TaskCard"],
+  .gallery-item[data-demo="tasks/TaskKpis"],
+  .gallery-item[data-demo="account/AccountSignInForm"],
+  .gallery-item[data-demo^="ui/"] {
+    grid-column: 1 / -1;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .gallery-canvas {
+    gap: 1.5rem;
+  }
+}

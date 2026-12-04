@@ -3,6 +3,7 @@
 import {z} from 'zod';
 import {DEFAULT_REPOSITORY} from './github.mjs';
 import {isTaskIssue, TASK_ISSUE_TYPE} from './issue-types.mjs';
+import {buildTaskCatalog} from './tasks.mjs';
 
 const userSchema = z.object({
   id: z.number().int().positive(),
@@ -89,13 +90,10 @@ export async function loadTaskIssues({token = process.env.GITHUB_TOKEN} = {}) {
 }
 
 export function taskStats(issues) {
-  const tasks = new Map();
-  for (const issue of z.array(issueSchema).parse(issues)) {
-    if (isTaskIssue(issue)) tasks.set(issue.number, issue);
-  }
+  const {stats} = buildTaskCatalog(issues);
   return {
-    tasks: tasks.size,
-    inProgressTasks: [...tasks.values()].filter(issue => issue.state === 'open' && issue.assignees.length > 0).length,
-    completedTasks: [...tasks.values()].filter(issue => issue.state === 'closed' && issue.state_reason === 'completed').length,
+    tasks: stats.total,
+    inProgressTasks: stats.claimed,
+    completedTasks: stats.completed,
   };
 }

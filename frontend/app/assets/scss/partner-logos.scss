@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+// SPDX-License-Identifier: MIT
+
+/*
+Light/dark corrections for partner logos: shared by the home partner wall and the news PartnerLogo.
+Every logo carries data-logo and the rules live only here; components no longer each define their own filters.
+*/
+
+/* Light surface: give dark or white-stroked logos a thin edge so they do not melt into the white background */
+:root[data-theme="light"] img[data-logo] {
+  filter: drop-shadow(0 0 0.5px color-mix(in srgb, var(--ef-ink) 65%, transparent));
+}
+
+/* Light surface: logos that are white themselves are darkened one step to keep the brand outline */
+:root[data-theme="light"] img[data-logo="humanfia"],
+:root[data-theme="light"] img[data-logo="kubuds"],
+:root[data-theme="light"] img[data-logo="renesas"],
+:root[data-theme="light"] img[data-logo="spacemit"],
+:root[data-theme="light"] img[data-logo="canaan"],
+:root[data-theme="light"] img[data-logo="dsh-go"],
+:root[data-theme="light"] img[data-logo="dsh-tui"] {
+  filter: brightness(0.35) drop-shadow(0 0 0.5px color-mix(in srgb, var(--ef-ink) 40%, transparent));
+}
+
+/* Light surface: the ReedPilot source has a light background of its own; darken it further so it does not turn grey */
+:root[data-theme="light"] img[data-logo="reedpilot"] {
+  filter: brightness(0) drop-shadow(0 0 0.5px var(--ef-ink));
+}
+
+/* Dark surface: invert dark logos to white; the HUST / sifli dark marks also need lifting on a dark background */
+:root[data-theme="dark"] img[data-logo="jiachen"],
+:root[data-theme="dark"] img[data-logo="reedpilot"],
+:root[data-theme="dark"] img[data-logo="dsh-tui"],
+:root[data-theme="dark"] img[data-logo="hust"],
+:root[data-theme="dark"] img[data-logo="sifli"] {
+  filter: brightness(0) invert(0.92);
+}
+
+/* Dark surface: the RustSBI source is black on white, so invert it straight */
+:root[data-theme="dark"] img[data-logo="rustsbi"] {
+  filter: invert(1);
+}
