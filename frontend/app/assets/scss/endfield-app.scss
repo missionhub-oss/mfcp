@@ -1,0 +1,192 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+// SPDX-License-Identifier: MIT
+
+/*
+MFCP application shell for endfield-ui: brand tokens, page containers and global layout.
+Component visuals come from endfield-ui; do not redefine buttons, cards or forms here.
+MFCP red is the only brand. Light/dark is controlled by endfield data-theme.
+*/
+
+:root {
+  --mfcp-container: 1280px;
+  --mfcp-gutter: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Tertiary text in the light theme falls below contrast at 12px; darken it one step to keep hierarchy but stay readable */
+:root[data-theme="light"] {
+  --ef-ink-tertiary: #656565;
+}
+
+html,
+body,
+#__nuxt {
+  min-height: 100%;
+}
+
+html {
+  scroll-padding-top: 5rem;   /* sticky header is 56px; #join and body anchors no longer hide under it */
+}
+
+/* Bare links lack endfield's own focus ring; the dark default 1px black ring is nearly invisible */
+a:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--ef-focus);
+  outline-offset: 2px;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--ef-surface);
+  color: var(--ef-ink);
+  font-family: var(--ef-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.mfcp-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.mfcp-content {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.mfcp-container {
+  width: min(calc(100% - var(--mfcp-gutter) * 2), var(--mfcp-container));
+  margin-inline: auto;
+}
+
+/* Site-wide skip link: shared by the normal layout and the error page, kept global so neither has to duplicate it */
+.mfcp-skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 1rem;
+  z-index: var(--ef-z-overlay);
+  padding: 0.75rem 1rem;
+  background: var(--ef-action);
+  color: var(--ef-on-action);
+  font-size: var(--ef-text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: var(--ef-shadow-md);
+  translate: 0 calc(-100% - 1rem);
+  transition: translate var(--ef-duration-fast) var(--ef-ease-standard);
+}
+
+.mfcp-skip-link:focus-visible {
+  outline: 2px solid var(--ef-focus);
+  outline-offset: 2px;
+  translate: 0;
+}
+
+.mfcp-page {
+  padding-block: clamp(2rem, 5vw, 4.25rem) clamp(4rem, 8vw, 7rem);
+}
+
+.mfcp-section {
+  margin-top: clamp(3rem, 7vw, 6rem);
+}
+
+.mfcp-section:first-child {
+  margin-top: 0;
+}
+
+.mfcp-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mfcp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(0.875rem, 2vw, 1.5rem);
+}
+
+.mfcp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+.mfcp-mono {
+  font-family: var(--ef-font-mono);
+}
+
+/* endfield 0.1.0's Avatar treats the image and the initials as two flex children; stack them in one layer here. */
+.ef-avatar {
+  position: relative;
+  overflow: hidden;
+}
+
+.ef-avatar__image,
+.ef-avatar__fallback {
+  position: absolute;
+  inset: 0;
+}
+
+.ef-avatar__image {
+  z-index: 1;
+}
+
+/* MFCP red is the only brand; endfield shape, spacing and motion stay unchanged. */
+@mixin mfcp-light-tokens {
+  --ef-action: #e84c22;
+  --ef-action-pressed: #c92d02;
+  --ef-on-action: #141414;          /* 4.86:1 on orange; white would be 3.83:1 */
+  --ef-accent-ink: #b22600;
+  --ef-accent-ink-inverse: #ff9d80;
+  --ef-signal: #e84c22;
+  --ef-signal-pressed: #c92d02;
+  --ef-signal-deep: #b22600;
+  --ef-signal-ink: #7a1800;
+  --ef-focus: #e84c22;
+}
+
+@mixin mfcp-dark-tokens {
+  --ef-accent-ink: #ff9d80;
+  --ef-accent-ink-inverse: #b22600; /* selected marks sit on light inverse surfaces */
+  --ef-focus: #ff9d80;
+}
+
+:root {
+  @include mfcp-light-tokens;
+}
+
+:root[data-theme="dark"] {
+  @include mfcp-dark-tokens;
+}
+
+/* Overlays declare data-theme locally, which would reset endfield to its defaults. */
+:root [data-theme]:not([data-theme="inverse"]) {
+  @include mfcp-light-tokens;
+}
+
+:root [data-theme="dark"]:not([data-theme="inverse"]) {
+  @include mfcp-dark-tokens;
+}
+
+/* The inverse band is always dark, so it uses the light accent and focus ring. */
+:root [data-theme="inverse"] {
+  --ef-action: #e84c22;
+  --ef-action-pressed: #c92d02;
+  --ef-on-action: #141414;
+  --ef-accent-ink: #ff9d80;
+  --ef-accent-ink-inverse: #b22600;
+  --ef-signal: #e84c22;
+  --ef-signal-pressed: #c92d02;
+  --ef-signal-deep: #b22600;
+  --ef-signal-ink: #7a1800;
+  --ef-focus: #ff9d80;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --mfcp-gutter: 1rem;
+  }
+}

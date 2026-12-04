@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+// SPDX-License-Identifier: MIT
+
+/*
+TaskFilters component demo: shows the default filters, the roadmap banner after selecting a project, and a filtered state with a search term and tag.
+New variant example:
+  {id: 'label', label: {zh: 'ZH label', en: 'Label'}, props: {filters: {...filters, label: 'good first issue'}, hasFilters: true}}
+*/
+
+import TaskFilters from './TaskFilters.vue';
+import type {Demo} from '../../gallery/types';
+import {
+  sampleFilters,
+  sampleProjects,
+  sampleTagFacets,
+  sampleTasksPayload,
+} from '../../gallery/samples';
+
+const baseProps = {
+  years: sampleTasksPayload.facets.years,
+  projects: sampleProjects,
+  levels: sampleTasksPayload.facets.levels,
+  projectCounts: Object.fromEntries(sampleProjects.map(project => [project.id, project.count])),   // counts come from the project facets only
+  tagFacets: sampleTagFacets,
+  totalCount: sampleTasksPayload.items.length,
+};   // filter facets shared by the three variants
+
+export const demo: Demo = {
+  component: TaskFilters,
+  group: 'tasks',
+  summary: {
+    zh: '任务筛选区：搜索、年份、排序、项目、难度、标签和结果计数；选中项目时追加路线图横幅。',
+    en: 'Task filters: search, year, sort, project, level, tag and result count, plus a roadmap banner when a project is selected.',
+  },
+  frame: 'mfcp-container',
+  variants: [
+    {
+      id: 'default',
+      label: {zh: '默认', en: 'Default'},
+      props: {
+        ...baseProps,
+        filters: sampleFilters,
+        filteredCount: 6,
+        hasFilters: false,
+        activeProject: null,
+      },
+    },
+    {
+      id: 'project-active',
+      label: {zh: '选中项目', en: 'Project selected'},
+      props: {
+        ...baseProps,
+        filters: {...sampleFilters, project: 'zephyr'},
+        filteredCount: 2,
+        hasFilters: true,
+        activeProject: sampleProjects[0],
+      },
+    },
+    {
+      id: 'filtered',
+      label: {zh: '搜索与状态', en: 'Search and status'},
+      props: {
+        ...baseProps,
+        filters: {...sampleFilters, status: 'available', q: 'zephyr'},
+        filteredCount: 1,
+        hasFilters: true,
+        activeProject: null,
+      },
+    },
+  ],
+};
