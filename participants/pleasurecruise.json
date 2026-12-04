@@ -1,4 +1,39 @@
 {
   "github_id": 144885467,
-  "github_login": "Pleasurecruise"
+  "github_login": "Pleasurecruise",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-414",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 414
+        },
+        "actor": 144885467,
+        "at": "2026-12-04T16:21:22Z",
+        "digest": "c0c057c88a4363c94d26c9242faf28f31df99b14b310719a9cde30bfb31b8381",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/414\",\"merge_commit\":\"c900b5f6f27c45ea81e9a2af0f8e459c8ee5103a\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 414
+  },
+  "updated_at": "2026-12-04T16:21:22Z"
 }
