@@ -14,7 +14,7 @@ test('native Task identity controls statistics and command eligibility for recor
   assert.equal(isTaskIssue(untyped), false);
   assert.deepEqual(taskStats([task, untyped]), {tasks: 1, inProgressTasks: 1, completedTasks: 0});
   assert.deepEqual(taskSettings(task, {at: task.updated_at}), {
-    participant_id: task.assignees[0].id, difficulty: 1, year: 2026,
+    participant_ids: [task.assignees[0].id], difficulty: 1, year: 2026,
   });
   assert.throws(() => taskSettings(untyped, {at: untyped.updated_at}), /native issue type to Task/);
 });

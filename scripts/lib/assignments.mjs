@@ -9,23 +9,26 @@ export function validateAssignment(issue, participant, profiles, comments) {
   if (issue.user.id !== participant.id && !comments.some(comment => comment.user.type === 'User' && comment.user.id === participant.id)) {
     throw new Error('The assignee must be the issue author or have commented on this issue.');
   }
-  const contract = profiles.find(record => record.profile.contributions.some(task => task.issue === issue.number));
-  if (contract && contract.profile.github_id !== participant.id) throw new Error('Recorded task ownership cannot be reassigned.');
-  if (issue.assignees.some(assignee => assignee.id !== participant.id)) throw new Error('The task already has a different assignee.');
+  const recorded = profiles.filter(record => record.profile.contributions.some(task => task.issue === issue.number && task.settlements.length));
+  if (recorded.length && !recorded.some(record => record.profile.github_id === participant.id)) throw new Error('Recorded task ownership cannot be reassigned.');
 }
 
-export function assignmentSuperseded(events, at) {
-  return events.some(event => ['assigned', 'unassigned'].includes(event.event) && Date.parse(event.created_at) >= Date.parse(at));
+export function assignmentSuperseded(events, at, id) {
+  return events.some(event => ['assigned', 'unassigned'].includes(event.event) && event.assignee?.id === id && Date.parse(event.created_at) >= Date.parse(at));
 }
 
-export async function planAssignment(client, issue, profiles, login, proof) {
+export async function planAssignment(client, issue, profiles, logins, proof) {
   if (issue.state !== 'open') return null;
-  const participant = await client.request(`users/${encodeURIComponent(login)}`);
   const comments = await client.list(`${client.root}/issues/${issue.number}/comments`);
   const events = await client.list(`${client.root}/issues/${issue.number}/events`);
-  if (assignmentSuperseded(events, proof.at)) return null;
-  validateAssignment(issue, participant, profiles, comments);
-  if (issue.assignees.length === 1 && issue.assignees[0].id === participant.id) return null;
-  return {mode: 'native', action: 'assign', issue: issue.number,
-    assignee: {id: participant.id, login: participant.login}, source: proof.source};
+  const assignees = [];
+  for (const login of logins) {
+    const user = await client.request(`users/${encodeURIComponent(login)}`);
+    if (assignmentSuperseded(events, proof.at, user.id) || issue.assignees.some(current => current.id === user.id)) continue;
+    validateAssignment(issue, user, profiles, comments);
+    assignees.push({id: user.id, login: user.login});
+  }
+  if (!assignees.length) return null;
+  if (issue.assignees.length + assignees.length > 10) throw new Error('GitHub supports up to ten assignees per issue.');
+  return {mode: 'native', action: 'assign', issue: issue.number, assignees, source: proof.source};
 }

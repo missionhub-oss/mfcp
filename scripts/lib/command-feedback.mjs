@@ -40,7 +40,9 @@ export function formatCommandFeedback(comment, outcome, repository) {
       detail = ({configure: 'Mentor configuration saved.',
         settle: 'Experience settlement recorded.', promote: 'Promotion recorded.'})[outcome.action] || 'The change is recorded.';
       if (outcome.participant) detail += ` Contributor: \`${inline(outcome.participant)}\`.`;
+      if (outcome.participants) detail += ` Contributors: ${outcome.participants.map(inline).join(', ')}.`;
       if (outcome.commit && outcome.path) detail += `\n\n[View the recorded change](https://github.com/${repository}/blob/${outcome.commit}/${outcome.path}).`;
+      else if (outcome.commit) detail += `\n\n[View the recorded change](https://github.com/${repository}/commit/${outcome.commit}).`;
       break;
     case 'evidence-recorded':
       success = true;
@@ -92,21 +94,23 @@ async function explainUnchanged(client, source, comment) {
   const command = parseCommand(comment.body, process.env.MFCP_APP_SLUG);
   const issue = await client.request(`${client.root}/issues/${source.issue}`);
   if (command.action === 'assign') {
-    if (issue.assignees.length === 1 && issue.assignees[0].login.toLowerCase() === command.data.assignee.toLowerCase()) {
-      return {status: 'assigned', assignee: issue.assignees[0].login};
+    if (command.data.assignees.every(name => issue.assignees.some(user => user.login.toLowerCase() === name))) {
+      return {status: 'assigned', assignee: command.data.assignees.join(', ')};
     }
     return {status: 'no-change', reason: issue.state === 'closed' ? 'The task is closed.' :
       'A later GitHub assignment change superseded this command. Check Assignees before posting a new request.'};
   }
   const ref = await client.head();
   const profiles = await readProfiles(client, ref);
-  for (const {path, profile} of profiles) {
+  const participants = [];
+  for (const {profile} of profiles) {
     const proofs = [...profile.promotions.map(event => event.proof), ...profile.contributions.flatMap(task =>
       [...taskMentors(task).map(mentor => mentor.configuration), ...task.stages.map(stage => stage.proof), ...task.settlements.map(settlement => settlement.proof)])];
     if (proofs.some(proof => matchesProof(proof, source, comment.body))) {
-      return {status: 'published', action: command.action, participant: profile.github_login, commit: ref, path};
+      participants.push(profile.github_login);
     }
   }
+  if (participants.length) return {status: 'published', action: command.action, participants, commit: ref};
   if (command.action === 'settle') {
     const owner = profiles.find(record => record.profile.contributions.some(task => task.issue === source.issue));
     if (!owner) return {status: 'failed', reason: 'No settlement was recorded. Check Assignees, labels, mentor configuration and upstream PR evidence.'};

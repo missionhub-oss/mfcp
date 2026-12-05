@@ -155,15 +155,16 @@ test('policy re-evaluation promotes eligible L1 contributors, notifies on latest
       now: '2026-12-03T10:05:00+08:00',
     });
     assert.ok(first);
+    const [{after}] = first.changes;
     assert.equal(first.mode, 'auto');
     assert.equal(first.action, 'reevaluate');
     assert.equal(first.branch, `progress/auto/reevaluate-${yydawx.github_id}-policy-2026.v8`);
-    assert.equal(first.after.level, 2);
-    assert.equal(first.after.experience, yydawx.experience);
-    assert.equal(first.after.promotions.at(-1).policy.id, '2026.v8');
-    assert.equal(first.after.promotions.at(-1).reason, 'Annual experience and L2+ tasks thresholds met.');
-    assert.equal(equal(first.after, second.after), true);
-    validateProfile(first.after, 'participants/yydawx.json');
+    assert.equal(after.level, 2);
+    assert.equal(after.experience, yydawx.experience);
+    assert.equal(after.promotions.at(-1).policy.id, '2026.v8');
+    assert.equal(after.promotions.at(-1).reason, 'Annual experience and L2+ tasks thresholds met.');
+    assert.equal(equal(after, second.changes[0].after), true);
+    validateProfile(after, 'participants/yydawx.json');
 
     // Before v8 takes effect, policy 2026.v8 must not trigger.
     const tooEarly = await buildProposal(client, source, ref, {
@@ -173,7 +174,7 @@ test('policy re-evaluation promotes eligible L1 contributors, notifies on latest
     assert.equal(tooEarly, null);
 
     // Promotion notification targets the latest settled task issue after task completion.
-    const notices = notificationsFor(first.after);
+    const notices = notificationsFor(after);
     const l2Notice = notices.find(item => item.kind === 'promotion' && item.body.includes('L1 to L2'));
     assert.ok(l2Notice);
     assert.equal(l2Notice.issue, 163);
@@ -185,7 +186,7 @@ test('policy re-evaluation promotes eligible L1 contributors, notifies on latest
     try {
       await cp('programs', join(sandbox, 'programs'), {recursive: true});
       await mkdir(join(sandbox, 'participants'), {recursive: true});
-      await writeFile(join(sandbox, 'participants/yydawx.json'), JSON.stringify(first.after, null, 2) + '\n');
+      await writeFile(join(sandbox, 'participants/yydawx.json'), JSON.stringify(after, null, 2) + '\n');
       await writeFile(join(sandbox, 'participants/wzxzhuxi.json'), JSON.stringify(wzxzhuxi, null, 2) + '\n');
       const program = await loadProgram(sandbox, {
         now: new Date('2026-12-03T10:00:00+08:00'),

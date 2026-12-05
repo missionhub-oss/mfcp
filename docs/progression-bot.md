@@ -58,11 +58,11 @@ actual merged PRs.
 
 ## Task commands
 
-Use GitHub Assignees to assign a task to exactly one registered contributor.
+Use GitHub Assignees to assign a task to one or more registered contributors.
 Set the native GitHub Issue Type to `Task`, apply one difficulty label from
 `difficulty/level0` through `difficulty/level4`, and one four-digit year label,
 such as `2026`. The year must have published rules.
-These native fields determine the participant, difficulty and annual rules.
+These native fields determine the participants, difficulty and annual rules.
 For new tasks the selected year must be the current Beijing calendar year or
 a future year at the command timestamp. Published rules and labels must exist.
 The preparation tool only offers current or future years and checks the current
@@ -70,12 +70,13 @@ date again when preparing a draft. Recorded tasks retain their original year
 across calendar boundaries; replay uses each command's original timestamp.
 
 A Mentor Team member without repository assignment permission can post
-`@mfcp-progress configure assignee @username`. The bot verifies registration
+`@mfcp-progress configure assignee @username`. To add several people, list
+their usernames on the same line or post a separate command for each. The bot verifies registration
 and participation as the issue author or a commenter, adds the native Assignee,
 then confirms the identity returned by GitHub. This operation does not require
 the annual maintainer role. It applies to open task issues, preserves existing
 owners and recorded contributions, and uses assignment events to avoid
-replaying an old command after a later manual assignment or unassignment.
+replaying an old command after a later assignment change for the same person.
 
 Post a new plain-text comment starting with a command on its first line.
 For example, `@mfcp-progress configure mentor @zevorn` adds that mentor.
@@ -101,8 +102,8 @@ A stored command link keeps the repository name it was written under. After a
 repository rename, `npm run relink:mentors -- --write` rewrites those hidden
 links to the current repository; a run without `--write` reports the affected
 issues without changing them.
-Settlement verifies every displayed mentor against their command,
-resolve the contributor from the single Assignee and require independent mentors.
+Settlement verifies every displayed mentor against their command. Mentors and the
+person issuing the settlement command must be independent of all assignees.
 
 Reprocessing the original configuration command, including scheduled
 reconciliation, fills in or refreshes its DCO from the registered metadata.
@@ -113,7 +114,7 @@ and preserves edits to other issue fields made while validation runs.
 
 | Command after `@mfcp-progress` | Authorization |
 | --- | --- |
-| `configure assignee @username` | Active Mentor Team member; target must be registered and participating in this issue |
+| `configure assignee @username ...` | Active Mentor Team member. Each assignee must be registered and participating in this issue |
 | `configure mentor @username` | Active Mentor Team member; target must be a registered active Mentor Team member |
 | `settle upstream-pr-url ...` | Active Mentor Team member; the contributor cannot settle their own task |
 | `endorse @candidate L3` or `endorse @candidate L4` | Independent Mentor Team member |
@@ -153,8 +154,8 @@ records experience directly. After the validated record is published, the
 bot closes the issue as Completed. A task already closed as Completed can
 use the same command. A close event can retry an existing authorized settlement
 command; PR evidence must be supplied through `settle`.
-Every upstream commit must be
-attributed to the participant and include the author's DCO sign-off.
+Each upstream PR and each patch commit must be authored by one of the assignees.
+Every patch commit must include its author's DCO sign-off.
 Mentor patch sign-offs are optional for settlement. All signers use their own real full
 names in English. For a Chinese name, use the full Pinyin spelling of the real
 name. Normally capitalize the first letter of each name part; an uppercase
@@ -165,8 +166,9 @@ predates the settlement command. The command author must be an active Mentor
 Team member and cannot be the contributor. The first eligible mentor in
 configuration order is stored with the settlement, regardless of optional patch
 signatures.
-Each upstream PR receives credit once
-among active settlements. The active 2026.v8 rules accept GitHub PRs from the repositories listed in the
+Each assignee receives the full task XP and one completed task. The bot publishes
+all records in one commit. Only the PR author gains a PR in their personal count.
+A PR can support one active task settlement. The active 2026.v8 rules accept GitHub PRs from the repositories listed in the
 [annual project rules](../programs/2026/progression.md#实践项目与上游仓库), including
 `humanfia/humanize`, `humanfia/flowverse`, `openRuyi-Project/openRuyi`, `openRuyi-Project/homepage`,
 `sashiko-dev/sashiko` and `processmission/qemu`. Humanize tasks use `project/humanize`;
@@ -178,7 +180,7 @@ GitHub PR URLs from the annual repository list. Task
 settlement verifies the repository against the immutable rule version recorded
 in the task contract, along with author DCO evidence and mentor authorization.
 
-First settlement records the native Assignee, mentor command proofs,
+First settlement records the native assignees, mentor command proofs,
 difficulty and the rule version effective at the command timestamp. The
 `mentors` array stores each unique mentor ID and authorization proof. Existing
 records without that array use their original `mentor_id` and `configuration`.
@@ -189,7 +191,7 @@ the recorded task. Label or Assignee edits do not rewrite contribution history.
 Correct accidental changes before continuing; use a separate issue for a new
 independent assignment or delivery scope.
 
-Reopening a credited task creates a reversal PR. Experience is deducted only
+Reopening a credited task creates one reversal PR covering all credited participants. Experience is deducted only
 when the PR merges. A new settlement command after the reversal merge is
 required before another settlement. Commands older than a reopen event cannot
 settle or automatically close the reopened task. Pending reversals block settlement.
@@ -335,7 +337,8 @@ main immediately before publishing. A separate PR ruleset lets only
 the progression App bypass the PR requirement. The App cannot bypass required
 checks, force-push protection or deletion protection. App permissions are at
 repository scope; trusted candidate validation restricts automatic changes to
-one contributor record and positive L0–L2 updates.
+the verified set of contributor records and positive L0–L2 updates. If any
+assignee requires review, the entire settlement goes through one review PR.
 
 Enable repository auto-merge for reviewed proposals and GitHub Pages with
 GitHub Actions as its build source. Keep the `github-pages` environment limited

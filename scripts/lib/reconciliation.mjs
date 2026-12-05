@@ -62,7 +62,7 @@ export async function collectReconciliationWork(client, state, {slug, botId, ful
   };
   const {rules, sha} = await currentRules(client, ref, started);
   for (const {profile} of profiles) {
-    if (profile.level === 1 && eligible(profile, rules.level2) && !await hasPendingReversal(client, profile.github_id, slug)) {
+    if (profile.level === 1 && eligible(profile, rules.level2) && !await hasPendingReversal(client, [profile.github_id], slug)) {
       add({kind: 'policy', participant: profile.github_id, policy: rules.id},
         digest({policy: rules.id, sha, level: profile.level, totals: totals(profile)}));
     }
@@ -73,7 +73,7 @@ export async function collectReconciliationWork(client, state, {slug, botId, ful
       const pr = await client.request(`${client.root}/pulls/${issue.number}`);
       if (pr.state === 'open' && pr.user.login === `${slug}[bot]` && pr.head.ref.startsWith('progress/review/')) {
         const files = await client.list(`${client.root}/pulls/${pr.number}/files`);
-        if (files.length !== 1) continue;
+        if (!files.length || !files.every(file => /^participants\/[a-z0-9-]+\.json$/.test(file.filename))) continue;
         const profile = (await client.file(files[0].filename, pr.head.sha)).value;
         if (profile.last_event) add(profile.last_event, digest({pr: pr.number, head: pr.head.sha, updated_at: pr.updated_at}));
       } else if (pr.merged_at && pr.user.type === 'User' && pr.changed_files === 1) {

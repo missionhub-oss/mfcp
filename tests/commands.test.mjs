@@ -23,14 +23,14 @@ const labels = ['difficulty/level1', '2026'].map(name => {
 });
 
 test('task commands use only mentor or evidence arguments', () => {
-  assert.deepEqual(parse('configure assignee @hongquan-prog'), {action: 'assign', data: {assignee: 'hongquan-prog'}});
+  assert.deepEqual(parse('configure assignee @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
   assert.deepEqual(parse('configure mentor @zevorn'), {action: 'configure', data: {mentor: '@zevorn'}});
   assert.equal(parse('configure mentor 62325246').data.mentor, '62325246');
   assert.deepEqual(parse(`accept reproduction ${notification}`).data, {stage: 'reproduced', evidence: [notification]});
   assert.equal(parse(`accept validation ${notification}`).data.stage, 'validated');
   assert.deepEqual(parse(`settle ${registration}`).data, {pull_requests: [registration]});
   assert.throws(() => parse('configure mentor @zevorn difficulty 1 year 2026'));
-  assert.throws(() => parse('configure assignee @hongquan-prog @zevorn'));
+  assert.deepEqual(parse('configure assignee @hongquan-prog @zevorn').data.assignees, ['hongquan-prog', 'zevorn']);
   assert.throws(() => parse('accept validation'));
   assert.throws(() => parse('settle'));
 });
@@ -44,16 +44,18 @@ test('assignment requires registration and discussion participation without repl
   const mentor = {id: 62325246, login: 'zevorn', type: 'User'};
   assert.throws(() => validateAssignment({...issue, user: mentor}, account, profiles, []));
   assert.doesNotThrow(() => validateAssignment({...issue, user: mentor}, account, profiles, [{user: account}]));
-  assert.throws(() => validateAssignment({...issue, assignees: [mentor]}, account, profiles, []));
+  assert.doesNotThrow(() => validateAssignment({...issue, assignees: [mentor]}, account, profiles, []));
   assert.throws(() => validateAssignment({...issue, pull_request: {}}, account, profiles, []));
 });
 
 test('native assignment history prevents replay after a later unassignment', () => {
   const at = participant.promotions[0].proof.at;
-  assert.equal(assignmentSuperseded([{event: 'assigned', created_at: at}], at), true);
-  assert.equal(assignmentSuperseded([{event: 'unassigned', created_at: at}], at), true);
+  const assignee = {id: participant.github_id};
+  assert.equal(assignmentSuperseded([{event: 'assigned', assignee, created_at: at}], at, assignee.id), true);
+  assert.equal(assignmentSuperseded([{event: 'assigned', assignee, created_at: at}], at, 62325246), false);
+  assert.equal(assignmentSuperseded([{event: 'unassigned', assignee, created_at: at}], at, assignee.id), true);
   assert.equal(assignmentSuperseded([{event: 'labeled', created_at: at}], at), false);
-  assert.equal(assignmentSuperseded([{event: 'assigned', created_at: at}], new Date(Date.parse(at) + 1000).toISOString()), false);
+  assert.equal(assignmentSuperseded([{event: 'assigned', assignee, created_at: at}], new Date(Date.parse(at) + 1000).toISOString(), assignee.id), false);
 });
 
 test('senior promotion commands preserve candidate and evidence scope', () => {
@@ -82,7 +84,7 @@ test('quoted examples and unrelated mentions never execute commands', () => {
 
 test('native task fields are mandatory and unambiguous', () => {
   const issue = {type: taskType, labels, assignees: [{id: participant.github_id, login: participant.github_login, type: 'User'}]};
-  assert.deepEqual(taskSettings(issue), {participant_id: participant.github_id, difficulty: 1, year: 2026});
+  assert.deepEqual(taskSettings(issue), {participant_ids: [participant.github_id], difficulty: 1, year: 2026});
   assert.throws(() => taskSettings({...issue, assignees: []}));
   assert.throws(() => taskSettings({...issue, assignees: [...issue.assignees, ...issue.assignees]}));
   assert.throws(() => taskSettings({...issue, labels: labels.filter(label => label.name !== '2026')}));

@@ -177,13 +177,13 @@ export function signoffs(message) {
     .map(line => line.slice(line.indexOf(':') + 1).trim().toLowerCase());
 }
 
-export function verifySettlementSignoffs(commits, participant, mentors) {
-  const eligibleMentors = mentors.filter(mentor => mentor.id !== participant.github_id);
+export function verifySettlementSignoffs(commits, participantIds, mentors) {
+  const eligibleMentors = mentors.filter(mentor => !participantIds.includes(mentor.id));
   if (!commits.length) throw new Error('Upstream PR has no patch commits.');
   for (const commit of commits) {
     const trailers = signoffs(commit.commit.message);
     const author = `${commit.commit.author.name} <${commit.commit.author.email}>`.toLowerCase();
-    if (commit.author?.id !== participant.github_id || !trailers.includes(author)) {
+    if (!participantIds.includes(commit.author?.id) || !trailers.includes(author)) {
       throw new Error('Every patch commit needs an attributable author and the matching author DCO sign-off.');
     }
   }
@@ -191,7 +191,7 @@ export function verifySettlementSignoffs(commits, participant, mentors) {
   return eligibleMentors;
 }
 
-async function verifyUpstream(client, url, participant, mentors, rules) {
+async function verifyUpstream(client, url, participantIds, mentors, rules) {
   const parsed = new URL(url);
   const match = /^\/([^/]+)\/([^/]+)\/pull\/([1-9][0-9]*)\/?$/.exec(parsed.pathname);
   if (parsed.origin !== 'https://github.com' || !match || parsed.search || parsed.hash) throw new Error('Use the canonical upstream pull request URL.');
@@ -201,17 +201,21 @@ async function verifyUpstream(client, url, participant, mentors, rules) {
   const pr = await client.request(`repos/${repository}/pulls/${number}`);
   const upstreamRepo = await client.request(`repos/${repository}`);
   if (!pr.merged || !pr.merge_commit_sha || pr.base.ref !== upstreamRepo.default_branch ||
-      pr.user.id !== participant.github_id) throw new Error('PR must be merged to upstream default branch and authored by the participant.');
+      !participantIds.includes(pr.user.id)) throw new Error('PR must be merged to upstream default branch and authored by a task assignee.');
   const commits = await client.list(`repos/${repository}/pulls/${number}/commits`);
   if (!commits.length || commits.length !== pr.commits) throw new Error('Incomplete upstream commit list.');
-  return {mentors: verifySettlementSignoffs(commits, participant, mentors),
+  return {mentors: verifySettlementSignoffs(commits, participantIds, mentors),
     upstream: {repository, number, author: pr.user.id, merge_commit: pr.merge_commit_sha,
       merged_at: pr.merged_at, commits: commits.map(c => c.sha), url: pr.html_url}};
 }
 
-export async function hasPendingReversal(client, participantId, slug) {
+export async function hasPendingReversal(client, participantIds, slug) {
   const prs = await client.list(`${client.root}/pulls?state=open`);
-  return prs.some(pr => pr.user.login === `${slug}[bot]` && pr.head.ref.startsWith(`progress/review/reopened-${participantId}-`));
+  return prs.some(pr => {
+    if (pr.user.login !== `${slug}[bot]`) return false;
+    const match = /^progress\/review\/reopened-(\d+(?:\+\d+)*)-/.exec(pr.head.ref);
+    return match && match[1].split('+').some(id => participantIds.includes(Number(id)));
+  });
 }
 
 export function isParticipantRename(pr, files) {
@@ -220,9 +224,83 @@ export function isParticipantRename(pr, files) {
     participantFilePattern.test(file.previous_filename ?? '');
 }
 
+async function verifyTaskSettlement(client, issue, profiles, recipients, settings, proof, urls, ref, slug) {
+  const {participant_ids: ids} = settings;
+  const recorded = profiles.flatMap(({profile}) => profile.contributions.filter(c => c.issue === issue.number)
+    .map(contract => ({profile, contract})));
+  const task = recorded[0]?.contract;
+  for (const {profile, contract} of recorded) {
+    if (!ids.includes(profile.github_id) || contract.settlements.some(s => !equal(s.participant_ids ?? [profile.github_id], ids))) {
+      throw new Error('Issue assignees differ from the recorded task owners.');
+    }
+    if (contract.difficulty !== settings.difficulty || recordedYear(contract) !== settings.year ||
+        !equal(contract.policy, task.policy) || contract.points !== task.points) throw new Error('Issue fields differ from the recorded task rules.');
+  }
+  if (ids.includes(proof.actor)) throw new Error('A contributor cannot settle their own task.');
+  if (recorded.some(({profile, contract}) => activeSettlement(profile, contract))) return null;
+  if (issue.state === 'closed' && issue.state_reason !== 'completed') throw new Error('Reopen tasks closed as Not planned before requesting settlement.');
+  const events = await client.list(`${client.root}/issues/${issue.number}/events`);
+  if (events.some(event => event.event === 'reopened' && Date.parse(event.created_at) >= Date.parse(proof.at))) {
+    throw new Error('Post a new settlement command after the latest reopen event.');
+  }
+  if (events.some(event => ['assigned', 'unassigned'].includes(event.event) && Date.parse(event.created_at) > Date.parse(proof.at))) {
+    throw new Error('Post a new settlement command after changing the task assignees.');
+  }
+  if (await hasPendingReversal(client, ids, slug)) throw new Error('Resolve pending reversals before settlement.');
+  for (const {profile} of recipients) {
+    const lastAdjustment = task && profile.adjustments.filter(a => a.contribution_id === task.id).at(-1);
+    const reversal = lastAdjustment && await client.request(`${client.root}/pulls/${lastAdjustment.review_pr}`);
+    if (reversal && (!reversal.merged_at || Date.parse(proof.at) <= Date.parse(reversal.merged_at))) throw new Error('Post a new settlement command after the reversal PR merges.');
+  }
+  const configurations = await readIssueMentors(client, issue, profiles, ref, slug);
+  assertMentorSection(issue.body, configurations);
+  for (const {contract} of recorded) assertRecordedMentors(configurations, contract);
+  let mentors = configurations.filter(record => Date.parse(record.proof.at) <= Date.parse(proof.at))
+    .map(record => record.mentor).filter(mentor => !ids.includes(mentor.id));
+  if (!mentors.length) throw new Error('Configure an independent mentor before requesting settlement.');
+  let contractRules;
+  if (task) {
+    const [year, version] = task.policy.id.split('.');
+    const contract = await client.file(`programs/${year}/rules/${version}.json`, ref);
+    if (contract.sha !== task.policy.sha) throw new Error('Published task rules were modified.');
+    contractRules = {rules: rulesSchema.parse(contract.value), sha: contract.sha};
+  } else contractRules = await currentRules(client, ref, proof.at, settings.year);
+  const prs = [];
+  for (const url of urls) {
+    const verified = await verifyUpstream(client, url, ids, mentors, contractRules.rules);
+    mentors = verified.mentors;
+    prs.push(verified.upstream);
+  }
+  if (prs.some(pr => Date.parse(pr.merged_at) > Date.parse(proof.at))) throw new Error('Settlement must occur after upstream merge.');
+  const used = new Set(profiles.flatMap(p => p.profile.contributions.flatMap(c => activeSettlement(p.profile, c)?.upstream.map(pr => `${pr.repository}#${pr.number}`) ?? [])));
+  for (const pr of prs) {
+    const id = `${pr.repository}#${pr.number}`;
+    if (used.has(id)) throw new Error('Upstream PR already credited.');
+    used.add(id);
+  }
+  const configuration = selectTaskMentor(configurations, mentors[0].id, proof.at, task);
+  return {configuration, policy: {id: contractRules.rules.id, sha: contractRules.sha},
+    configurations, prs, points: task?.points ?? contractRules.rules.points[settings.difficulty]};
+}
+
+export function recordTaskSettlement(after, issue, settings, settlement, key, proof) {
+  const {configuration, configurations, policy, prs, points} = settlement;
+  let task = after.contributions.find(c => c.issue === issue.number);
+  if (!task) {
+    task = {id: `task-${issue.number}`, issue: issue.number, participant_id: after.github_id,
+      mentor_id: configuration.mentor.id, difficulty: settings.difficulty,
+      policy, points,
+      configuration: configuration.proof, stages: [], settlements: []};
+    after.contributions.push(task);
+  }
+  task.mentors = configurations.map(record => ({mentor_id: record.mentor.id, configuration: record.proof}));
+  task.settlements.push({id: key, proof, mentor_id: configuration.mentor.id, upstream: prs, points,
+    ...(settings.participant_ids.length > 1 && {participant_ids: settings.participant_ids})});
+}
+
 export async function buildProposal(client, source, ref, {slug, reviewPr = null, now = new Date().toISOString()} = {}) {
   const profiles = await readProfiles(client, ref);
-  let selected, proof, action, data, issue, settings, commandSource, activeRules;
+  let selected, recipients, proof, action, data, issue, settings, commandSource, activeRules;
   if (source.kind === 'comment') {
     const read = await readComment(client, source, slug);
     ({action, data} = read.command);
@@ -239,7 +317,7 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null,
       return {mode: 'evidence', action, participant: candidate.profile.github_login, source};
     }
     issue = await client.request(`${client.root}/issues/${source.issue}`);
-    if (action === 'assign') return planAssignment(client, issue, profiles, data.assignee, proof);
+    if (action === 'assign') return planAssignment(client, issue, profiles, data.assignees, proof);
     if (action === 'configure') {
       const configuration = await validateMentorConfiguration(client, issue, profiles, read, ref);
       const mentors = mergeMentorConfigurations(await readIssueMentors(client, issue, profiles, ref, slug, {required: false}), configuration);
@@ -251,7 +329,11 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null,
     if (action === 'settle') {
       commandSource = source;
       settings = taskSettings(issue, {at: proof.at, recordedYear: recordedYear(recordedTask(profiles, issue))});
-      selected = profiles.find(p => p.profile.github_id === settings.participant_id);
+      recipients = settings.participant_ids.map(id => {
+        const record = profiles.find(p => p.profile.github_id === id);
+        if (!record) throw new Error(`Assignee ${id} is not registered.`);
+        return record;
+      });
     } else selected = profiles.find(p => p.profile.github_login.toLowerCase() === data.participant.toLowerCase());
   } else if (source.kind === 'registration') {
     const pr = await client.request(`${client.root}/pulls/${source.pr}`);
@@ -290,8 +372,12 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null,
     const events = await client.list(`${client.root}/issues/${source.issue}/events`);
     const event = events.find(e => e.id === source.event && e.event === 'reopened');
     if (!event) throw new Error('Unknown reopen event.');
-    selected = profiles.find(p => p.profile.contributions.some(c => c.issue === source.issue && activeSettlement(p.profile, c)));
-    if (!selected) return null;
+    if (events.filter(e => e.event === 'reopened').at(-1)?.id !== event.id) return null;
+    recipients = profiles.filter(({profile}) => profile.contributions.some(c => {
+      const settlement = c.issue === source.issue && activeSettlement(profile, c);
+      return settlement && Date.parse(settlement.proof.at) <= Date.parse(event.created_at);
+    }));
+    if (!recipients.length) return null;
     action = 'revoke';
     proof = {source, actor: event.actor.id, at: event.created_at, digest: digest(event.id), details: JSON.stringify({reason: 'Task reopened; completion must be reviewed.'})};
   } else if (source.kind === 'policy') {
@@ -301,7 +387,7 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null,
     activeRules = await currentRules(client, ref, now);
     if (activeRules.rules.id !== source.policy) return null;
     if (!eligible(selected.profile, activeRules.rules.level2)) return null;
-    if (await hasPendingReversal(client, selected.profile.github_id, slug)) return null;
+    if (await hasPendingReversal(client, [selected.profile.github_id], slug)) return null;
     action = 'reevaluate';
     const effectiveAt = selected.profile.updated_at &&
       Date.parse(selected.profile.updated_at) > Date.parse(activeRules.rules.effective_at)
@@ -316,117 +402,74 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null,
       details: JSON.stringify({policy: activeRules.rules.id, sha: activeRules.sha, totals: summary}),
     };
   } else throw new Error('Unsupported source.');
-  if (!selected) throw new Error('Contributor is not registered.');
-  const before = selected.profile;
-  const after = structuredClone(before);
+  if (!recipients) {
+    if (!selected) throw new Error('Contributor is not registered.');
+    recipients = [selected];
+  }
   const key = eventKey(source);
-  if (equal(before.last_event, source) || before.promotions.some(p => p.id === key || p.id === `${key}-level2`) || before.adjustments.some(a => a.id === key) ||
+  if (recipients.every(({profile: before}) => equal(before.last_event, source) || before.promotions.some(p => p.id === key || p.id === `${key}-level2`) || before.adjustments.some(a => a.id === key) ||
       before.contributions.some(c => c.configuration.source.comment === source.comment && source.kind === 'comment' ||
-        c.stages.some(s => equal(s.proof.source, source)) || c.settlements.some(s => s.id === key))) return null;
+        c.stages.some(s => equal(s.proof.source, source)) || c.settlements.some(s => s.id === key)))) return null;
   const {rules, sha, governance} = activeRules ?? await currentRules(client, ref, proof.at);
   const policy = {id: rules.id, sha};
-  let mode = 'auto';
-  let task = issue && after.contributions.find(c => c.issue === issue.number);
-  if (action === 'settle') {
-    const owner = profiles.find(p => p.profile.contributions.some(c => c.issue === issue.number));
-    if (owner && owner.profile.github_id !== before.github_id) throw new Error('Issue Assignee differs from the recorded task owner.');
-  }
-  if (settings && task && (task.difficulty !== settings.difficulty || Number(task.policy.id.split('.')[0]) !== settings.year)) {
-    throw new Error('Issue labels differ from the recorded task rules; restore the configured difficulty and year.');
-  }
   if (issue?.pull_request) throw new Error('Use an issue for contribution commands.');
+  let settlement;
   if (action === 'settle') {
-    if (proof.actor === before.github_id) throw new Error('A contributor cannot settle their own task.');
-    if (task && activeSettlement(after, task)) return null;
-    if (issue.state === 'closed' && issue.state_reason !== 'completed') throw new Error('Reopen tasks closed as Not planned before requesting settlement.');
-    const events = await client.list(`${client.root}/issues/${issue.number}/events`);
-    if (events.some(event => event.event === 'reopened' && Date.parse(event.created_at) >= Date.parse(proof.at))) {
-      throw new Error('Post a new settlement command after the latest reopen event.');
-    }
-    if (await hasPendingReversal(client, before.github_id, slug)) throw new Error('Resolve pending reversals before settlement.');
-    const lastAdjustment = task && after.adjustments.filter(a => a.contribution_id === task.id).at(-1);
-    const reversal = lastAdjustment && await client.request(`${client.root}/pulls/${lastAdjustment.review_pr}`);
-    if (reversal && (!reversal.merged_at || Date.parse(proof.at) <= Date.parse(reversal.merged_at))) throw new Error('Post a new settlement command after the reversal PR merges.');
-    const configurations = await readIssueMentors(client, issue, profiles, ref, slug);
-    assertMentorSection(issue.body, configurations);
-    assertRecordedMentors(configurations, task);
-    let mentors = configurations.filter(record => Date.parse(record.proof.at) <= Date.parse(proof.at))
-      .map(record => record.mentor).filter(mentor => mentor.id !== before.github_id);
-    if (!mentors.length) throw new Error('Configure an independent mentor before requesting settlement.');
-    let contractRules;
-    if (task) {
-      const [year, version] = task.policy.id.split('.');
-      const contract = await client.file(`programs/${year}/rules/${version}.json`, ref);
-      if (contract.sha !== task.policy.sha) throw new Error('Published task rules were modified.');
-      contractRules = {rules: rulesSchema.parse(contract.value), sha: contract.sha};
-    } else contractRules = await currentRules(client, ref, proof.at, settings.year);
-    const prs = [];
-    for (const url of data.pull_requests) {
-      const verified = await verifyUpstream(client, url, before, mentors, contractRules.rules);
-      mentors = verified.mentors;
-      prs.push(verified.upstream);
-    }
-    if (prs.some(pr => Date.parse(pr.merged_at) > Date.parse(proof.at))) throw new Error('Settlement must occur after upstream merge.');
-    const used = new Set(profiles.flatMap(p => p.profile.contributions.flatMap(c => activeSettlement(p.profile, c)?.upstream.map(pr => `${pr.repository}#${pr.number}`) ?? [])));
-    for (const pr of prs) {
-      const id = `${pr.repository}#${pr.number}`;
-      if (used.has(id)) throw new Error('Upstream PR already credited.');
-      used.add(id);
-    }
-    const configuration = selectTaskMentor(configurations, mentors[0].id, proof.at, task);
-    if (!task) {
-      task = {id: `task-${issue.number}`, issue: issue.number, participant_id: before.github_id,
-        mentor_id: configuration.mentor.id, difficulty: settings.difficulty,
-        policy: {id: contractRules.rules.id, sha: contractRules.sha}, points: contractRules.rules.points[settings.difficulty],
-        configuration: configuration.proof, stages: [], settlements: []};
-      after.contributions.push(task);
-    }
-    task.mentors = configurations.map(record => ({mentor_id: record.mentor.id, configuration: record.proof}));
-    task.settlements.push({id: key, proof, mentor_id: configuration.mentor.id, upstream: prs, points: task.points});
-  } else if (action === 'register') {
-    if (after.level >= 1) return null;
-    after.promotions.push({id: key, from: 0, to: 1, policy, proof, reason: 'Identity registration PR merged.', evidence: [], review_pr: null});
-    after.level = 1;
-  } else if (action === 'revoke') {
-    const settled = activeSettlement(after, task);
-    if (!settled) return null;
-    after.adjustments.push({id: key, contribution_id: task.id, settlement_id: settled.id,
-      points: settled.points, proof, review_pr: reviewPr});
-    mode = 'review';
-  } else if (action === 'promote') {
-    requireRole(governance.maintainers, proof.actor, 'Only maintainers can initiate a high-level promotion.');
-    if (proof.actor === before.github_id || data.level !== before.level + 1) throw new Error('Promotion needs an independent initiator and the next level.');
-    if (await hasPendingReversal(client, before.github_id, slug)) throw new Error('Resolve pending reversals first.');
-    if (data.level === 3 && !eligible(before, rules.level3)) throw new Error('L3 quantitative prerequisites are incomplete.');
-    const evidence = [await evidenceComment(client, data.mentor_comment, 'endorse', before, data.level, governance, ref, slug)];
-    if (data.level === 3) {
-      if (!data.interview_comment) throw new Error('Interview evidence is required.');
-      evidence.push(await evidenceComment(client, data.interview_comment, 'interview', before, 3, governance, ref, slug));
-      if (evidence[0].actor === evidence[1].actor) throw new Error('Mentor and interviewer must be different people.');
-    } else {
-      const recommendations = [];
-      for (const url of data.recommendations) recommendations.push(await evidenceComment(client, url, 'recommend', before, 4, governance, ref, slug));
-      if (new Set(recommendations.map(p => p.actor)).size < rules.level4_recommendations) throw new Error('Independent recommendations are incomplete.');
-      evidence.push(...recommendations);
-    }
-    after.promotions.push({id: key, from: before.level, to: data.level, policy, proof,
-      reason: data.summary, evidence, review_pr: reviewPr});
-    after.level = data.level;
-    mode = 'review';
+    settlement = await verifyTaskSettlement(client, issue, profiles, recipients, settings, proof, data.pull_requests, ref, slug);
+    if (!settlement) return null;
   }
-  after.experience = totals(after).experience;
-  if (before.level >= 3) mode = 'review';
-  if (mode === 'auto' && after.level === 1 && eligible(after, rules.level2) && !await hasPendingReversal(client, before.github_id, slug)) {
-    after.promotions.push({id: `${key}-level2`, from: 1, to: 2, policy, proof,
-      reason: level2Reason(rules.level2), evidence: [], review_pr: null});
-    after.level = 2;
+  const changes = [];
+  const mode = ['revoke', 'promote'].includes(action) || recipients.some(({profile}) => profile.level >= 3) ? 'review' : 'auto';
+  for (const {path, profile: before} of recipients) {
+    const after = structuredClone(before);
+    if (action === 'settle') {
+      recordTaskSettlement(after, issue, settings, settlement, key, proof);
+    } else if (action === 'register') {
+      if (after.level >= 1) return null;
+      after.promotions.push({id: key, from: 0, to: 1, policy, proof, reason: 'Identity registration PR merged.', evidence: [], review_pr: null});
+      after.level = 1;
+    } else if (action === 'revoke') {
+      const task = after.contributions.find(c => c.issue === issue.number);
+      const settled = activeSettlement(after, task);
+      if (!settled) return null;
+      after.adjustments.push({id: key, contribution_id: task.id, settlement_id: settled.id,
+        points: settled.points, proof, review_pr: reviewPr});
+    } else if (action === 'promote') {
+      requireRole(governance.maintainers, proof.actor, 'Only maintainers can initiate a high-level promotion.');
+      if (proof.actor === before.github_id || data.level !== before.level + 1) throw new Error('Promotion needs an independent initiator and the next level.');
+      if (await hasPendingReversal(client, [before.github_id], slug)) throw new Error('Resolve pending reversals first.');
+      if (data.level === 3 && !eligible(before, rules.level3)) throw new Error('L3 quantitative prerequisites are incomplete.');
+      const evidence = [await evidenceComment(client, data.mentor_comment, 'endorse', before, data.level, governance, ref, slug)];
+      if (data.level === 3) {
+        if (!data.interview_comment) throw new Error('Interview evidence is required.');
+        evidence.push(await evidenceComment(client, data.interview_comment, 'interview', before, 3, governance, ref, slug));
+        if (evidence[0].actor === evidence[1].actor) throw new Error('Mentor and interviewer must be different people.');
+      } else {
+        const recommendations = [];
+        for (const url of data.recommendations) recommendations.push(await evidenceComment(client, url, 'recommend', before, 4, governance, ref, slug));
+        if (new Set(recommendations.map(p => p.actor)).size < rules.level4_recommendations) throw new Error('Independent recommendations are incomplete.');
+        evidence.push(...recommendations);
+      }
+      after.promotions.push({id: key, from: before.level, to: data.level, policy, proof,
+        reason: data.summary, evidence, review_pr: reviewPr});
+      after.level = data.level;
+    }
+    after.experience = totals(after).experience;
+    if (action !== 'revoke' && after.level === 1 && eligible(after, rules.level2) &&
+        (action === 'settle' || !await hasPendingReversal(client, [before.github_id], slug))) {
+      after.promotions.push({id: `${key}-level2`, from: 1, to: 2, policy, proof,
+        reason: level2Reason(rules.level2), evidence: [], review_pr: null});
+      after.level = 2;
+    }
+    after.last_event = source;
+    after.updated_at = proof.at;
+    validateProfile(after, path);
+    changes.push({path, before, after});
   }
-  after.last_event = source;
-  after.updated_at = proof.at;
-  validateProfile(after, selected.path);
-  return {path: selected.path, before, after, source, commandSource, mode, action, policy, governance,
+  const ids = changes.map(({before}) => before.github_id).sort((a, b) => a - b);
+  return {changes, source, commandSource, mode, action, policy, governance,
     approvals: action === 'promote' ? rules.review_approvals : 1,
-    branch: `progress/${mode}/${action === 'revoke' ? 'reopened' : action}-${before.github_id}-${key}`};
+    branch: `progress/${mode}/${action === 'revoke' ? 'reopened' : action}-${ids.join('+')}-${key}`};
 }
 
 export async function requireReviews(client, pr, proposal) {
@@ -436,11 +479,28 @@ export async function requireReviews(client, pr, proposal) {
   }
   const allowed = proposal.action === 'promote' ? proposal.governance.reviewers : proposal.governance.maintainers;
   if ([...latest.values()].some(r => allowed.includes(r.user.id) && r.state === 'CHANGES_REQUESTED')) throw new Error('Changes have been requested.');
-  const approvals = [...latest.values()].filter(r => allowed.includes(r.user.id) && r.user.id !== proposal.before.github_id &&
+  const approvals = [...latest.values()].filter(r => allowed.includes(r.user.id) && !proposal.changes.some(c => c.before.github_id === r.user.id) &&
     r.state === 'APPROVED' && r.commit_id === pr.head.sha);
   let authorized = 0;
   for (const approval of approvals) if (await isMentor(approval.user)) authorized++;
   if (authorized < proposal.approvals) throw new Error('Independent Mentor Team approvals for the current PR revision are incomplete.');
+}
+
+export async function verifyProfileChanges(client, files, head, base, {slug, mode, reviewPr}) {
+  if (!files?.length || files.some(f => f.status !== 'modified' || !participantFilePattern.test(f.filename))) {
+    throw new Error('Progression updates must modify existing participant files.');
+  }
+  const candidates = new Map();
+  for (const {filename} of files) {
+    candidates.set(filename, validateProfile((await client.file(filename, head)).value, filename));
+  }
+  const source = candidates.values().next().value.last_event;
+  const proposal = await buildProposal(client, source, base, {slug, reviewPr});
+  if (proposal?.mode !== mode || proposal.changes.length !== files.length ||
+      !proposal.changes.every(change => equal(change.after, candidates.get(change.path)))) {
+    throw new Error('Proposal is stale or differs from verified evidence.');
+  }
+  return proposal;
 }
 
 export async function verifyReview(client, pr) {
@@ -448,11 +508,8 @@ export async function verifyReview(client, pr) {
   const repo = await client.metadata();
   if (!slug || pr.user.login !== `${slug}[bot]` || pr.head.repo?.id !== REPOSITORY_ID || pr.base.ref !== repo.default_branch) throw new Error('Unexpected progression PR origin.');
   const files = await client.list(`${client.root}/pulls/${pr.number}/files`);
-  if (files.length !== 1 || !/^participants\/[a-z0-9-]+\.json$/.test(files[0].filename) || files[0].status !== 'modified') throw new Error('Progression PR must modify one existing participant.');
-  const candidate = await client.file(files[0].filename, pr.head.sha);
-  const proposed = validateProfile(candidate.value, files[0].filename);
-  const proposal = await buildProposal(client, proposed.last_event, await client.head(), {slug, reviewPr: pr.number});
-  if (!proposal || proposal.mode !== 'review' || !equal(proposal.after, proposed)) throw new Error('Proposal is stale or differs from verified evidence.');
+  if (files.length !== pr.changed_files) throw new Error('Incomplete progression PR file list.');
+  const proposal = await verifyProfileChanges(client, files, pr.head.sha, await client.head(), {slug, mode: 'review', reviewPr: pr.number});
   await requireReviews(client, pr, proposal);
   return proposal;
 }
