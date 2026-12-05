@@ -9,6 +9,13 @@
     "check": "node scripts/check.mjs",
     "test": "node --test tests/*.test.mjs",
     "build:pages": "node scripts/build-pages.mjs",
+    "build:frontend": "npm --prefix frontend run build",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "typecheck:frontend": "npm --prefix frontend run typecheck",
+    "check:interactive:frontend": "npm --prefix frontend run check:interactive",
+    "check:endfield:frontend": "npm --prefix frontend run check:endfield",
+    "check:gallery:frontend": "npm --prefix frontend run check:gallery",
+    "check:output:frontend": "npm --prefix frontend run check:output",
     "refresh:community": "node scripts/refresh-community.mjs",
     "relink:mentors": "node scripts/relink-mentor-commands.mjs",
     "progress": "node scripts/progression.mjs"

@@ -3,6 +3,19 @@
 const strings = {
   'meta.title': ['Mission Forge Contributor Program', 'MFCP 开源人才培养计划'],
   'meta.description': ['Learn with mentors and contribute to Zephyr, Linux, Yocto, Humanize and QEMU through the Mission Forge Contributor Program.', 'MFCP 开源人才培养计划，通过导师指导和真实任务，参与 Zephyr、Linux、Yocto、Humanize 和 QEMU 的上游贡献。'],
+  'meta.title.leaderboard': ['Hall of Fame · Mission Forge Contributor Program', '名人堂 · MFCP 开源人才培养计划'],
+  'meta.title.profile': ['Contributor Profile · Mission Forge Contributor Program', '开源履历 · MFCP 开源人才培养计划'],
+  'meta.title.tasks': ['Task Plaza · Mission Forge Contributor Program', '任务广场 · MFCP 开源人才培养计划'],
+  'meta.title.news': ['News · Mission Forge Contributor Program', '社区新闻 · MFCP 开源人才培养计划'],
+  'meta.title.blogs': ['Blogs · Mission Forge Contributor Program', '技术博客 · MFCP 开源人才培养计划'],
+  'meta.title.jobs': ['Jobs · Mission Forge Contributor Program', '招聘 · MFCP 开源人才培养计划'],
+  'meta.title.projects': ['Project Roadmaps · Mission Forge Contributor Program', '项目路线图 · MFCP 开源人才培养计划'],
+  'meta.title.events': ['Events · Mission Forge Contributor Program', '活动 · MFCP 开源人才培养计划'],
+  'meta.suffix.news': ['MFCP News', 'MFCP 新闻'],
+  'meta.suffix.blogs': ['MFCP Blogs', 'MFCP 技术博客'],
+  'meta.suffix.jobs': ['MFCP Jobs', 'MFCP 招聘'],
+  'meta.suffix.projects': ['MFCP Roadmaps', 'MFCP 项目路线图'],
+  'meta.suffix.profile': ['MFCP Open-Source Profile', 'MFCP 开源履历'],
   'nav.skip': ['Skip to content', '跳转到正文'],
   'nav.label': ['Main navigation', '主导航'],
   'nav.home': ['Mission Forge home', 'Mission Forge 首页'],
@@ -262,7 +275,7 @@ const strings = {
   'tasks.status.claimed': ['Claimed', '已申领'],
   'tasks.status.completed': ['Completed', '已完成'],
   'tasks.status.closed': ['Closed', '已关闭'],
-  'tasks.filter.search': ['Search #number, title, assignee, mentor or keyword', '搜索编号、标题、负责人、导师或关键词'],
+  'tasks.filter.search': ['Search #number, title, assignee, mentor or keyword', '搜索编号、标题或关键词'],
   'tasks.filter.status': ['Status', '任务状态'],
   'tasks.filter.project': ['Project', '所属项目'],
   'tasks.filter.level': ['Difficulty', '难度等级'],
@@ -396,10 +409,25 @@ const strings = {
 
 export const copy = Object.fromEntries(Object.entries(strings).map(([key, [en, zh]]) => [key, {en, zh}]));
 export const communityUrl = 'https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f';
+export const repositorySlug = 'missionhub-oss/mfcp';
+export const repositoryUrl = `https://github.com/${repositorySlug}`;
+export const siteUrl = 'https://missionhub-oss.github.io/mfcp/';
+export const reservedRoutes = ['assets', 'blogs', 'events', 'gallery', 'jobs', 'leaderboard', 'news', 'profile', 'projects', 'slides', 'tasks'];
 export const projects = [
-  {id: 'zephyr', name: 'Zephyr'},
-  {id: 'linux', name: 'Linux'},
-  {id: 'yocto', name: 'Yocto Project'},
-  {id: 'humanize', name: 'Humanize'},
-  {id: 'qemu', name: 'QEMU'},
+  {id: 'zephyr', name: 'Zephyr', aliases: ['zephyr'], repositories: ['zephyrproject-rtos/zephyr']},
+  {id: 'linux', name: 'Linux', aliases: ['linux', 'openruyi'], repositories: [
+    'torvalds/linux',
+    'elisa-tech/wg-aerospace',
+    'elisa-tech/wg-lfscs',
+    'openRuyi-Project/openRuyi',
+    'openRuyi-Project/homepage',
+    'sashiko-dev/sashiko',
+  ]},
+  {id: 'yocto', name: 'Yocto Project', aliases: ['yocto'], repositories: [
+    'yoctoproject/poky',
+    'openembedded/openembedded-core',
+    'openembedded/meta-openembedded',
+  ]},
+  {id: 'humanize', name: 'Humanize', aliases: ['humanize', 'flowverse'], repositories: ['humanfia/humanize', 'humanfia/flowverse']},
+  {id: 'qemu', name: 'QEMU', aliases: ['qemu'], repositories: ['processmission/qemu']},
 ];
