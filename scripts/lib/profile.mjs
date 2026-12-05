@@ -26,7 +26,7 @@ const contribution = z.strictObject({
   difficulty: level, policy, points: z.number().int().nonnegative(),
   configuration: proof, stages: z.array(z.strictObject({name: z.enum(['reproduced', 'validated']), proof})),
   settlements: z.array(z.strictObject({id: z.string(), proof, upstream: z.array(upstream).nonempty(),
-    points: z.number().int().nonnegative(), mentor_id: id.optional()})),
+    points: z.number().int().nonnegative(), mentor_id: id.optional(), participant_ids: z.array(id).nonempty().optional()})),
 });
 const promotion = z.strictObject({id: z.string(), from: level, to: level, policy, proof,
   reason: z.string(), evidence: z.array(proof), review_pr: id.nullable()});
@@ -70,7 +70,8 @@ export function activeSettlement(profile, task) {
 }
 export function totals(profile) {
   const completed = profile.contributions.filter(c => activeSettlement(profile, c));
-  const prs = new Set(completed.flatMap(c => activeSettlement(profile, c).upstream.map(p => `${p.repository}#${p.number}`)));
+  const prs = new Set(completed.flatMap(c => activeSettlement(profile, c).upstream
+    .filter(pr => pr.author === profile.github_id).map(p => `${p.repository}#${p.number}`)));
   const recognised = profile.recognitions.reduce((n, record) => n + record.points, 0);
   return {experience: completed.reduce((n, c) => n + activeSettlement(profile, c).points, 0) + recognised,
     tasks: completed.length, pull_requests: prs.size,
@@ -110,6 +111,11 @@ export function validateProfile(value, path) {
     }
     if (c.settlements.filter(s => !reversed.has(s.id)).length > 1) throw new Error('Multiple active settlements.');
     for (const settlement of c.settlements) {
+      const recipients = settlement.participant_ids ?? [p.github_id];
+      if (!recipients.includes(p.github_id) || new Set(recipients).size !== recipients.length ||
+          recipients.some(id => mentorIds.includes(id)) || settlement.upstream.some(pr => !recipients.includes(pr.author))) {
+        throw new Error('Invalid settlement participants or upstream attribution.');
+      }
       if (settlement.mentor_id !== undefined) {
         const mentor = mentors.find(record => record.mentor_id === settlement.mentor_id);
         if (!mentor || Date.parse(mentor.configuration.at) > Date.parse(settlement.proof.at)) {
@@ -120,7 +126,7 @@ export function validateProfile(value, path) {
     const current = activeSettlement(p, c);
     for (const pr of current?.upstream ?? []) {
       const key = `${pr.repository}#${pr.number}`;
-      if (seenPrs.has(key) || pr.author !== p.github_id) throw new Error('Duplicated or misattributed upstream contribution.');
+      if (seenPrs.has(key)) throw new Error('Duplicated upstream contribution.');
       seenPrs.add(key);
     }
   }

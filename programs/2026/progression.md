@@ -8,7 +8,8 @@
 每条晋级记录保存规则版本及文件 SHA。
 
 任务通过 `2026` 标签选择本年度规则，通过 `difficulty/level0` 至
-`difficulty/level4` 标签选择难度，并通过唯一 Assignee 分配负责人。
+`difficulty/level4` 标签选择难度。多人共同完成任务时，将各位负责人列入 Assignees。
+验收后，每位负责人按该难度获得全额经验，个人档案各记一次任务完成记录。
 Mentor 指定和经验结算使用 [Bot 简短命令](../../docs/bot-command-examples.md)。
 
 ## 实践项目与上游仓库

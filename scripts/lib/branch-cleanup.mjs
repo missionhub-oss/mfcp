@@ -13,7 +13,7 @@ export async function cleanupProgressionBranches(client, {write = false} = {}) {
   const main = await client.head();
   const reports = [];
   for (const branch of branches) {
-    if (branch.protected || !/^progress\/(auto|review)\/[a-z]+-\d+-(?:(?:comment|registration|completed|reopened)-\d+|policy-20\d{2}\.v\d+)$/.test(branch.name)) continue;
+    if (branch.protected || !/^progress\/(auto|review)\/[a-z]+-\d+(?:\+\d+)*-(?:(?:comment|registration|completed|reopened)-\d+|policy-20\d{2}\.v\d+)$/.test(branch.name)) continue;
     const head = branch.commit.sha;
     const related = prs.filter(pr => pr.head.repo?.id === REPOSITORY_ID && pr.head.ref === branch.name);
     if (related.some(pr => pr.state === 'open')) continue;

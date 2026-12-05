@@ -77,7 +77,7 @@ west build -t run
 ```
 
 Once the console prints `Hello World! qemu_x86`, press `Ctrl-A X` to exit and note your tool versions and log.
-3. **Start with a well-scoped task**: head to the [Task Plaza](../../tasks/?project=zephyr&status=available) and pick a `project/zephyr` issue—documentation fixes, small Twister or Shell bugs, board samples, or single-peripheral drivers (UART, GPIO, I2C, PWM, Watchdog, RTC, Timer). Reply in 3–5 sentences covering your background, availability, and validation plan, and wait until a maintainer sets you as the sole Assignee before starting (see [claiming tasks](../../CONTRIBUTING.md#申领任务)). Once comfortable, move up to complete drivers, subsystem features, or SoC and board support (such as the [ivshmem-flat driver](../../blogs/zephyr-ivshmem-flat-driver.en.md), SpacemiT K3, or RK3588), splitting large changes into a series of independently reviewable PRs.
+3. **Start with a well-scoped task**: head to the [Task Plaza](../../tasks/?project=zephyr&status=available) and pick a `project/zephyr` issue—documentation fixes, small Twister or Shell bugs, board samples, or single-peripheral drivers (UART, GPIO, I2C, PWM, Watchdog, RTC, Timer). Reply in 3–5 sentences covering your background, availability, and validation plan, and wait until a maintainer adds you to Assignees before starting (see [claiming tasks](../../CONTRIBUTING.md#申领任务)). Once comfortable, move up to complete drivers, subsystem features, or SoC and board support (such as the [ivshmem-flat driver](../../blogs/zephyr-ivshmem-flat-driver.en.md), SpacemiT K3, or RK3588), splitting large changes into a series of independently reviewable PRs.
 
 ## Commit Conventions and Local Checks
 

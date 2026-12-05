@@ -72,7 +72,7 @@ ninja qemu-system-riscv64
 
 串口里打出 OpenSBI 的版本和平台名，说明客户机固件已经跑起来了，按 `Ctrl-A X` 退出。
 2. **亲手做一次调试与追踪**：在上面的启动命令末尾加上 `-S -gdb tcp:127.0.0.1:1234`，另开终端用 `gdb-multiarch` 连上去单步（`set architecture riscv:rv64`、`target remote 127.0.0.1:1234`、`x/4i $pc`、`si`、`continue`）；再跑一遍加上 `-trace serial_write`，对照源码追一遍 `virt` 是怎么创建 QOM 设备、再把客户机写入送到 `MemoryRegion` 回调的。
-3. **去任务广场认领外设或算子任务**：到 [任务广场](../../tasks/?project=qemu&status=available) 挑一个带 `project/qemu` 标签的任务，在原 Issue 里写清你打算验证什么行为，等维护者设好唯一 Assignee 再动工。初次下手可以修地址表、补启动命令或复位测试；做单外设建模（UART、GPIO、I2C、PWM、Timer、RTC）时，对照芯片 TRM/Datasheet 核准寄存器偏移、宽度、复位值和中断清除逻辑，并用 `qtest` 断言每一步读数与中断电平；做算子任务则固定输入张量、布局和量化参数，用 difftest 对比参考实现或真机结果并说明容差依据。后续再逐步推进完整 Machine/SoC 集成、TCG 翻译或 RKNPU 多算子组合。
+3. **去任务广场认领外设或算子任务**：到 [任务广场](../../tasks/?project=qemu&status=available) 挑一个带 `project/qemu` 标签的任务，在原 Issue 里写清你打算验证什么行为，等维护者将你加入 Assignees 再动工。初次下手可以修地址表、补启动命令或复位测试；做单外设建模（UART、GPIO、I2C、PWM、Timer、RTC）时，对照芯片 TRM/Datasheet 核准寄存器偏移、宽度、复位值和中断清除逻辑，并用 `qtest` 断言每一步读数与中断电平；做算子任务则固定输入张量、布局和量化参数，用 difftest 对比参考实现或真机结果并说明容差依据。后续再逐步推进完整 Machine/SoC 集成、TCG 翻译或 RKNPU 多算子组合。
 
 ## 给 QEMU 上游准备补丁
 

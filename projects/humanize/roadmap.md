@@ -77,7 +77,7 @@ hmz exec -f ralph_loop \
 ```
 
 想中途停下来就连按两次 `ctrl+c`，用 `git diff` 看改动，或者在 Snapshots 面板里回退（快照保存在 `refs/hmz/snapshots/<name>`）。跑通后，再照着[第一个 flow 教程](https://humanfia.ai/humanize/tutorials/first-flow)把 `polish` 写出来，用 `AGAIN` 循环让同一个 Agent 审查自己的改动两次。
-3. **熟悉代码并去任务广场挑任务**：克隆 `humanfia/humanize` 后先读一遍 `README`、`ARCHITECTURE.md` 和 `CONTRIBUTING.md`；想看双 Agent 轮流协作怎么写，用 `hmz flows fork flame_chase` 复制到 `.hmz/flows/` 或直接读 `tests/integration/flows/flame_chase/`。去 [任务广场](../../tasks/?project=humanize&status=available) 挑一个带 `project/humanize` 标签的任务，用 3–5 句话说明背景与计划，拿到唯一 Assignee 后再动工（流程见[任务申领](../../CONTRIBUTING.md#申领任务)）。入门建议先做 CLI 诊断提示、文档、单元测试或 Web 小改进；如果你准备做大特性、新后端、Flow API 或任何 `protocol/` 契约改动，**务必先开 Issue 和维护者确认方案再写代码**，不然大 PR 很容易直接被关掉。
+3. **熟悉代码并去任务广场挑任务**：克隆 `humanfia/humanize` 后先读一遍 `README`、`ARCHITECTURE.md` 和 `CONTRIBUTING.md`；想看双 Agent 轮流协作怎么写，用 `hmz flows fork flame_chase` 复制到 `.hmz/flows/` 或直接读 `tests/integration/flows/flame_chase/`。去 [任务广场](../../tasks/?project=humanize&status=available) 挑一个带 `project/humanize` 标签的任务，用 3–5 句话说明背景与计划，等维护者将你加入 Assignees 后再动工（流程见[任务申领](../../CONTRIBUTING.md#申领任务)）。入门建议先做 CLI 诊断提示、文档、单元测试或 Web 小改进；如果你准备做大特性、新后端、Flow API 或任何 `protocol/` 契约改动，**务必先开 Issue 和维护者确认方案再写代码**，不然大 PR 很容易直接被关掉。
 
 ## 本地检查、PR 与 Flowverse 规矩
 

@@ -77,7 +77,7 @@ west build -t run
 ```
 
 看到串口打印出 `Hello World! qemu_x86` 后按 `Ctrl-A X` 退出，把工具版本和运行输出记下来。
-3. **去任务广场挑边界清楚的任务起步**：到 [任务广场](../../tasks/?project=zephyr&status=available) 挑一个带 `project/zephyr` 标签的任务（文档修正、Twister/Shell 小缺陷、板级配置，或 UART、GPIO、I2C、PWM、Watchdog、RTC、Timer 等单外设驱动），在原 Issue 下用 3–5 句话说明你的背景、可投入时间和验证思路，等维护者设好唯一 Assignee 再动工（细则见[任务申领说明](../../CONTRIBUTING.md#申领任务)）。熟练之后再往完整驱动、子系统特性或新 SoC/板卡支持（如 [ivshmem-flat 驱动](../../blogs/zephyr-ivshmem-flat-driver.md)、SpacemiT K3、RK3588）推进，大改动拆成一组可独立评审的系列 PR 会顺利得多。
+3. **去任务广场挑边界清楚的任务起步**：到 [任务广场](../../tasks/?project=zephyr&status=available) 挑一个带 `project/zephyr` 标签的任务（文档修正、Twister/Shell 小缺陷、板级配置，或 UART、GPIO、I2C、PWM、Watchdog、RTC、Timer 等单外设驱动），在原 Issue 下用 3–5 句话说明你的背景、可投入时间和验证思路，等维护者将你加入 Assignees 再动工（细则见[任务申领说明](../../CONTRIBUTING.md#申领任务)）。熟练之后再往完整驱动、子系统特性或新 SoC/板卡支持（如 [ivshmem-flat 驱动](../../blogs/zephyr-ivshmem-flat-driver.md)、SpacemiT K3、RK3588）推进，大改动拆成一组可独立评审的系列 PR 会顺利得多。
 
 ## 提交规范与本地自检
 

@@ -12,7 +12,7 @@ const level = z.union([z.literal(3), z.literal(4)]);
 const summary = z.string().min(10);
 const schemas = {
   configure: z.strictObject({mentor: z.string().regex(/^@?[a-z0-9-]{1,39}$/i)}),
-  assign: z.strictObject({assignee: person}),
+  assign: z.strictObject({assignees: z.array(person).min(1).max(10)}),
   stage: z.strictObject({stage: z.enum(['reproduced', 'validated']), evidence: z.array(url).nonempty()}),
   settle: z.strictObject({pull_requests: z.array(url).nonempty()}),
   endorse: z.strictObject({participant: person, level, passed: z.literal(true), summary}),
@@ -46,11 +46,11 @@ export function parseCommand(body, slug) {
   const explanation = [...following, ...tokens.slice(firstIndex + 1).map(token => token.raw)].join('\n').trim();
   let action = command, data;
   if (command === 'configure') {
-    if (args.length !== 2 || !['mentor', 'assignee'].includes(args[0])) throw new Error('Usage: configure mentor|assignee @username');
     if (args[0] === 'assignee') {
       action = 'assign';
-      data = {assignee: args[1].replace(/^@/, '')};
-    } else data = {mentor: args[1]};
+      data = {assignees: [...new Set(args.slice(1).map(arg => arg.replace(/^@/, '').toLowerCase()))]};
+    } else if (args[0] === 'mentor' && args.length === 2) data = {mentor: args[1]};
+    else throw new Error('Usage: configure mentor @username or configure assignee @username ...');
   } else if (command === 'accept') {
     action = 'stage';
     const stages = {reproduction: 'reproduced', validation: 'validated'};
@@ -88,6 +88,10 @@ export function taskSettings(issue, options) {
   const difficulties = names.filter(name => name.startsWith('difficulty/'));
   if (difficulties.length !== 1 || !/^difficulty\/level[0-4]$/.test(difficulties[0])) throw new Error('Select exactly one difficulty/level0–4 label.');
   const year = taskYear(issue, options);
-  if (issue.assignees.length !== 1 || issue.assignees[0].type !== 'User') throw new Error('Assign the issue to exactly one contributor using GitHub Assignees.');
-  return {participant_id: issue.assignees[0].id, difficulty: Number(difficulties[0].slice(-1)), year};
+  const participant_ids = issue.assignees.map(user => user.id).sort((a, b) => a - b);
+  if (!participant_ids.length || new Set(participant_ids).size !== participant_ids.length ||
+      issue.assignees.some(user => user.type !== 'User' || !Number.isSafeInteger(user.id) || user.id <= 0)) {
+    throw new Error('Assign the issue to one or more distinct contributors using GitHub Assignees.');
+  }
+  return {participant_ids, difficulty: Number(difficulties[0].slice(-1)), year};
 }

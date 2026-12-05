@@ -5,11 +5,11 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createClient, REPOSITORY_ID, apiUsage } from './lib/github.mjs';
-import { buildProposal, verifyReview, isParticipantRename } from './lib/progression.mjs';
+import { buildProposal, verifyProfileChanges, verifyReview, isParticipantRename } from './lib/progression.mjs';
 import { isBotCommand } from './lib/commands.mjs';
 import { replyToCommand } from './lib/command-feedback.mjs';
 import { markCommandProcessing } from './lib/command-reactions.mjs';
-import { digest, equal, validateProfile, participantPath } from './lib/profile.mjs';
+import { digest, equal, participantPath } from './lib/profile.mjs';
 import {updateMentorSection, readMentorCommands} from './lib/mentor-section.mjs';
 import {formatSignoff, validateCommitMessage} from './lib/commit-policy.mjs';
 import { cleanupProgressionBranches } from './lib/branch-cleanup.mjs';
@@ -29,14 +29,8 @@ export async function verifyCandidate(client, head) {
   validateCommitMessage(commit.message, commit.author.email, {commit: head});
   if (!commit.parents.some(p => p.sha === base)) throw new Error('Candidate must be based on current main.');
   const diff = await client.request(`${client.root}/compare/${base}...${head}`);
-  if (diff.files?.length !== 1 || diff.files[0].status !== 'modified' || !/^participants\/[a-z0-9-]+\.json$/.test(diff.files[0].filename)) {
-    throw new Error('Automatic updates may only modify one existing participant file.');
-  }
-  const path = diff.files[0].filename;
-  const candidate = validateProfile((await client.file(path, head)).value, path);
-  const expected = await buildProposal(client, candidate.last_event, base, {slug: process.env.MFCP_APP_SLUG});
-  if (!expected || expected.mode !== 'auto' || expected.after.level > 2 ||
-      expected.after.experience < expected.before.experience || !equal(candidate, expected.after)) {
+  const expected = await verifyProfileChanges(client, diff.files, head, base, {slug: process.env.MFCP_APP_SLUG, mode: 'auto'});
+  if (expected.changes.some(({before, after}) => after.level > 2 || after.experience < before.experience)) {
     throw new Error('Candidate does not match an authorized positive update.');
   }
   return expected;
@@ -44,24 +38,26 @@ export async function verifyCandidate(client, head) {
 
 async function checkedCommit(client, proposal, base, parent) {
   const repoCommit = await client.request(`${client.root}/git/commits/${base}`);
-  const blob = await client.request(`${client.root}/git/blobs`, 'POST', {
-    content: JSON.stringify(proposal.after, null, 2) + '\n', encoding: 'utf-8',
-  });
   const tree = await client.request(`${client.root}/git/trees`, 'POST', {base_tree: repoCommit.tree.sha,
-    tree: [{path: proposal.path, mode: '100644', type: 'blob', sha: blob.sha}]});
+    tree: proposal.changes.map(({path, after}) => ({path, mode: '100644', type: 'blob', content: JSON.stringify(after, null, 2) + '\n'}))});
   const bot = await client.request(`users/${encodeURIComponent(botLogin())}`);
   if (bot.type !== 'Bot') throw new Error('Configured application identity is not a bot.');
   const name = execFileSync('git', ['config', 'user.name'], {encoding: 'utf8'}).trim();
   const email = execFileSync('git', ['config', 'user.email'], {encoding: 'utf8'}).trim();
   if (name !== bot.login || email !== `${bot.id}+${bot.login}@users.noreply.github.com`) throw new Error('Configure the application commit identity before writing.');
   const commit = await client.request(`${client.root}/git/commits`, 'POST', {
-    message: `progression: ${proposal.action} for ${proposal.after.github_login}\n\n` +
+    message: `${proposalTitle(proposal)}\n\n` +
       `Record verified source and annual policy ${proposal.policy.id}.\n\n${formatSignoff(name, email)}`,
     tree: tree.sha, parents: [...new Set([base, parent].filter(Boolean))], author: {name, email}, committer: {name, email},
   });
   if (parent) await client.request(`${client.root}/git/refs/heads/${proposal.branch}`, 'PATCH', {sha: commit.sha, force: false});
   else await client.request(`${client.root}/git/refs`, 'POST', {ref: `refs/heads/${proposal.branch}`, sha: commit.sha});
   return commit.sha;
+}
+
+function proposalTitle({action, changes, source}) {
+  const subject = changes.length === 1 ? changes[0].after.github_login : `task #${source.issue}`;
+  return `progression: ${action} for ${subject}`;
 }
 
 async function branchHead(client, branch) {
@@ -121,31 +117,34 @@ async function executeSource(client, source, {write = false} = {}) {
       }
       if (proposal.mode !== 'native' || proposal.action !== 'assign') throw new Error('Assignment command changed during validation.');
       const assigned = await client.request(`${client.root}/issues/${proposal.issue}/assignees`, 'POST', {
-        assignees: [proposal.assignee.login],
+        assignees: proposal.assignees.map(user => user.login),
       });
-      if (assigned.assignees.length !== 1 || assigned.assignees[0].id !== proposal.assignee.id) {
-        throw new Error('GitHub did not confirm a unique assignee; inspect the issue assignment.');
+      if (!proposal.assignees.every(requested => assigned.assignees.some(user => user.id === requested.id))) {
+        throw new Error('GitHub did not confirm the requested assignee; inspect the issue assignment.');
       }
-      return {status: 'assigned', issue: proposal.issue, assignee: proposal.assignee.login, url: assigned.html_url};
+      return {status: 'assigned', issue: proposal.issue, assignee: proposal.assignees.map(user => user.login).join(', '), url: assigned.html_url};
     }
-    if (!write) return {status: 'dry-run', mode: proposal.mode, path: proposal.path,
-      level: proposal.after.level, experience: proposal.after.experience, source};
+    if (!write) {
+      const participants = proposal.changes.map(({path, after}) => ({path, level: after.level, experience: after.experience}));
+      return {status: 'dry-run', mode: proposal.mode, source, ...(participants.length === 1 ? participants[0] : {participants})};
+    }
     const prs = await client.list(`${client.root}/pulls?state=all&head=${encodeURIComponent((await client.metadata()).owner.login + ':' + proposal.branch)}`);
     let pr = prs.find(p => p.user.login === botLogin());
     if (pr?.state === 'closed') return {status: pr.merged_at ? 'already-merged' : 'review-declined', url: pr.html_url};
     if (proposal.mode === 'review' && pr) proposal = await buildProposal(client, source, base, {slug, reviewPr: pr.number});
     const existing = await branchHead(client, proposal.branch);
     let head = existing;
-    const prior = existing ? (await client.file(proposal.path, existing)).value : null;
-    if (!existing || !equal(prior, proposal.after) || !(await client.request(`${client.root}/git/commits/${existing}`)).parents.some(p => p.sha === base)) {
+    const matches = existing && await Promise.all(proposal.changes.map(async ({path, after}) =>
+      equal((await client.file(path, existing)).value, after)));
+    if (!matches || !matches.every(Boolean) || !(await client.request(`${client.root}/git/commits/${existing}`)).parents.some(p => p.sha === base)) {
       head = await checkedCommit(client, proposal, base, existing);
     }
     if (proposal.mode === 'review') {
       if (!pr) {
         pr = await client.request(`${client.root}/pulls`, 'POST', {base: (await client.metadata()).default_branch,
-          head: proposal.branch, title: `progression: ${proposal.action} for ${proposal.after.github_login}`,
-          body: `Update the contributor record using verified source ${JSON.stringify(source)} and rules ${proposal.policy.id}.\n\n` +
-            `Experience: ${proposal.before.experience} → ${proposal.after.experience}. Level: L${proposal.before.level} → L${proposal.after.level}.\n\n` +
+          head: proposal.branch, title: proposalTitle(proposal),
+          body: `Update contributor records using verified source ${JSON.stringify(source)} and rules ${proposal.policy.id}.\n\n` +
+            proposal.changes.map(({before, after}) => `${after.github_login}: ${before.experience} → ${after.experience} XP, L${before.level} → L${after.level}.\n\n`).join('') +
             'An authorized, independent human review of the current revision is required.'});
         proposal = await buildProposal(client, source, base, {slug, reviewPr: pr.number});
         await checkedCommit(client, proposal, base, head);
@@ -167,12 +166,15 @@ async function executeSource(client, source, {write = false} = {}) {
       if ([409, 422].includes(error.status) && await client.head() !== base) continue;
       throw error;
     }
-    const confirmed = await client.file(proposal.path, await client.head());
-    if (!equal(confirmed.value.last_event, source) && !equal(confirmed.value, proposal.after)) {
-      throw new Error('A concurrent update followed publication; inspect history before retrying.');
+    const published = await client.head();
+    for (const {path, after} of proposal.changes) {
+      const confirmed = await client.file(path, published);
+      if (!equal(confirmed.value.last_event, after.last_event)) throw new Error('A concurrent update followed publication; inspect history before retrying.');
     }
-    return {status: 'published', action: proposal.action, participant: proposal.after.github_login,
-      commit: head, path: proposal.path, commandSource: proposal.commandSource};
+    const participants = proposal.changes.map(c => c.after.github_login);
+    return {status: 'published', action: proposal.action,
+      ...(participants.length === 1 ? {participant: participants[0], path: proposal.changes[0].path} : {participants}),
+      commit: head, commandSource: proposal.commandSource};
   }
   throw new Error('Main changed repeatedly; reconciliation will retry from fresh state.');
 }

@@ -72,7 +72,7 @@ ninja qemu-system-riscv64
 
 Seeing OpenSBI output on the serial console confirms guest firmware execution; press `Ctrl-A X` to exit.
 2. **Debug and trace it yourself**: append `-S -gdb tcp:127.0.0.1:1234` and step with `gdb-multiarch` (`set architecture riscv:rv64`, `target remote 127.0.0.1:1234`, `x/4i $pc`, `si`, `continue`). Run again with `-trace serial_write` and trace UART creation from QOM to `MemoryRegion` callbacks in the source.
-3. **Claim a peripheral or operator task**: pick an open issue from the [Task Plaza](../../tasks/?project=qemu&status=available), explain what behavior you plan to verify on the issue, and wait for a maintainer to set the sole Assignee before starting. Start with an address-map fix, verified boot command, or reset test, then model a standalone device (UART, GPIO, I2C, PWM, timer, RTC) against the TRM/datasheet with `qtest` assertions, or verify accelerator operators with differential tests against a reference or hardware before moving on to full Machine/SoC integration, TCG, or RKNPU chains.
+3. **Claim a peripheral or operator task**: pick an open issue from the [Task Plaza](../../tasks/?project=qemu&status=available), explain what behavior you plan to verify on the issue, and wait for a maintainer to add you to Assignees before starting. Start with an address-map fix, verified boot command, or reset test, then model a standalone device (UART, GPIO, I2C, PWM, timer, RTC) against the TRM/datasheet with `qtest` assertions, or verify accelerator operators with differential tests against a reference or hardware before moving on to full Machine/SoC integration, TCG, or RKNPU chains.
 
 ## Preparing Upstream QEMU Patches
 
