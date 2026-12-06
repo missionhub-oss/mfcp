@@ -190,6 +190,7 @@ test('blogs publishes top-level Markdown articles with standalone URLs and valid
 
     const rk3588Path = resolve(output, 'blogs/rk3588-ioc-qemu-zephyr/index.html');
     const rk3588 = load(await readFile(rk3588Path, 'utf8'));
+    assert.equal(rk3588('a[href="https://www.bilibili.com/video/BV1j6kWzHETQ/"]').length, 1);
     assert.equal(rk3588('.blog-body[lang="zh-CN"] .blog-media img').length, 35);
     assert.equal(rk3588('.blog-body[lang="en"] .blog-media img').length, 35);
     for (const lang of ['zh-CN', 'en']) {

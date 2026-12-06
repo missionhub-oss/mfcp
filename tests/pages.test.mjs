@@ -10,7 +10,6 @@ import {buildPages} from '../scripts/build-pages.mjs';
 import {normalizeProfile, totals} from '../scripts/lib/profile.mjs';
 import {loadTaskIssues} from '../scripts/lib/task-stats.mjs';
 import {loadCommunity} from '../scripts/lib/community.mjs';
-import {loadEvents} from '../scripts/lib/events.mjs';
 
 test('trusted site rendering publishes real records from a separate data directory', async () => {
   await mkdir('.mfcp-runtime', {recursive: true});
@@ -22,35 +21,22 @@ test('trusted site rendering publishes real records from a separate data directo
     const issues = await loadTaskIssues();
     const {html, program, output} = await buildPages(directory, {sha, issues});
     const $ = load(html);
-    const events = await loadEvents();
     const eventPage = load(await readFile(join(output, 'events/index.html'), 'utf8'));
     const leaderboardPage = load(await readFile(join(output, 'leaderboard/index.html'), 'utf8'));
-    assert.equal(eventPage('.event-card').length, events.replays.length);
-    assert.deepEqual(eventPage('.event-title-link').map((_, element) => eventPage(element).attr('href')).get(), events.replays.map(replay => replay.url));
-    assert.deepEqual(eventPage('.event-card time').map((_, element) => eventPage(element).attr('datetime')).get(), events.replays.map(replay => replay.date));
-    assert.equal(eventPage('.event-slide').length, Math.ceil(events.replays.length / 6));
-    assert.equal(eventPage('.event-slide').first().find('.event-card').length, Math.min(6, events.replays.length));
-    assert.equal(eventPage('.event-slide').first().hasClass('is-active'), true);
-    assert.equal(eventPage('.event-slide.is-active').length, 1);
-    assert.equal(eventPage('#event-pagination').is('[hidden]'), true);
-    assert.equal(eventPage('#event-previous').is('[disabled]'), true);
-    assert.deepEqual(eventPage('.event-slides').map((_, element) => eventPage(element).attr('href')).get(),
-      events.replays.filter(replay => replay.slides).map(replay => `../${replay.slides}`));
-    assert.equal(eventPage('h1').length, 1);
-    assert.equal(eventPage('link[rel="canonical"]').attr('href'), 'https://missionhub-oss.github.io/mfcp/events/');
-    assert.equal(eventPage('#main-nav a[aria-current="page"]').attr('href'), '../events/');
-    assert.equal(eventPage('#main-nav a[target]').length, 0);
-    assert.equal(eventPage('#main-nav a.nav-tasks-cta').attr('href'), '../tasks/');
+    const meetings = 'https://missionhub-oss.github.io/website/meetings/#mfcp';
+    assert.equal(eventPage('meta[http-equiv="refresh"]').attr('content'), `0; url=${meetings}`);
+    assert.equal(eventPage('link[rel="canonical"]').attr('href'), meetings);
+    assert.equal(eventPage('body a').attr('href'), meetings);
     assert.equal($('#main-nav a[href="leaderboard/"]').length, 1);
     assert.equal($('#main-nav a[href="jobs/"]').length, 1);
-    assert.equal($('#main-nav a[href="events/"]').length, 1);
+    assert.equal($('#main-nav a[href="events/"]').length, 0);
     assert.deepEqual($('#main-nav a').slice(0, 3).map((_, element) => ({
       href: $(element).attr('href'),
       text: $(element).text().trim(),
     })).get(), [
       {href: 'leaderboard/', text: '名人堂'},
       {href: 'jobs/', text: '招聘'},
-      {href: 'events/', text: '活动'},
+      {href: 'news/', text: '新闻'},
     ]);
     assert.equal($('#main-nav a[href="https://missionhub-oss.github.io/website/"]').text().trim(), '社区门户');
     assert.equal($('#main-nav a.nav-tasks-cta').attr('href'), 'tasks/');
@@ -161,25 +147,12 @@ test('trusted site rendering publishes real records from a separate data directo
       const path = leaderboardPage(element).attr('href') ?? leaderboardPage(element).attr('src');
       await access(join(output, 'leaderboard', path.split('?')[0]));
     }
-    const eventCopy = JSON.parse(eventPage('#page-data').text()).copy;
-    for (const element of eventPage('[data-i18n]').toArray()) {
-      const key = eventPage(element).attr('data-i18n');
-      assert.ok(eventCopy[key]?.en && eventCopy[key]?.zh, `Missing event translation: ${key}`);
-      assert.equal(eventPage(element).text(), eventCopy[key].zh);
-    }
-    for (const element of eventPage('.event-slides, script[src], link[rel="stylesheet"]').toArray()) {
-      const path = eventPage(element).attr('href') ?? eventPage(element).attr('src');
-      await access(join(output, 'events', path.split('?')[0]));
-    }
     $('a[href^="#"]').each((_, element) => {
       const target = $(element).attr('href').slice(1);
       assert.equal($(`[id="${target}"]`).length, 1, `Broken in-page navigation: ${target}`);
     });
-    for (const name of ['app.mjs', 'account.mjs', 'events.mjs', 'jobs.mjs', 'tasks.mjs', 'site.css', 'jobs.css', 'tasks.css', 'assets/process-mission.png', 'assets/mfcp-feishu-group.png', 'assets/ambassadors/luojia65.jpg', 'assets/ambassadors/kunyuanxu-star.jpg', 'assets/ambassadors/lianux-mm.jpg']) {
+    for (const name of ['app.mjs', 'account.mjs', 'jobs.mjs', 'tasks.mjs', 'site.css', 'jobs.css', 'tasks.css', 'assets/process-mission.png', 'assets/mfcp-feishu-group.png', 'assets/ambassadors/luojia65.jpg', 'assets/ambassadors/kunyuanxu-star.jpg', 'assets/ambassadors/lianux-mm.jpg']) {
       assert.deepEqual(await readFile(join(output, name)), await readFile(join('site', name)));
-    }
-    for (const replay of events.replays.filter(replay => replay.slides)) {
-      assert.deepEqual(await readFile(join(output, replay.slides)), await readFile(replay.slides));
     }
     assert.equal(await readFile(join(output, 'index.html'), 'utf8'), html);
   } finally {
