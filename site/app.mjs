@@ -52,7 +52,7 @@ function setLeaderboardTab(tab) {
 function handleLegacyFragments() {
   if (document.body.dataset.page === 'home') {
     if (location.hash === '#events') {
-      location.replace(new URL('events/', location.href));
+      location.replace('https://missionhub-oss.github.io/website/meetings/#mfcp');
       return;
     }
     if (location.hash === '#leaderboard') {

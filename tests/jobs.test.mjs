@@ -10,7 +10,7 @@ import {imageSize} from 'image-size';
 import {buildPages} from '../scripts/build-pages.mjs';
 import {loadJobs} from '../scripts/lib/jobs.mjs';
 
-test('jobs navigation is placed between Hall of Fame and Events and builds standalone pages', async () => {
+test('jobs navigation is placed between Hall of Fame and News and builds standalone pages', async () => {
   await mkdir('.mfcp-runtime', {recursive: true});
   const output = await mkdtemp('.mfcp-runtime/jobs-real-');
   try {
@@ -29,8 +29,7 @@ test('jobs navigation is placed between Hall of Fame and Events and builds stand
     assert.equal(navItems[1].text, '招聘');
     assert.equal(navItems[1].target, undefined);
     assert.equal(navItems[1].rel, undefined);
-    assert.equal(navItems[2].href, 'events/');
-    assert.equal(navItems[2].text, '活动');
+    assert.equal(navItems[2].href, 'news/');
     assert.equal(home('#main-nav a[target]').length, 0);
 
     const sourceNames = (await readdir('jobs'))

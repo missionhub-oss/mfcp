@@ -8,7 +8,6 @@ import {execFileSync} from 'node:child_process';
 import nunjucks from 'nunjucks';
 import {loadProgram, repositoryUrl} from './lib/pages.mjs';
 import {loadCommunity} from './lib/community.mjs';
-import {loadEvents, groupReplays} from './lib/events.mjs';
 import {loadHallOfFame} from './lib/hall-of-fame.mjs';
 import {loadJobs, defaultJobsDirectory} from './lib/jobs.mjs';
 import {loadNews} from './lib/news.mjs';
@@ -26,11 +25,10 @@ template.addFilter('jsonScript', value => new nunjucks.runtime.SafeString(JSON.s
 export async function buildPages(directory = '.', {output = join(directory, 'site-dist'), sha, issues, jobsDirectory = defaultJobsDirectory, projectsDirectory = defaultProjectsDirectory} = {}) {
   sha ??= execFileSync('git', ['rev-parse', 'HEAD'], {cwd: directory, encoding: 'utf8'}).trim();
   const program = await loadProgram(directory, {sha, issues});
-  const assetNames = ['site.css', 'app.mjs', 'account.mjs', 'events.mjs', 'jobs.css', 'jobs.mjs', 'news.css', 'blogs.css', 'projects.css', 'tasks.css', 'tasks.mjs'];
+  const assetNames = ['site.css', 'app.mjs', 'account.mjs', 'jobs.css', 'jobs.mjs', 'news.css', 'blogs.css', 'projects.css', 'tasks.css', 'tasks.mjs'];
   const assetVersions = Object.fromEntries(await Promise.all(assetNames.map(async name =>
     [name, createHash('sha256').update(await readFile(join(siteDirectory, name))).digest('hex').slice(0, 16)])));
   const community = await loadCommunity();
-  const events = await loadEvents();
   const hallOfFame = await loadHallOfFame();
   const jobs = await loadJobs(jobsDirectory);
   const news = await loadNews();
@@ -47,7 +45,7 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   }));
   const siteUrl = 'https://missionhub-oss.github.io/mfcp/';
   const repositorySlug = 'missionhub-oss/mfcp';
-  const common = {projects, projectTaskStats, program, community, communityUrl, events, repositoryUrl, assetVersions, siteUrl, isNews: false, isBlogs: false, isEvents: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
+  const common = {projects, projectTaskStats, program, community, communityUrl, repositoryUrl, assetVersions, siteUrl, isNews: false, isBlogs: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
   const pagePayload = (pageCopy, homePath, extra = {}) => ({
     copy: pageCopy,
     homePath,
@@ -81,14 +79,8 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
     leaderboardCount: program.leaderboard.length,
     participants: program.participants,
   }));
-  const eventCopy = {...copy,
-    'meta.title': {en: 'Events · Mission Forge Contributor Program', zh: '活动 · MFCP 开源人才培养计划'},
-    'meta.description': copy['events.description'],
-  };
-  const eventSlides = groupReplays(events.replays);
-  const eventPage = template.render('events.njk', {...common, events, eventSlides, copy: eventCopy, payload: pagePayload(eventCopy, '../'), homePath: '../', isEvents: true});
   await mkdir(join(output, 'events'), {recursive: true});
-  await writeFile(join(output, 'events/index.html'), eventPage);
+  await copyFile(join(siteDirectory, 'events-redirect.html'), join(output, 'events/index.html'));
   const leaderboardCopy = {...copy,
     'meta.title': {en: 'Hall of Fame · Mission Forge Contributor Program', zh: '名人堂 · MFCP 开源人才培养计划'},
     'meta.description': copy['hall.description'],

@@ -7,6 +7,7 @@ author: "王雅鹏"
 tags: ["Zephyr", "QEMU", "RK3588", "Pinctrl", "MFCP"]
 cover: "assets/rk3588-ioc-qemu-zephyr/slide-01.webp"
 cover_alt: "RK3588 引脚复用：Zephyr Pinctrl 驱动与 QEMU Pinmux 建模封面页"
+video_url: "https://www.bilibili.com/video/BV1j6kWzHETQ/"
 slides_path: "slides/rk3588-ioc-qemu-zephyr-2026-12-03.pptx"
 ---
 

@@ -113,7 +113,7 @@ Touch layouts show the background directly; reduced motion disables the transiti
 ## Recruitment
 
 The header's Jobs link sits immediately to the right of Hall of Fame
-(`Hall of Fame`, `Jobs`, `Events`) and navigates in the same browser tab to the
+(`Hall of Fame`, `Jobs`, `News`) and navigates in the same browser tab to the
 standalone `jobs/` page. The jobs index and each job detail page share the
 website header, language control, GitHub account dialog and mobile navigation.
 Every job posting is maintained as an independent Markdown file in the
@@ -154,12 +154,11 @@ for authoring and PR submission instructions.
 
 ## Events
 
-The header's Events link opens the independent `events/` page in a new
-browser tab. It includes the weekly schedule, all replay links, slides
-and the Bilibili collection from `site/events.md`. The page shares the
-website header, language control and mobile navigation. Local slide links
-resolve from the new page to the existing `slides/` directory. Visits to
-the homepage's `#events` fragment navigate to the events page.
+The [MissionHub meetings page](https://missionhub-oss.github.io/website/meetings/#mfcp)
+lists MFCP talk dates, recordings, companion articles and slides. Maintain the
+archive in the MissionHub website repository. MFCP publishes the bilingual
+articles under `blogs/` and their slide decks under `slides/`. The former
+`events/` route and the homepage's `#events` link redirect to the archive.
 
 ## Task Plaza and GitHub account view
 
