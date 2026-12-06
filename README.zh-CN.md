@@ -164,14 +164,21 @@ Signed-off-by: Your Real Full Name <your-email@example.com>
 <div align="center">
 
 <p>
-  使用飞书扫描二维码<br>
-  加入 MFCP 开源贡献者交流群<br>
+  <strong>飞书总群</strong><br>
+  使用飞书扫描二维码加入 MFCP 飞书总群<br>
   交流入门问题、讨论任务、分享实践进展
 </p>
 
 <p>
-  <a href="images/mfcp-feishu-group.png"><img src="images/mfcp-feishu-group.png" width="360" alt="MFCP 开源贡献者交流群飞书入群二维码"></a><br>
+  <a href="images/mfcp-feishu-group.png"><img src="images/mfcp-feishu-group.png" width="360" alt="MFCP 飞书总群入群二维码"></a><br>
   <sub>点击图片可以查看原图</sub>
+</p>
+
+<p>
+  <strong>QQ 区域交流群</strong><br>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8">MFCP 华中群 ↗</a> ·
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk">MFCP 华南群 ↗</a> ·
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW">MFCP 华北群 ↗</a>
 </p>
 
 <details>

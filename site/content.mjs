@@ -226,9 +226,13 @@ const strings = {
   'join.body': ['Register, choose a project, and join the community.', '完成注册，选择实践方向，参与社区讨论。'],
   'join.register': ['Register with a PR', '提交注册 PR'],
   'join.github': ['View on GitHub', '查看 GitHub 仓库'],
-  'join.community': ['Join the community', '加入社群'],
-  'join.communityBody': ['Open the link or scan with Feishu to join.', '点击链接或使用飞书扫码加入。'],
-  'join.qrAlt': ['MFCP Feishu community QR code', 'MFCP 飞书交流群二维码'],
+  'join.community': ['Feishu Main Group', '飞书总群'],
+  'join.communityBody': ['Open the link or scan with Feishu to join the main group.', '点击链接或使用飞书扫码加入总群。'],
+  'join.qrAlt': ['MFCP Feishu main group QR code', 'MFCP 飞书总群二维码'],
+  'join.qqTitle': ['Regional QQ Groups', 'QQ 区域交流群'],
+  'join.qqCentral': ['Central China', '华中群'],
+  'join.qqSouth': ['South China', '华南群'],
+  'join.qqNorth': ['North China', '华北群'],
   'a11y.language': ['Switch to Chinese', '切换为英文'],
   'a11y.themeLight': ['Switch to light theme', '切换为日间模式'],
   'a11y.themeDark': ['Switch to dark theme', '切换为夜间模式'],
@@ -383,6 +387,23 @@ const strings = {
 
 export const copy = Object.fromEntries(Object.entries(strings).map(([key, [en, zh]]) => [key, {en, zh}]));
 export const communityUrl = 'https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f';
+export const qqGroups = [
+  {
+    id: 'central',
+    labelKey: 'join.qqCentral',
+    url: 'https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8',
+  },
+  {
+    id: 'south',
+    labelKey: 'join.qqSouth',
+    url: 'https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk',
+  },
+  {
+    id: 'north',
+    labelKey: 'join.qqNorth',
+    url: 'https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW',
+  },
+];
 export const projects = [
   {id: 'zephyr', name: 'Zephyr'},
   {id: 'linux', name: 'Linux'},

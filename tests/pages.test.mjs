@@ -42,6 +42,24 @@ test('trusted site rendering publishes real records from a separate data directo
     assert.equal($('#main-nav a.nav-tasks-cta').attr('href'), 'tasks/');
     assert.equal($('#main-nav a[target]').length, 0);
     assert.equal($('#main-nav a[href*="feishu.cn"]').length, 0);
+    assert.equal($('#join .community-link').text().trim(), '飞书总群 ↗');
+    assert.deepEqual($('#join .community-qq-link').map((_, element) => ({
+      text: $(element).text().trim(),
+      href: $(element).attr('href'),
+    })).get(), [
+      {
+        text: '华中群 ↗',
+        href: 'https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8',
+      },
+      {
+        text: '华南群 ↗',
+        href: 'https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk',
+      },
+      {
+        text: '华北群 ↗',
+        href: 'https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW',
+      },
+    ]);
     assert.equal($('#main-nav a[href$="#program"]').length, 0);
     assert.equal($('.header-actions .github-star-link').length, 0);
     assert.equal($('#leaderboard, .contributor-card').length, 0);

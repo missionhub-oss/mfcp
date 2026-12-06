@@ -13,7 +13,7 @@ import {loadJobs, defaultJobsDirectory} from './lib/jobs.mjs';
 import {loadNews} from './lib/news.mjs';
 import {loadBlogs} from './lib/blogs.mjs';
 import {loadRoadmaps, defaultProjectsDirectory} from './lib/roadmaps.mjs';
-import {copy, projects, communityUrl} from '../site/content.mjs';
+import {copy, projects, communityUrl, qqGroups} from '../site/content.mjs';
 
 const siteDirectory = fileURLToPath(new URL('../site/', import.meta.url));
 const slidesDirectory = fileURLToPath(new URL('../slides/', import.meta.url));
@@ -45,7 +45,7 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   }));
   const siteUrl = 'https://missionhub-oss.github.io/mfcp/';
   const repositorySlug = 'missionhub-oss/mfcp';
-  const common = {projects, projectTaskStats, program, community, communityUrl, repositoryUrl, assetVersions, siteUrl, isNews: false, isBlogs: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
+  const common = {projects, projectTaskStats, program, community, communityUrl, qqGroups, repositoryUrl, assetVersions, siteUrl, isNews: false, isBlogs: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
   const pagePayload = (pageCopy, homePath, extra = {}) => ({
     copy: pageCopy,
     homePath,
