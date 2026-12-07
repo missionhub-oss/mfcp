@@ -1,4 +1,39 @@
 {
   "github_id": 151500590,
-  "github_login": "MoringLotus"
+  "github_login": "MoringLotus",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-423",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 423
+        },
+        "actor": 151500590,
+        "at": "2026-12-07T13:07:17Z",
+        "digest": "c6d26e81b1026abf3850e6d5b351e14d131766800d2a95c817aeca8a9757930f",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/423\",\"merge_commit\":\"9a00641130bbe001afa404bfd17c461b2df4d060\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 423
+  },
+  "updated_at": "2026-12-07T13:07:17Z"
 }
