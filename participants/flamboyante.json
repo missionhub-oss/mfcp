@@ -1,4 +1,39 @@
 {
   "github_id": 57053065,
-  "github_login": "flamboyante"
+  "github_login": "flamboyante",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-422",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 422
+        },
+        "actor": 57053065,
+        "at": "2026-12-07T13:03:03Z",
+        "digest": "bf3f03f4435eabc13e596fd4f78bd29e75fa3be4e14185e02ca827dc2c65667c",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/422\",\"merge_commit\":\"42ad8a4803a8721f8f46cb023ce01f9e57fe87e3\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 422
+  },
+  "updated_at": "2026-12-07T13:03:03Z"
 }
