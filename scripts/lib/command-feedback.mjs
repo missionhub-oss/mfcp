@@ -9,6 +9,16 @@ import { reactionForOutcome, setCommandReaction } from './command-reactions.mjs'
 const inline = value => String(value).replaceAll('`', "'").replaceAll('@', '＠')
   .replaceAll('<', '&lt;').replaceAll('>', '&gt;').replace(/\s+/g, ' ').slice(0, 500);
 const marker = id => `<!-- mfcp-command:${id} -->`;
+const MEETINGS_URL = 'https://missionhub-oss.github.io/website/meetings/';
+const MISSIONHUB_JOIN_URL = 'https://missionhub-oss.github.io/website/#join';
+const MFCP_JOIN_URL = 'https://missionhub-oss.github.io/mfcp/#join';
+
+function assigneeMentions(outcome) {
+  const list = Array.isArray(outcome.assignees) && outcome.assignees.length
+    ? outcome.assignees
+    : String(outcome.assignee ?? '').split(',').map(value => value.trim()).filter(Boolean);
+  return [...new Set(list.filter(login => /^[a-z0-9-]{1,39}$/i.test(login)))].map(login => `@${login}`);
+}
 
 export function errorOutcome(error) {
   const reason = Array.isArray(error.issues)
@@ -29,11 +39,16 @@ export function formatCommandFeedback(comment, outcome, repository) {
       title = '✅ Mentor configured';
       detail = `Mentor: \`${inline(outcome.mentor)}\`. The Mentor / 导师 field in the issue body records this configuration. Assign a contributor before settlement.`;
       break;
-    case 'assigned':
+    case 'assigned': {
       success = true;
       title = '✅ Assignment confirmed';
-      detail = `Assignee: \`${inline(outcome.assignee)}\`.`;
+      const mentions = assigneeMentions(outcome);
+      const greeting = mentions.length ? `\n\n${mentions.join(' ')} ` : '\n\n';
+      detail = `Assignee: \`${inline(outcome.assignee)}\`.` +
+        `${greeting}欢迎认领任务！推进过程中如需集中答疑或技术讨论，欢迎参加 MFCP 社区技术周会，可在 [MissionHub 社区会议页面](${MEETINGS_URL}) 获取会议链接；也可以通过 [MissionHub 官网](${MISSIONHUB_JOIN_URL}) 或 [MFCP 官网](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群。\n\n` +
+        `Welcome aboard! For technical discussion and Q&A, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join our weekly meetings, or join the Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}).`;
       break;
+    }
     case 'published':
       success = true;
       title = '✅ Command completed';
@@ -95,7 +110,8 @@ async function explainUnchanged(client, source, comment) {
   const issue = await client.request(`${client.root}/issues/${source.issue}`);
   if (command.action === 'assign') {
     if (command.data.assignees.every(name => issue.assignees.some(user => user.login.toLowerCase() === name))) {
-      return {status: 'assigned', assignee: command.data.assignees.join(', ')};
+      const assignees = command.data.assignees.map(name => issue.assignees.find(user => user.login.toLowerCase() === name)?.login ?? name);
+      return {status: 'assigned', assignee: assignees.join(', '), assignees};
     }
     return {status: 'no-change', reason: issue.state === 'closed' ? 'The task is closed.' :
       'A later GitHub assignment change superseded this command. Check Assignees before posting a new request.'};
@@ -139,7 +155,7 @@ export async function replyToCommand(client, source, result, error) {
     : error ? errorOutcome(error) : result.status === 'unchanged'
     ? await explainUnchanged(client, source, comment) : result;
   const reaction = await setCommandReaction(client, source, reactionForOutcome(outcome.status), {preserveSuccess: !edited});
-  if (reaction === '+1' && !previous) return {status: 'success-reaction', content: '+1'};
+  if (reaction === '+1' && !previous && outcome.status !== 'assigned') return {status: 'success-reaction', content: '+1'};
   if (reaction === '+1' && reactionForOutcome(outcome.status) !== '+1') return {status: 'already-succeeded'};
   const body = formatCommandFeedback(comment, outcome, (await client.metadata()).full_name);
   if (previous?.body === body) return {status: 'already-replied', url: previous.html_url};

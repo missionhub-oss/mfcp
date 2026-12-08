@@ -6,6 +6,10 @@ import {isTaskIssue} from './issue-types.mjs';
 import {z} from 'zod';
 import {isRateLimited} from './processing-state.mjs';
 
+const MEETINGS_URL = 'https://missionhub-oss.github.io/website/meetings/';
+const MISSIONHUB_JOIN_URL = 'https://missionhub-oss.github.io/website/#join';
+const MFCP_JOIN_URL = 'https://missionhub-oss.github.io/mfcp/#join';
+
 export const notificationStateSchema = z.strictObject({
   version: z.literal(1).default(1),
   delivered: z.record(z.string().regex(/^[a-f0-9]{64}$/), z.strictObject({
@@ -39,7 +43,8 @@ export function notificationsFor(profile) {
       body: `🎉 Congratulations, ${mention}! You've completed this task and your contribution has been accepted!\n\n` +
         `You turned this task into an upstream contribution that others can build on. Excellent work seeing it through review and merge — thank you for the care and persistence you brought to it!\n\n` +
         `**Experience earned: +${settlement.points} XP** · **Task difficulty: L${task.difficulty}**\n\n` +
-        'This is how an open-source contributor grows: one real contribution at a time. Keep going — we look forward to what you build next!',
+        'This is how an open-source contributor grows: one real contribution at a time. Keep going — we look forward to what you build next!\n\n' +
+        `Need project Q&A or want to discuss your next task? Visit [MissionHub Community Meetings](${MEETINGS_URL}) to join the MFCP community technical weekly meetings (如需项目答疑或技术讨论，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 获取会议链接参加 MFCP 社区技术周会).`,
     });
   }
   for (const promotion of p.promotions) {
@@ -67,7 +72,8 @@ export function notificationsFor(profile) {
       afterCompletion,
       key: digest({participant: p.github_id, kind: 'promotion', record: promotion.id}),
       body: `🚀 Congratulations, ${mention}! You've advanced from **L${promotion.from} to L${promotion.to}**!\n\n` +
-        `${welcome}\n\nYour promotion is now recorded in your contributor profile. Well earned — keep exploring, sharing what you learn, and helping the community move forward!`,
+        `${welcome}\n\nYour promotion is now recorded in your contributor profile. Well earned — keep exploring, sharing what you learn, and helping the community move forward!\n\n` +
+        `For project Q&A and technical discussion, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join the MFCP community technical weekly meetings, or join our Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}) (欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会获取项目答疑，并通过 [MissionHub](${MISSIONHUB_JOIN_URL}) 或 [MFCP](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群).`,
     });
   }
   return messages;

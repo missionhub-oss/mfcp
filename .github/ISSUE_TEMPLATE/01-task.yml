@@ -13,6 +13,8 @@ body:
         请先搜索已有 Issue。申领已发布任务时，请在原任务下发表评论。
         This issue is public. Keep private contacts, compensation agreements and credentials in private channels.
         此 Issue 公开可见。个人联系方式、薪酬协议和访问凭据通过合适的私有渠道处理。
+        You can join MFCP community technical weekly meetings for Q&A and technical discussion: https://missionhub-oss.github.io/website/meetings/
+        可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见：https://missionhub-oss.github.io/website/meetings/
   - type: dropdown
     id: project
     attributes:
@@ -92,4 +94,6 @@ body:
     id: references
     attributes:
       label: References / 参考资料
-      description: Documentation and source links / 文档与源码链接
+      description: Documentation and source links (keep the community meetings link for Q&A and technical discussion) / 文档与源码链接（保留社区技术周会链接以便集中答疑或技术讨论）
+      value: |
+        - 可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见 [MissionHub 社区会议页面](https://missionhub-oss.github.io/website/meetings/)。

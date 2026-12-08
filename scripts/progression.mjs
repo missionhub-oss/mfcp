@@ -122,7 +122,8 @@ async function executeSource(client, source, {write = false} = {}) {
       if (!proposal.assignees.every(requested => assigned.assignees.some(user => user.id === requested.id))) {
         throw new Error('GitHub did not confirm the requested assignee; inspect the issue assignment.');
       }
-      return {status: 'assigned', issue: proposal.issue, assignee: proposal.assignees.map(user => user.login).join(', '), url: assigned.html_url};
+      const assignees = proposal.assignees.map(user => user.login);
+      return {status: 'assigned', issue: proposal.issue, assignee: assignees.join(', '), assignees, url: assigned.html_url};
     }
     if (!write) {
       const participants = proposal.changes.map(({path, after}) => ({path, level: after.level, experience: after.experience}));
