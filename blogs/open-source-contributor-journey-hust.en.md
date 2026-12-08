@@ -58,7 +58,7 @@ The root cause is subtle. Historically, clean patch formatting, proper tags, and
 
 At the opposite end, agent-native projects like Humanize or OpenClaw receive thousands or even tens of thousands of PRs in a single day—numbers that used to measure lines of code rather than pull requests.
 
-Yet for foundational systems software, agents can boost productivity without replacing human judgment. Linux kernel `mm` maintainer Kairui Song shared a telling observation: frontier models like Gemini, GPT, and Opus offered limited help when optimizing core kernel subsystems where changing a few lines carries deep architectural consequences, yet those same models proved remarkably effective in adjacent domains outside his core specialty.
+Yet for foundational systems software, agents can boost productivity without replacing human judgment. Linux kernel `mm` maintainer Kairui Song shared a telling observation in a post on X: when using frontier models like Gemini, GPT, and Opus for deep optimization inside his own core kernel domain, the results were actually not all that impressive—changing a few lines in core subsystems carries deep architectural consequences—whereas the same models felt quite handy for quick everyday tasks or writing code outside his core specialty.
 
 ### Live Question: If We Codify Our Expertise Into Skills, Do We Replace Ourselves?
 
