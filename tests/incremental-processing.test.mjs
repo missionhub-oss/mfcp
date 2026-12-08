@@ -34,6 +34,11 @@ test('confirmed notification receipts survive new profile scans and leave pendin
   const state = notificationStateSchema.parse({});
   const messages = notificationsFor(profile);
   const message = messages.find(message => message.kind === 'completion' && message.issue === 154);
+  const promotion = messages.find(item => item.kind === 'promotion');
+  assert.match(message.body, /https:\/\/missionhub-oss\.github\.io\/website\/meetings\//);
+  assert.match(promotion.body, /https:\/\/missionhub-oss\.github\.io\/website\/meetings\//);
+  assert.match(promotion.body, /https:\/\/missionhub-oss\.github\.io\/website\/#join/);
+  assert.match(promotion.body, /https:\/\/missionhub-oss\.github\.io\/mfcp\/#join/);
   assert.ok(isTrustedBotComment(evidence.notification, 5410846, 345823948));
   assert.ok(evidence.notification.body.includes(`<!-- mfcp-notification:${message.key} -->`));
   assert.equal(notificationDelivered(message, state), false);

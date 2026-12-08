@@ -38,9 +38,15 @@ test('feedback separates confirmed changes, pending conditions and failures', ()
   const assigned = formatCommandFeedback(comment, {status: 'assigned', assignee: 'hongquan-prog'}, repository);
   assert.match(assigned, /✅ Assignment confirmed/);
   assert.match(assigned, /Assignee: `hongquan-prog`/);
+  assert.match(assigned, /@hongquan-prog/);
+  assert.match(assigned, /https:\/\/missionhub-oss\.github\.io\/website\/meetings\//);
+  assert.match(assigned, /https:\/\/missionhub-oss\.github\.io\/website\/#join/);
+  assert.match(assigned, /https:\/\/missionhub-oss\.github\.io\/mfcp\/#join/);
   assert.match(assigned, /@zevorn/);
   assert.ok(assigned.includes(comment.html_url));
   assert.match(assigned, /mfcp-command:6315777115/);
+  const multiAssigned = formatCommandFeedback(comment, {status: 'assigned', assignee: 'hongquan-prog, braveloop', assignees: ['hongquan-prog', 'braveloop']}, repository);
+  assert.match(multiAssigned, /@hongquan-prog @braveloop/);
   const waiting = formatCommandFeedback(comment, {status: 'awaiting-review', url: `https://github.com/${repository}/pull/24`}, repository);
   assert.match(waiting, /⏳/);
   assert.doesNotMatch(waiting, /:success -->/);

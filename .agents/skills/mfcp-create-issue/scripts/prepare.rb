@@ -94,7 +94,8 @@ def prepare(options)
     empty = value.nil? || (value.is_a?(String) && value.strip.empty?) || value == []
     raise "Missing required field: #{id}" if empty && field.fetch('validations', {})['required']
     answer = if empty
-      '_No response_'
+      default_value = attributes['value']
+      default_value.is_a?(String) && !default_value.strip.empty? ? default_value.strip : '_No response_'
     elsif field['type'] == 'dropdown'
       choices = attributes.fetch('options')
       if attributes['multiple']
