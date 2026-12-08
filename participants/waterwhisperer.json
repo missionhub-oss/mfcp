@@ -1,4 +1,39 @@
 {
   "github_id": 164724580,
-  "github_login": "WaterWhisperer"
+  "github_login": "WaterWhisperer",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-424",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 424
+        },
+        "actor": 164724580,
+        "at": "2026-12-08T12:02:06Z",
+        "digest": "71e57f78211a50f6f21ee13587b1887685324e70e657b79b725f65b765361bcf",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/424\",\"merge_commit\":\"66e8514fc6f3446d33fe18e2ad0606fcf6dd51e2\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 424
+  },
+  "updated_at": "2026-12-08T12:02:06Z"
 }
