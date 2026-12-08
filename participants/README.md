@@ -20,7 +20,7 @@ reviews and merges the registration. PR discussions remain open during registrat
 
 ## Create your identity file / 创建身份文件
 
-1. Fork `processmission-intern/mission-forge`，在自己的 Fork 中创建分支。
+1. Fork 本仓库，在自己的 Fork 中创建分支。
 2. 使用 `gh api user --jq '{github_id: .id, github_login: .login}'` 获取本人身份信息，也可以访问 `https://api.github.com/users/你的用户名` 查看数字 `id` 和 `login`。
 3. 将返回的真实数字 ID 和用户名写入 `participants/<GitHub用户名>.json`，文件名中的用户名统一使用小写，例如 `participants/zevorn.json`。文件只包含 `github_id`（数字）与 `github_login`（字符串）两个字段。
 4. 按[提交规范](../CONTRIBUTING.md#提交格式与-dco)将 Git `user.name` 配置为本人真实姓名的英文全称，中文姓名使用完整拼音；通常将姓名各部分的首字母大写，也可以将姓氏全部大写，并核对作者邮箱。使用 `participants: register 用户名` 标题，填写说明正文，通过 `git commit -s` 添加相同姓名和邮箱的 DCO；每行最多 72 个字符。将分支推送到自己的 Fork，再向本仓库 `main` 创建 PR。注册 PR 只新增本人身份文件。
