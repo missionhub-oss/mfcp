@@ -10,7 +10,6 @@ import {loadProgram, repositoryUrl} from './lib/pages.mjs';
 import {loadCommunity} from './lib/community.mjs';
 import {loadHallOfFame} from './lib/hall-of-fame.mjs';
 import {loadJobs, defaultJobsDirectory} from './lib/jobs.mjs';
-import {loadNews} from './lib/news.mjs';
 import {loadBlogs} from './lib/blogs.mjs';
 import {loadRoadmaps, defaultProjectsDirectory} from './lib/roadmaps.mjs';
 import {copy, projects, communityUrl, qqGroups} from '../site/content.mjs';
@@ -25,13 +24,12 @@ template.addFilter('jsonScript', value => new nunjucks.runtime.SafeString(JSON.s
 export async function buildPages(directory = '.', {output = join(directory, 'site-dist'), sha, issues, jobsDirectory = defaultJobsDirectory, projectsDirectory = defaultProjectsDirectory} = {}) {
   sha ??= execFileSync('git', ['rev-parse', 'HEAD'], {cwd: directory, encoding: 'utf8'}).trim();
   const program = await loadProgram(directory, {sha, issues});
-  const assetNames = ['site.css', 'app.mjs', 'account.mjs', 'jobs.css', 'jobs.mjs', 'news.css', 'blogs.css', 'projects.css', 'tasks.css', 'tasks.mjs'];
+  const assetNames = ['site.css', 'app.mjs', 'account.mjs', 'jobs.css', 'jobs.mjs', 'blogs.css', 'projects.css', 'tasks.css', 'tasks.mjs'];
   const assetVersions = Object.fromEntries(await Promise.all(assetNames.map(async name =>
     [name, createHash('sha256').update(await readFile(join(siteDirectory, name))).digest('hex').slice(0, 16)])));
   const community = await loadCommunity();
   const hallOfFame = await loadHallOfFame();
   const jobs = await loadJobs(jobsDirectory);
-  const news = await loadNews();
   const blogs = await loadBlogs();
   const roadmaps = await loadRoadmaps(projectsDirectory);
   const projectTaskStats = Object.fromEntries(projects.map(project => {
@@ -45,7 +43,7 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   }));
   const siteUrl = 'https://missionhub-oss.github.io/mfcp/';
   const repositorySlug = 'missionhub-oss/mfcp';
-  const common = {projects, projectTaskStats, program, community, communityUrl, qqGroups, repositoryUrl, assetVersions, siteUrl, isNews: false, isBlogs: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
+  const common = {projects, projectTaskStats, program, community, communityUrl, qqGroups, repositoryUrl, assetVersions, siteUrl, isBlogs: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
   const pagePayload = (pageCopy, homePath, extra = {}) => ({
     copy: pageCopy,
     homePath,
@@ -168,23 +166,9 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
     facets: program.taskCatalog.facets,
     items: program.taskCatalog.items,
   }));
-  async function writeNewsPage(article) {
-    const path = article ? `news/${article.slug}/` : 'news/';
-    const homePath = article ? '../../' : '../';
-    const pageCopy = {...copy,
-      'meta.title': article ? {en: `${article.title} · MFCP News`, zh: `${article.title} · MFCP 新闻`} : {en: 'News · Mission Forge Contributor Program', zh: '社区新闻 · MFCP 开源人才培养计划'},
-      'meta.description': article ? {en: article.summary, zh: article.summary} : copy['news.description'],
-    };
-    const body = template.render('news.njk', {...common, copy: pageCopy, payload: pagePayload(pageCopy, homePath), article, news,
-      featured: news.find(item => item.featured) ?? null, homePath, isNews: true,
-      pageUrl: new URL(path, siteUrl).href});
-    const target = join(output, path);
-    await mkdir(target, {recursive: true});
-    await writeFile(join(target, 'index.html'), body);
-  }
   await rm(join(output, 'news'), {recursive: true, force: true});
-  await writeNewsPage(null);
-  for (const article of news) await writeNewsPage(article);
+  await mkdir(join(output, 'news'), {recursive: true});
+  await cp(join(siteDirectory, 'news-redirect.html'), join(output, 'news/index.html'));
   async function writeBlogPage(post) {
     const path = post ? `blogs/${post.slug}/` : 'blogs/';
     const homePath = post ? '../../' : '../';
@@ -304,7 +288,7 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   for (const roadmap of roadmapsWithStats) await writeProjectPage(roadmap);
 
   console.log(`Built MFCP website for ${program.stats.participants} contributors at ${sha}.`);
-  return {program, html, output, news, blogs, jobs, roadmaps: roadmapsWithStats};
+  return {program, html, output, blogs, jobs, roadmaps: roadmapsWithStats};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await buildPages(resolve(process.argv[2] || '.'));

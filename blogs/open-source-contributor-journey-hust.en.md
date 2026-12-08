@@ -1,5 +1,5 @@
 ---
-title: "Open-Source Lecture for HUST and WHU: From Contest Drivers to Upstream Maintainership"
+title: "The Growth Path of an Open-Source Contributor"
 summary: "From electronics contest drivers, QEMU mailing lists, and K230 modeling to Zephyr maintainership, examining trust shifts in the AI agent era, personal strategies, balancing localization with upstream engineering, and live Q&A on Humanize and QEMU AI policies."
 date: "2026-12-08"
 published_at: "2026-12-08"
