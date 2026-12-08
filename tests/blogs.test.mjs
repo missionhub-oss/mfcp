@@ -23,6 +23,7 @@ test('blogs publishes top-level Markdown articles with standalone URLs and valid
     const indexPath = resolve(output, 'blogs/index.html');
     const index = load(await readFile(indexPath, 'utf8'));
     assert.deepEqual(blogs.map(post => post.slug), [
+      'open-source-contributor-journey-hust',
       'rk3588-ioc-qemu-zephyr',
       'zephyr-ivshmem-flat-driver',
       'rustsbi-security-firmware-2026',
@@ -31,7 +32,7 @@ test('blogs publishes top-level Markdown articles with standalone URLs and valid
       'linux-contribution-workflow',
       'zephyr-contribution-workflow',
     ]);
-    assert.deepEqual(blogs.map(post => post.published_at), ['2026-12-03', '2026-11-26', '2026-11-20', '2026-11-13', '2026-11-06', '2026-10-30', '2026-10-23']);
+    assert.deepEqual(blogs.map(post => post.published_at), ['2026-12-08', '2026-12-03', '2026-11-26', '2026-11-20', '2026-11-13', '2026-11-06', '2026-10-30', '2026-10-23']);
     assert.deepEqual(index('.blog-entry h2 a').map((_, element) => index(element).attr('href')).get(),
       blogs.map(post => `${post.slug}/`));
     assert.deepEqual(index('.blog-entry').map((_, element) => index(element).hasClass('is-reversed')).get(),
@@ -206,6 +207,25 @@ test('blogs publishes top-level Markdown articles with standalone URLs and valid
     assert.ok(!rk3588('.blog-toc-sidebar ul[data-lang-block="en"]').text().includes('&amp;'));
     const rk3588HeadingIds = rk3588('.blog-body [id]').map((_, element) => rk3588(element).attr('id')).get();
     assert.equal(new Set(rk3588HeadingIds).size, rk3588HeadingIds.length);
+
+    const hustPath = resolve(output, 'blogs/open-source-contributor-journey-hust/index.html');
+    const hust = load(await readFile(hustPath, 'utf8'));
+    const hustSlides = ['01', '02', '10', '07', '09', '12', '05', '16'];
+    assert.equal(hust('.blog-body[lang="zh-CN"] .blog-media img').length, hustSlides.length);
+    assert.equal(hust('.blog-body[lang="en"] .blog-media img').length, hustSlides.length);
+    for (const lang of ['zh-CN', 'en']) {
+      const srcs = hust(`.blog-body[lang="${lang}"] .blog-media img`).map((_, element) => hust(element).attr('src')).get();
+      for (const slide of hustSlides) {
+        const expected = `../assets/open-source-contributor-journey-hust/slide-${slide}.webp`;
+        assert.ok(srcs.includes(expected), `Missing slide image in HUST (${lang}) blog: ${expected}`);
+      }
+    }
+    assert.ok(hust('.blog-toc-sidebar ul[data-lang-block="zh"] a').length >= 5);
+    assert.ok(hust('.blog-toc-sidebar ul[data-lang-block="en"] a').length >= 5);
+    assert.ok(hust('.blog-toc-sidebar ul[data-lang-block="en"]').text().includes('Q&A'));
+    assert.ok(!hust('.blog-toc-sidebar ul[data-lang-block="en"]').text().includes('&amp;'));
+    const hustHeadingIds = hust('.blog-body [id]').map((_, element) => hust(element).attr('id')).get();
+    assert.equal(new Set(hustHeadingIds).size, hustHeadingIds.length);
   } finally {
     await rm(output, {recursive: true, force: true});
   }
