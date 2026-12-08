@@ -29,7 +29,7 @@ test('jobs navigation is placed between Hall of Fame and News and builds standal
     assert.equal(navItems[1].text, '招聘');
     assert.equal(navItems[1].target, undefined);
     assert.equal(navItems[1].rel, undefined);
-    assert.equal(navItems[2].href, 'news/');
+    assert.equal(navItems[2].href, 'blogs/');
     assert.equal(home('#main-nav a[target]').length, 0);
 
     const sourceNames = (await readdir('jobs'))

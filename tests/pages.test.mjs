@@ -22,21 +22,27 @@ test('trusted site rendering publishes real records from a separate data directo
     const {html, program, output} = await buildPages(directory, {sha, issues});
     const $ = load(html);
     const eventPage = load(await readFile(join(output, 'events/index.html'), 'utf8'));
+    const newsPage = load(await readFile(join(output, 'news/index.html'), 'utf8'));
     const leaderboardPage = load(await readFile(join(output, 'leaderboard/index.html'), 'utf8'));
     const meetings = 'https://missionhub-oss.github.io/website/meetings/#mfcp';
+    const communityNews = 'https://missionhub-oss.github.io/website/news/';
     assert.equal(eventPage('meta[http-equiv="refresh"]').attr('content'), `0; url=${meetings}`);
     assert.equal(eventPage('link[rel="canonical"]').attr('href'), meetings);
     assert.equal(eventPage('body a').attr('href'), meetings);
+    assert.equal(newsPage('meta[http-equiv="refresh"]').attr('content'), `0; url=${communityNews}`);
+    assert.equal(newsPage('link[rel="canonical"]').attr('href'), communityNews);
+    assert.equal(newsPage('body a').attr('href'), communityNews);
     assert.equal($('#main-nav a[href="leaderboard/"]').length, 1);
     assert.equal($('#main-nav a[href="jobs/"]').length, 1);
     assert.equal($('#main-nav a[href="events/"]').length, 0);
+    assert.equal($('#main-nav a[href="news/"]').length, 0);
     assert.deepEqual($('#main-nav a').slice(0, 3).map((_, element) => ({
       href: $(element).attr('href'),
       text: $(element).text().trim(),
     })).get(), [
       {href: 'leaderboard/', text: '名人堂'},
       {href: 'jobs/', text: '招聘'},
-      {href: 'news/', text: '新闻'},
+      {href: 'blogs/', text: '博客'},
     ]);
     assert.equal($('#main-nav a[href="https://missionhub-oss.github.io/website/"]').text().trim(), '社区门户');
     assert.equal($('#main-nav a.nav-tasks-cta').attr('href'), 'tasks/');
