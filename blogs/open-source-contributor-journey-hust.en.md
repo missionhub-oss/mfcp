@@ -88,9 +88,9 @@ Open source also needs **advocates**, not just kernel hackers. Zephyr, for insta
 
 ![Public open-source records and real career outcomes](assets/open-source-contributor-journey-hust/slide-09.webp)
 
-During the session, Professor Mu shared a real story from HUST: **Jin Nan**, who served as a primary maintainer of the HUST open-source mirror and campus Git platform, was contacted directly via email by DeepSeek and recently joined their team in Hangzhou.
+During the session, Professor Mu shared a real story from HUST: a club student who served as a primary maintainer of the HUST open-source mirror and campus Git platform was contacted directly via email by DeepSeek and received a DeepSeek internship offer.
 
-Similar stories happen all around us. A student from Hangzhou Dianzi University recorded a short Rust tutorial series for our camp, caught the eye of a ByteDance team, and landed an internship and strong offer. Contributors using personal emails on upstream patches routinely receive direct outreach from recruiters at companies like Huawei and NIO. Personally, I have never had to cold-submit a resume—opportunities have consistently come through public records.
+Similar stories happen all around us. Contributors using personal emails on upstream patches routinely receive direct outreach from recruiters at companies like Huawei and NIO. Personally, I have never had to cold-submit a resume—opportunities have consistently come through public records.
 
 Because every commit, review, and discussion is permanently visible online, your GitHub profile becomes a **cyber resume** far more credible than bullet points on paper.
 
@@ -114,7 +114,7 @@ Professor Mu raised a timely question: with growing calls in China to focus on d
 
 ![Upstream engineering practice across QEMU, Zephyr, and RustSBI](assets/open-source-contributor-journey-hust/slide-05.webp)
 
-Open-source communities reflect their local environments, so differences in style and standards are natural. From an engineering standpoint, however, forking an upstream project for short-term localization carries a brutal long-term tax. Apple's early fork of Clang from LLVM for Swift is a textbook case: as upstream raced ahead, internal divergence created massive merge conflicts whenever they needed upstream features back.
+Open-source communities reflect their local environments, so differences in style and standards are natural. From an engineering standpoint, however, forking an upstream project for short-term localization carries a brutal long-term tax. Maintaining a downstream LLVM/Clang fork for Swift is a textbook case: as upstream LLVM raced ahead, pulling in upstream changes triggered frequent merge conflicts and high maintenance overhead, eventually pushing the team to adopt a strict "upstream first" policy to minimize divergence.
 
 Just the evening before the lecture, I spoke with Zephyr Global Ambassador Dr. Wei Ren about why domestic features like ShangMi (Guomi) or LoongArch face friction upstream: overseas maintainers simply lack the physical hardware to verify them.
 
