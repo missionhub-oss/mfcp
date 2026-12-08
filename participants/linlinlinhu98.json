@@ -3,8 +3,80 @@
   "github_login": "linlinlinhu98",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 10,
+  "contributions": [
+    {
+      "id": "task-4",
+      "issue": 4,
+      "participant_id": 153443045,
+      "mentor_id": 62325246,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 4,
+          "comment": 6328327962
+        },
+        "actor": 62325246,
+        "at": "2026-10-21T22:52:20Z",
+        "digest": "b9f2f2e7adc47eac6e546cc57be013b7f7db62ee9e04a0c2e31c01c5ed5cf612",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7516263626",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 4,
+              "comment": 7516263626
+            },
+            "actor": 62325246,
+            "at": "2026-12-08T12:02:16Z",
+            "digest": "df19c69b5bc36758e5b2234d1c32bd04147a42cba23642ace3c1c893cb4ec829",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/124731\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 124731,
+              "author": 153443045,
+              "merge_commit": "788c31e6c0fc35c42d12415aa5c74741de707ef4",
+              "merged_at": "2026-12-08T09:26:04Z",
+              "commits": [
+                "14a2b98eaae446cb48695f72764e26c551f6f9ef"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/124731"
+            }
+          ],
+          "points": 10
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 4,
+              "comment": 6328327962
+            },
+            "actor": 62325246,
+            "at": "2026-10-21T22:52:20Z",
+            "digest": "b9f2f2e7adc47eac6e546cc57be013b7f7db62ee9e04a0c2e31c01c5ed5cf612",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-29",
@@ -30,9 +102,11 @@
     }
   ],
   "adjustments": [],
+  "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 29
+    "kind": "comment",
+    "issue": 4,
+    "comment": 7516263626
   },
-  "updated_at": "2026-10-22T08:38:57Z"
+  "updated_at": "2026-12-08T12:02:16Z"
 }
