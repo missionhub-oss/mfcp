@@ -144,8 +144,10 @@ async function executeSource(client, source, {write = false} = {}) {
       if (!pr) {
         pr = await client.request(`${client.root}/pulls`, 'POST', {base: (await client.metadata()).default_branch,
           head: proposal.branch, title: proposalTitle(proposal),
-          body: `Update contributor records using verified source ${JSON.stringify(source)} and rules ${proposal.policy.id}.\n\n` +
+          body: `根据已验证的来源 ${JSON.stringify(source)} 与规则 ${proposal.policy.id} 更新贡献者记录。\n` +
+            `Update contributor records using verified source ${JSON.stringify(source)} and rules ${proposal.policy.id}.\n\n` +
             proposal.changes.map(({before, after}) => `${after.github_login}: ${before.experience} → ${after.experience} XP, L${before.level} → L${after.level}.\n\n`).join('') +
+            '当前修订版本需经过独立授权人员的人工评审。\n' +
             'An authorized, independent human review of the current revision is required.'});
         proposal = await buildProposal(client, source, base, {slug, reviewPr: pr.number});
         await checkedCommit(client, proposal, base, head);

@@ -36,14 +36,14 @@ test('weekly meeting reminder formats bilingual message with Chinese first, Engl
   );
   assert.ok(body.startsWith(`${meetingReminderMarker(42, '2026-W50')}\n@alice @bob\n\n`));
   const zhIndex = body.indexOf('欢迎大家参加本周的 MFCP 线上技术讨论会');
-  const zhPsIndex = body.indexOf('PS：');
   const enIndex = body.indexOf("Welcome to this week's MFCP online technical discussion!");
+  const zhPsIndex = body.indexOf('PS：');
   const enPsIndex = body.indexOf('P.S.');
-  assert.ok(zhIndex > 0 && zhPsIndex > zhIndex && enIndex > zhPsIndex && enPsIndex > enIndex);
+  assert.ok(zhIndex > 0 && enIndex > zhIndex && zhPsIndex > enIndex && enPsIndex > zhPsIndex);
   assert.ok(body.includes(MEETINGS_URL));
   assert.ok(body.includes(MISSIONHUB_JOIN_URL));
   assert.ok(body.includes(MFCP_JOIN_URL));
-  assert.equal(body.match(/@alice @bob/g)?.length, 2);
+  assert.equal(body.match(/@alice @bob/g)?.length, 1);
 });
 
 test('weekly meeting reminder paces comments across issues and skips already-reminded tasks', async () => {

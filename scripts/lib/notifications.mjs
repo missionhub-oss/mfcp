@@ -40,11 +40,16 @@ export function notificationsFor(profile) {
     messages.push({
       kind: 'completion', issue: task.issue,
       key: digest({participant: p.github_id, kind: 'completion', record: settlement.id}),
-      body: `🎉 Congratulations, ${mention}! You've completed this task and your contribution has been accepted!\n\n` +
-        `You turned this task into an upstream contribution that others can build on. Excellent work seeing it through review and merge — thank you for the care and persistence you brought to it!\n\n` +
+      body: `🎉 恭喜 ${mention}！你已完成本任务，相关贡献已被接纳！\n` +
+        `🎉 Congratulations, ${mention}! You've completed this task and your contribution has been accepted!\n\n` +
+        '你将这项任务转化为了可供他人继续构建的上游贡献。感谢你一路推进评审与合并所投入的细致与坚持！\n' +
+        'You turned this task into an upstream contribution that others can build on. Excellent work seeing it through review and merge — thank you for the care and persistence you brought to it!\n\n' +
+        `**获得经验：+${settlement.points} XP** · **任务难度：L${task.difficulty}**\n` +
         `**Experience earned: +${settlement.points} XP** · **Task difficulty: L${task.difficulty}**\n\n` +
+        '开源贡献者的成长正是这样一步步积累起来的：一次次真实的贡献。继续前进，期待你的下一项成果！\n' +
         'This is how an open-source contributor grows: one real contribution at a time. Keep going — we look forward to what you build next!\n\n' +
-        `Need project Q&A or want to discuss your next task? Visit [MissionHub Community Meetings](${MEETINGS_URL}) to join the MFCP community technical weekly meetings (如需项目答疑或技术讨论，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 获取会议链接参加 MFCP 社区技术周会).`,
+        `如需项目答疑或讨论下一个任务，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 获取会议链接并参加 MFCP 社区技术周会。\n` +
+        `Need project Q&A or want to discuss your next task? Visit [MissionHub Community Meetings](${MEETINGS_URL}) to join the MFCP community technical weekly meetings.`,
     });
   }
   for (const promotion of p.promotions) {
@@ -65,15 +70,21 @@ export function notificationsFor(profile) {
     }
     if (!issue) throw new Error('Promotion notification needs its original issue or registration PR.');
     const welcome = promotion.to === 1
-      ? "You've forked the repository, submitted your own registration PR, and brought it through to merge — a great first step in open-source collaboration! Welcome to the Mission Forge Contributor Program (MFCP). We're glad you're here, and we look forward to learning and contributing alongside you!"
-      : 'Your contributions and growth have earned you this new level. Thank you for the care and effort you bring to the community!';
+      ? '你已完成仓库 Fork、提交个人注册 PR 并成功合并，迈出了开源协作的坚实一步！欢迎加入 Mission Forge Contributor Program（MFCP），很高兴与你同行，期待一起学习与贡献！\n' +
+        "You've forked the repository, submitted your own registration PR, and brought it through to merge — a great first step in open-source collaboration! Welcome to the Mission Forge Contributor Program (MFCP). We're glad you're here, and we look forward to learning and contributing alongside you!"
+      : '你的持续贡献与成长让你赢得了这一新等级，感谢你为社区带来的用心与投入！\n' +
+        'Your contributions and growth have earned you this new level. Thank you for the care and effort you bring to the community!';
     messages.push({
       kind: 'promotion', issue,
       afterCompletion,
       key: digest({participant: p.github_id, kind: 'promotion', record: promotion.id}),
-      body: `🚀 Congratulations, ${mention}! You've advanced from **L${promotion.from} to L${promotion.to}**!\n\n` +
-        `${welcome}\n\nYour promotion is now recorded in your contributor profile. Well earned — keep exploring, sharing what you learn, and helping the community move forward!\n\n` +
-        `For project Q&A and technical discussion, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join the MFCP community technical weekly meetings, or join our Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}) (欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会获取项目答疑，并通过 [MissionHub](${MISSIONHUB_JOIN_URL}) 或 [MFCP](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群).`,
+      body: `🚀 恭喜 ${mention}！你已从 **L${promotion.from} 晋级到 L${promotion.to}**！\n` +
+        `🚀 Congratulations, ${mention}! You've advanced from **L${promotion.from} to L${promotion.to}**!\n\n` +
+        `${welcome}\n\n` +
+        '你的晋级记录已更新至个人贡献者档案。实至名归，继续探索、分享所学，与社区共同前进！\n' +
+        'Your promotion is now recorded in your contributor profile. Well earned — keep exploring, sharing what you learn, and helping the community move forward!\n\n' +
+        `如需项目答疑或技术讨论，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会，也可以通过 [MissionHub](${MISSIONHUB_JOIN_URL}) 或 [MFCP](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群。\n` +
+        `For project Q&A and technical discussion, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join the MFCP community technical weekly meetings, or join our Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}).`,
     });
   }
   return messages;

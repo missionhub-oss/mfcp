@@ -62,14 +62,12 @@ export function formatMeetingReminder(issue, assignees, weekKey) {
     `${mentions}\n\n` +
     '欢迎大家参加本周的 MFCP 线上技术讨论会！如果你在推进当前任务的过程中遇到了任何阻碍、环境或设计问题，' +
     '或者在 Issue 中暂时还没有得到回复，欢迎来到线上技术讨论会进行分享和提问，现场会有对应的 Mentor 为大家集中答疑解惑。' +
-    `会议日程与入口请查看 [MissionHub 社区会议页面](${MEETINGS_URL})。\n\n` +
-    `PS：也可以通过 [MissionHub 官网](${MISSIONHUB_JOIN_URL}) 或 [MFCP 官网](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群，随时同步进度与交流问题。\n\n` +
-    '---\n\n' +
-    `${mentions}\n\n` +
+    `会议日程与入口请查看 [MissionHub 社区会议页面](${MEETINGS_URL})。\n` +
     "Welcome to this week's MFCP online technical discussion! If you have run into any blockers, setup issues, or design questions " +
     'while working on this task—or if your questions in this issue have not received a reply yet—please join our online technical meeting ' +
     'to share your progress and ask questions. Mentors will be there for dedicated Q&A. ' +
     `Find the meeting schedule and links on the [MissionHub Community Meetings](${MEETINGS_URL}) page.\n\n` +
+    `PS：也可以通过 [MissionHub 官网](${MISSIONHUB_JOIN_URL}) 或 [MFCP 官网](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群，随时同步进度与交流问题。\n` +
     `P.S. You can also join our Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}) to share updates and discuss questions anytime.`;
 }
 
