@@ -31,70 +31,103 @@ export function errorOutcome(error) {
 
 export function formatCommandFeedback(comment, outcome, repository) {
   if (!/^[a-z0-9-]{1,39}$/i.test(comment.user.login)) throw new Error('Invalid command author.');
-  const source = `[your command](${comment.html_url})`;
-  let success = false, title, detail;
+  const sourceZh = `[你的命令](${comment.html_url})`;
+  const sourceEn = `[your command](${comment.html_url})`;
+  let success = false, titleZh, titleEn, detail;
   switch (outcome.status) {
     case 'mentor-configured':
       success = true;
-      title = '✅ Mentor configured';
-      detail = `Mentor: \`${inline(outcome.mentor)}\`. The Mentor / 导师 field in the issue body records this configuration. Assign a contributor before settlement.`;
+      titleZh = '✅ 导师已配置';
+      titleEn = '✅ Mentor configured';
+      detail = `导师：\`${inline(outcome.mentor)}\`。Issue 正文中的「Mentor / 导师」字段已记录该配置，结算前请先分配任务负责人。\n` +
+        `Mentor: \`${inline(outcome.mentor)}\`. The Mentor / 导师 field in the issue body records this configuration. Assign a contributor before settlement.`;
       break;
     case 'assigned': {
       success = true;
-      title = '✅ Assignment confirmed';
+      titleZh = '✅ 任务分配已确认';
+      titleEn = '✅ Assignment confirmed';
       const mentions = assigneeMentions(outcome);
-      const greeting = mentions.length ? `\n\n${mentions.join(' ')} ` : '\n\n';
-      detail = `Assignee: \`${inline(outcome.assignee)}\`.` +
-        `${greeting}欢迎认领任务！推进过程中如需集中答疑或技术讨论，欢迎参加 MFCP 社区技术周会，可在 [MissionHub 社区会议页面](${MEETINGS_URL}) 获取会议链接；也可以通过 [MissionHub 官网](${MISSIONHUB_JOIN_URL}) 或 [MFCP 官网](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群。\n\n` +
-        `Welcome aboard! For technical discussion and Q&A, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join our weekly meetings, or join the Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}).`;
+      const prefix = mentions.length ? `${mentions.join(' ')} ` : '';
+      detail = `负责人：\`${inline(outcome.assignee)}\`。\n` +
+        `Assignee: \`${inline(outcome.assignee)}\`.\n\n` +
+        `${prefix}欢迎认领任务！推进过程中如需集中答疑或技术讨论，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会；也可以通过 [MissionHub 官网](${MISSIONHUB_JOIN_URL}) 或 [MFCP 官网](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群。\n` +
+        `${prefix}Welcome aboard! For technical discussion and Q&A, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join our weekly meetings, or join the Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}).`;
       break;
     }
-    case 'published':
+    case 'published': {
       success = true;
-      title = '✅ Command completed';
-      detail = ({configure: 'Mentor configuration saved.',
+      titleZh = '✅ 命令已完成';
+      titleEn = '✅ Command completed';
+      let summaryZh = ({configure: '导师配置已保存。',
+        settle: '经验结算已记录。', promote: '晋级已记录。'})[outcome.action] || '变更已记录。';
+      let summaryEn = ({configure: 'Mentor configuration saved.',
         settle: 'Experience settlement recorded.', promote: 'Promotion recorded.'})[outcome.action] || 'The change is recorded.';
-      if (outcome.participant) detail += ` Contributor: \`${inline(outcome.participant)}\`.`;
-      if (outcome.participants) detail += ` Contributors: ${outcome.participants.map(inline).join(', ')}.`;
-      if (outcome.commit && outcome.path) detail += `\n\n[View the recorded change](https://github.com/${repository}/blob/${outcome.commit}/${outcome.path}).`;
-      else if (outcome.commit) detail += `\n\n[View the recorded change](https://github.com/${repository}/commit/${outcome.commit}).`;
+      if (outcome.participant) {
+        summaryZh += ` 贡献者：\`${inline(outcome.participant)}\`。`;
+        summaryEn += ` Contributor: \`${inline(outcome.participant)}\`.`;
+      }
+      if (outcome.participants) {
+        summaryZh += ` 贡献者：${outcome.participants.map(inline).join('、')}。`;
+        summaryEn += ` Contributors: ${outcome.participants.map(inline).join(', ')}.`;
+      }
+      detail = `${summaryZh}\n${summaryEn}`;
+      if (outcome.commit && outcome.path) {
+        const url = `https://github.com/${repository}/blob/${outcome.commit}/${outcome.path}`;
+        detail += `\n\n[查看已记录的变更](${url})。\n[View the recorded change](${url}).`;
+      } else if (outcome.commit) {
+        const url = `https://github.com/${repository}/commit/${outcome.commit}`;
+        detail += `\n\n[查看已记录的变更](${url})。\n[View the recorded change](${url}).`;
+      }
       break;
+    }
     case 'evidence-recorded':
       success = true;
-      title = '✅ Assessment recorded';
-      detail = 'The command and author are valid. Use this comment as promotion evidence; promotion still requires its own checks and reviews.';
+      titleZh = '✅ 评估已记录';
+      titleEn = '✅ Assessment recorded';
+      detail = '命令与提交者均已通过校验。可将本条评论作为晋级凭据；晋级仍需通过对应的检查与评审。\n' +
+        'The command and author are valid. Use this comment as promotion evidence; promotion still requires its own checks and reviews.';
       break;
     case 'already-merged':
       success = true;
-      title = '✅ Review PR merged';
-      detail = `[View the merged PR](${outcome.url}).`;
+      titleZh = '✅ 评审 PR 已合并';
+      titleEn = '✅ Review PR merged';
+      detail = `[查看已合并的 PR](${outcome.url})。\n[View the merged PR](${outcome.url}).`;
       break;
     case 'awaiting-review':
     case 'auto-merge-enabled':
-      title = '⏳ Waiting for the review PR';
-      detail = `[View the PR](${outcome.url}). ` + (outcome.status === 'auto-merge-enabled'
-        ? 'Auto-merge is enabled; the change takes effect after merge.'
-        : 'Authorized reviews of the current revision are required before the change takes effect.');
+      titleZh = '⏳ 等待评审 PR 合并';
+      titleEn = '⏳ Waiting for the review PR';
+      detail = outcome.status === 'auto-merge-enabled'
+        ? `[查看 PR](${outcome.url})。已启用自动合并，合并后变更将正式生效。\n[View the PR](${outcome.url}). Auto-merge is enabled; the change takes effect after merge.`
+        : `[查看 PR](${outcome.url})。当前修订版本需获得授权评审通过后，变更才会生效。\n[View the PR](${outcome.url}). Authorized reviews of the current revision are required before the change takes effect.`;
       break;
     case 'review-declined':
-      title = '❌ Review PR closed without merging';
-      detail = `[View the PR](${outcome.url}). This proposal has not been applied.`;
+      titleZh = '❌ 评审 PR 未合并即关闭';
+      titleEn = '❌ Review PR closed without merging';
+      detail = `[查看 PR](${outcome.url})。本次变更提案未被应用。\n[View the PR](${outcome.url}). This proposal has not been applied.`;
       break;
     case 'waiting':
-      title = '⏳ Waiting for completion';
-      detail = `\`${inline(outcome.reason)}\``;
+      titleZh = '⏳ 等待处理完成';
+      titleEn = '⏳ Waiting for completion';
+      detail = `原因：\`${inline(outcome.reason)}\`\nReason: \`${inline(outcome.reason)}\``;
       break;
     case 'no-change':
-      title = 'ℹ️ No new change';
-      detail = `\`${inline(outcome.reason)}\``;
+      titleZh = 'ℹ️ 无需新增变更';
+      titleEn = 'ℹ️ No new change';
+      detail = `说明：\`${inline(outcome.reason)}\`\nDetail: \`${inline(outcome.reason)}\``;
       break;
-    default:
-      title = '❌ Command needs attention';
-      detail = `Reason: \`${inline(outcome.reason || 'Command processing could not be completed.')}\`\n\n` +
-        'Review the current issue state and post a new command after correcting the problem. [Command guide]' +
-        `(https://github.com/${repository}/blob/main/docs/bot-command-examples.md).`;
+    default: {
+      titleZh = '❌ 命令需要处理';
+      titleEn = '❌ Command needs attention';
+      const reason = inline(outcome.reason || 'Command processing could not be completed.');
+      const guideUrl = `https://github.com/${repository}/blob/main/docs/bot-command-examples.md`;
+      detail = `原因：\`${reason}\`\nReason: \`${reason}\`\n\n` +
+        `请检查当前 Issue 状态并在修正问题后重新发送命令，详见 [命令指南](${guideUrl})。\n` +
+        `Review the current issue state and post a new command after correcting the problem. [Command guide](${guideUrl}).`;
+    }
   }
-  return `${title} — @${comment.user.login}, this is the result of ${source}.\n\n${detail}\n\n` +
+  return `${titleZh} — @${comment.user.login}，这是${sourceZh}的处理结果。\n` +
+    `${titleEn} — @${comment.user.login}, this is the result of ${sourceEn}.\n\n${detail}\n\n` +
     `${marker(comment.id)}\n<!-- mfcp-command-result:${digest(comment.body)}:${success ? 'success' : outcome.status} -->`;
 }
 

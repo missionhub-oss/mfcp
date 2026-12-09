@@ -60,19 +60,36 @@ export function releaseDue(issue, timeline, assignee, activity, last, now, botLo
 }
 
 export function staleNotice(issue, now = new Date(), since = issue.created_at) {
-  return `${STALE_MARKER}\nThis task has remained unassigned since ${new Date(since).toISOString().slice(0, 10)} for ${age(since, now)} days, so it is being closed as Not planned.\n\nComment here if you would like it reopened, or propose a new task.`;
+  const sinceDate = new Date(since).toISOString().slice(0, 10);
+  const days = age(since, now);
+  return `${STALE_MARKER}\n` +
+    `本任务自 ${sinceDate} 起已连续 ${days} 天无人认领，现按「Not planned」状态关闭。\n` +
+    `This task has remained unassigned since ${sinceDate} for ${days} days, so it is being closed as Not planned.\n\n` +
+    '如需重新打开本任务，请在此评论，或另行提出新任务。\n' +
+    'Comment here if you would like it reopened, or propose a new task.';
 }
 
 export function reminderNotice(issue, assignee, assignment) {
-  return `${reminderMarker(issue, assignee, assignment)}\n@${assignee.login}, how is this task progressing, and have you run into any blockers where a mentor can help? Please post an update in this issue with your completed work, verification results, or upstream patch links.\n\nThe bot checks in every ${PATROL_DAYS} days. If there is no assignee comment or verifiable upstream activity after ${MAX_MISSED_CHECKINS} consecutive check-ins, the assignment will be released and the task reopened for claiming.`;
+  return `${reminderMarker(issue, assignee, assignment)}\n` +
+    `@${assignee.login}，本任务目前进展如何？过程中是否遇到需要导师协助的阻碍？请在本 Issue 下同步已完成的工作、验证结果或上游补丁链接。\n` +
+    `@${assignee.login}, how is this task progressing, and have you run into any blockers where a mentor can help? Please post an update in this issue with your completed work, verification results, or upstream patch links.\n\n` +
+    `机器人每 ${PATROL_DAYS} 天巡检一次。若连续 ${MAX_MISSED_CHECKINS} 次巡检均未记录到负责人评论或可验证的上游进展，系统将释放当前分配并重新开放任务认领。\n` +
+    `The bot checks in every ${PATROL_DAYS} days. If there is no assignee comment or verifiable upstream activity after ${MAX_MISSED_CHECKINS} consecutive check-ins, the assignment will be released and the task reopened for claiming.`;
 }
 
 export function releaseNotice(issue, inactive, allReleased, now = new Date()) {
   const mentions = inactive.map(user => `@${user.login}`).join(' ');
-  const availability = allReleased
+  const availabilityZh = allReleased
+    ? `本任务已重新开放认领；若连续 ${STALE_DAYS} 天无人认领，将按「Not planned」状态关闭。`
+    : '本任务上的其他负责人分配仍然有效。';
+  const availabilityEn = allReleased
     ? `This task is open for claiming again; if it remains unassigned for ${STALE_DAYS} days, it will be closed as Not planned.`
     : 'Other assignments on this task remain active.';
-  return `<!-- mfcp-task-released:${issue.number}:${now.toISOString()} -->\n${mentions}: no assignee comment or verifiable upstream progress update was recorded after more than ${MAX_MISSED_CHECKINS} weekly check-ins, so your assignment has been released. ${availability}\n\nIf you would like to continue, share your progress and any blockers in this issue to request reassignment.`;
+  return `<!-- mfcp-task-released:${issue.number}:${now.toISOString()} -->\n` +
+    `${mentions}：连续超过 ${MAX_MISSED_CHECKINS} 次每周巡检均未记录到负责人评论或可验证的上游进展，你的任务分配已释放。${availabilityZh}\n` +
+    `${mentions}: no assignee comment or verifiable upstream progress update was recorded after more than ${MAX_MISSED_CHECKINS} weekly check-ins, so your assignment has been released. ${availabilityEn}\n\n` +
+    '如希望继续推进，请在本 Issue 下同步当前进展与遇到的阻碍，以申请重新分配。\n' +
+    'If you would like to continue, share your progress and any blockers in this issue to request reassignment.';
 }
 
 export function linkedPullRequests(issue, timeline) {

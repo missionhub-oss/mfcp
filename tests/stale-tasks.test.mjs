@@ -56,22 +56,25 @@ test('weekly boundaries use elapsed time and release after more than two missed 
   assert.equal(reminderDue(issue, twoReminders, assignee, {...activity, lastActivity: '2026-11-25T10:00:00Z'}, new Date('2026-11-29T15:00:00Z'), 'mfcp-progress[bot]'), false);
 });
 
-test('patrol reminder and release comments use English text and preserve tracking markers', () => {
+test('patrol reminder and release comments use bilingual Chinese-first text and preserve tracking markers', () => {
   const {issue, timeline} = evidence.i2c;
   const assignee = issue.assignees[0];
   const activity = claimActivity(issue, timeline, assignee);
   const reminder = reminderNotice(issue, assignee, activity.assignment);
-  assert.ok(reminder.startsWith(`${reminderMarker(issue, assignee, activity.assignment)}\n@${assignee.login}, `));
+  assert.ok(reminder.startsWith(`${reminderMarker(issue, assignee, activity.assignment)}\n@${assignee.login}，`));
+  assert.match(reminder, /每 7 天巡检一次/);
   assert.match(reminder, /every 7 days/);
   assert.match(reminder, /2 consecutive check-ins/);
-  assert.doesNotMatch(reminder, /[\u4e00-\u9fff]/);
+  assert.ok(reminder.indexOf('每 7 天巡检一次') < reminder.indexOf('every 7 days'));
 
   const releasedAll = releaseNotice(issue, [assignee], true, new Date('2026-12-03T02:00:00Z'));
-  assert.ok(releasedAll.startsWith(`<!-- mfcp-task-released:${issue.number}:2026-12-03T02:00:00.000Z -->\n@${assignee.login}: `));
+  assert.ok(releasedAll.startsWith(`<!-- mfcp-task-released:${issue.number}:2026-12-03T02:00:00.000Z -->\n@${assignee.login}：`));
+  assert.match(releasedAll, /超过 2 次每周巡检/);
   assert.match(releasedAll, /more than 2 weekly check-ins/);
   assert.match(releasedAll, /open for claiming again/);
-  assert.doesNotMatch(releasedAll, /[\u4e00-\u9fff]/);
+  assert.ok(releasedAll.indexOf('超过 2 次每周巡检') < releasedAll.indexOf('more than 2 weekly check-ins'));
 
   const releasedPartial = releaseNotice(issue, [assignee], false, new Date('2026-12-03T02:00:00Z'));
+  assert.match(releasedPartial, /其他负责人分配仍然有效/);
   assert.match(releasedPartial, /Other assignments on this task remain active/);
 });
