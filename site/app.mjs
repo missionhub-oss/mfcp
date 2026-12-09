@@ -213,6 +213,18 @@ try {
   const savedTheme = localStorage.getItem('mfcp.theme');
   theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (lightSchemeQuery.matches ? 'light' : 'dark');
 } catch {}
+const ambassadorMarquee = document.querySelector('.ambassador-marquee');
+if (ambassadorMarquee) {
+  const track = ambassadorMarquee.querySelector('.ambassador-track');
+  const group = track?.querySelector('.ambassador-group');
+  if (track && group && group.children.length > 1) {
+    const clone = group.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('a, button').forEach(el => el.setAttribute('tabindex', '-1'));
+    track.appendChild(clone);
+    ambassadorMarquee.classList.add('is-scrolling');
+  }
+}
 setTheme(theme);
 setLanguage(language);
 setLeaderboardTab(initialLeaderboardTab);
