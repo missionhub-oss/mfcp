@@ -1,0 +1,471 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+// SPDX-License-Identifier: MIT
+
+/*
+A small sample set shared by the tasks page and profile demos: tasks, participants, facets and pagination params.
+For gallery previews only; it takes no part in real page requests. Real data still comes from /api/tasks, /api/profile and the build snapshot.
+Usage:
+  import {sampleTasks, sampleParticipant, sampleTasksPayload} from '~/gallery/samples';
+  props: {task: sampleTasks[0]}
+  props: {person: sampleParticipant, projects: sampleProjectItems}
+*/
+
+import type {Participant, TaskItem, TaskTag} from '~~/shared/types';
+import type {MyTasks} from '~/composables/useAccount';
+import type {
+  MyTaskCounts,
+  ProjectFacet,
+  SearchTask,
+  TagFacet,
+  TaskFilterState,
+  TasksPayload,
+} from '~/components/tasks/useTasksPage';
+import type {LevelBar, ProfileTaskTab} from '~/components/profile/useProfile';
+
+// --- Helpers: tags, people and avatars ---
+
+const tag = (id: string, zh: string, en: string): TaskTag => ({id, label: {zh, en}});   // a bilingual tag
+
+const person = (id: number, login: string) => ({
+  id,
+  login,
+  avatarUrl: `https://avatars.githubusercontent.com/u/${id}?s=64`,   // real avatar URL so previews match production
+  url: `https://github.com/${login}`,
+});
+
+const avatar = (githubId: number) => `https://avatars.githubusercontent.com/u/${githubId}?s=96`;   // profile avatar
+
+const projectName = (zh: string, en: string) => ({zh, en});          // bilingual shape of a project name
+
+const summary = (zh: string, en: string) => ({zh, en});              // bilingual shape of a summary
+
+// --- Task samples: available, claimed, completed, closed and multiple projects ---
+
+const baseTask = {
+  state: 'open',
+  stateReason: null,
+  labels: [],
+  tags: [],
+  tagDetails: [],
+  assignees: [],
+  mentors: [],
+  mentorDetails: [],
+  comments: 0,
+  createdAt: '2026-11-20T08:00:00Z',
+  updatedAt: '2026-11-28T10:00:00Z',
+  closedAt: null,
+  objectives: [],
+  summary: '',
+  bodyHtml: '',
+};
+
+export const sampleTasks: TaskItem[] = [
+  {
+    ...baseTask,
+    number: 410,
+    title: '[Task] Zephyr: optimize OS runtime and model operator performance in llm-on-zephyr',
+    displayTitle: 'Zephyr: optimize OS runtime and model operator performance',
+    url: 'https://github.com/missionhub-oss/mfcp/issues/410',
+    status: 'available',
+    level: 3,
+    xp: 60,
+    year: 2026,
+    projects: ['zephyr'],
+    labels: ['project/zephyr', 'difficulty/level3', '2026'],
+    tags: ['npu-accel'],
+    tagDetails: [tag('npu-accel', '加速与仿真', 'NPU & Accel')],
+    mentors: ['zevorn'],
+    mentorDetails: [person(62325246, 'zevorn')],
+    author: person(62325246, 'zevorn'),
+    summary: '围绕 Zephyr OS 运行时与模型算子两条主线完成剖析、实现与实测验证。',
+    objectives: [
+      '建立可复现的性能剖析基线',
+      '完成至少两项 OS 或算子层面的优化',
+    ],
+    bodyHtml: '<h3>Project / 实践项目</h3><p>Zephyr</p><p>围绕 OS 运行时和模型算子两条主线做性能优化，并提交可复现的基准报告。</p>',
+  },
+  {
+    ...baseTask,
+    number: 406,
+    title: '[Task] Zephyr: add RK3588 hardware CPU support to llm-on-zephyr',
+    displayTitle: 'Zephyr: add RK3588 hardware CPU support to llm-on-zephyr',
+    url: 'https://github.com/missionhub-oss/mfcp/issues/406',
+    status: 'claimed',
+    level: 3,
+    xp: 60,
+    year: 2026,
+    projects: ['zephyr'],
+    labels: ['project/zephyr', 'difficulty/level3', '2026'],
+    tags: ['board-soc', 'npu-accel'],
+    tagDetails: [
+      tag('board-soc', '板级与 SoC', 'Board & SoC'),
+      tag('npu-accel', '加速与仿真', 'NPU & Accel'),
+    ],
+    assignees: [person(116487680, 'Mryzyyzy')],
+    mentors: ['zevorn'],
+    mentorDetails: [person(62325246, 'zevorn')],
+    author: person(62325246, 'zevorn'),
+    comments: 1,
+    summary: '在真实 RK3588 硬件上让 Qwen3-0.6B 推理引擎稳定运行。',
+    bodyHtml: '<h3>Project / 实践项目</h3><p>Zephyr</p><p>新增 RK3588 板级配置、内存布局和异构八核调度，完成真机基准验证。</p>',
+  },
+  {
+    ...baseTask,
+    number: 390,
+    title: '[Task] Linux: add driver smoke tests for the new sensor bus',
+    displayTitle: 'Linux: add driver smoke tests for the new sensor bus',
+    url: 'https://github.com/missionhub-oss/mfcp/issues/390',
+    status: 'claimed',
+    level: 2,
+    xp: 30,
+    year: 2026,
+    projects: ['linux'],
+    labels: ['project/linux', 'difficulty/level2', '2026'],
+    tags: ['driver'],
+    tagDetails: [tag('driver', '驱动与外设', 'Drivers')],
+    assignees: [person(195621032, 'yydawx')],
+    author: person(62325246, 'zevorn'),
+    comments: 2,
+    summary: '为新的传感器总线补一组可重复运行的内核驱动冒烟测试。',
+    bodyHtml: '<h3>Project / 实践项目</h3><p>Linux</p><p>补齐传感器总线驱动的冒烟测试，覆盖探测、读数和卸载路径。</p>',
+  },
+  {
+    ...baseTask,
+    number: 356,
+    title: '[Task] Humanize: rewrite the agent guide with bilingual examples',
+    displayTitle: 'Humanize: rewrite the agent guide with bilingual examples',
+    url: 'https://github.com/missionhub-oss/mfcp/issues/356',
+    status: 'completed',
+    level: 2,
+    xp: 30,
+    year: 2025,
+    projects: ['humanize'],
+    labels: ['project/humanize', 'difficulty/level2', '2025'],
+    tags: ['docs', 'web-remote'],
+    tagDetails: [
+      tag('docs', '文档与译文', 'Docs & i18n'),
+      tag('web-remote', '界面与远程', 'Web & Remote'),
+    ],
+    assignees: [person(195621032, 'yydawx')],
+    mentors: ['zevorn'],
+    mentorDetails: [person(62325246, 'zevorn')],
+    author: person(62325246, 'zevorn'),
+    comments: 4,
+    updatedAt: '2026-01-18T09:30:00Z',
+    closedAt: '2026-01-18T09:30:00Z',
+    state: 'closed',
+    stateReason: 'completed',
+    summary: '重写 Agent 指南，补上中英双语示例和可复制的调用片段。',
+    bodyHtml: '<h3>Project / 实践项目</h3><p>Humanize</p><p>把 Agent 指南改成双语示例，并补齐每个示例的运行结果。</p>',
+  },
+  {
+    ...baseTask,
+    number: 342,
+    title: '[Task] Yocto: translate the layer creation tutorial',
+    displayTitle: 'Yocto: translate the layer creation tutorial',
+    url: 'https://github.com/missionhub-oss/mfcp/issues/342',
+    status: 'completed',
+    level: 1,
+    xp: 15,
+    year: 2025,
+    projects: ['yocto'],
+    labels: ['project/yocto', 'difficulty/level1', '2025'],
+    tags: ['docs'],
+    tagDetails: [tag('docs', '文档与译文', 'Docs & i18n')],
+    assignees: [person(169465461, 'Ivans-11')],
+    mentors: ['zevorn'],
+    mentorDetails: [person(62325246, 'zevorn')],
+    author: person(62325246, 'zevorn'),
+    comments: 3,
+    updatedAt: '2025-12-09T06:10:00Z',
+    closedAt: '2025-12-09T06:10:00Z',
+    state: 'closed',
+    stateReason: 'completed',
+    summary: '把 Yocto 层创建教程翻译成中文，并校对命令输出。',
+    bodyHtml: '<h3>Project / 实践项目</h3><p>Yocto Project</p><p>翻译层创建教程，保持命令、路径和输出和英文版一致。</p>',
+  },
+  {
+    ...baseTask,
+    number: 301,
+    title: '[Task] QEMU: retire the old tracing probe',
+    displayTitle: 'QEMU: retire the old tracing probe',
+    url: 'https://github.com/missionhub-oss/mfcp/issues/301',
+    status: 'closed',
+    level: 1,
+    xp: 15,
+    year: 2025,
+    projects: ['qemu'],
+    labels: ['project/qemu', 'difficulty/level1', '2025'],
+    tags: ['testing'],
+    tagDetails: [tag('testing', '测试与验证', 'Testing & CI')],
+    author: person(62325246, 'zevorn'),
+    comments: 1,
+    updatedAt: '2025-11-02T03:20:00Z',
+    closedAt: '2025-11-02T03:20:00Z',
+    state: 'closed',
+    stateReason: 'not_planned',
+    summary: '移除已经被新跟踪器取代的旧调试探针。',
+    bodyHtml: '<h3>Project / 实践项目</h3><p>QEMU</p><p>删除旧调试探针和对应文档，确认新的跟踪器覆盖同样的事件。</p>',
+  },
+];
+
+export const sampleSearchTasks: SearchTask[] = sampleTasks.map(task => ({
+  ...task,
+  _searchText: `${task.number} ${task.displayTitle} ${task.summary}`.toLowerCase(),   // prebuilt text for page search
+}));
+
+// --- Facets, stats and snapshots the tasks page needs ---
+
+export const sampleProjects: ProjectFacet[] = [
+  {id: 'zephyr', name: 'Zephyr', count: 2},
+  {id: 'linux', name: 'Linux', count: 1},
+  {id: 'humanize', name: 'Humanize', count: 1},
+  {id: 'yocto', name: 'Yocto Project', count: 1},
+  {id: 'qemu', name: 'QEMU', count: 1},
+];
+
+export const sampleFacetProjectName = (id: string) =>
+  sampleProjects.find(project => project.id === id)?.name ?? id;   // project name lookup shared by cards and facets
+
+export const sampleTagFacets: TagFacet[] = [
+  {id: 'docs', label: {zh: '文档与译文', en: 'Docs & i18n'}, count: 2},
+  {id: 'npu-accel', label: {zh: '加速与仿真', en: 'NPU & Accel'}, count: 2},
+  {id: 'board-soc', label: {zh: '板级与 SoC', en: 'Board & SoC'}, count: 1},
+  {id: 'driver', label: {zh: '驱动与外设', en: 'Drivers'}, count: 1},
+  {id: 'testing', label: {zh: '测试与验证', en: 'Testing & CI'}, count: 1},
+  {id: 'web-remote', label: {zh: '界面与远程', en: 'Web & Remote'}, count: 1},
+];
+
+export const sampleFilters: TaskFilterState = {
+  status: 'all',
+  project: 'all',
+  level: 'all',
+  tag: 'all',
+  label: '',
+  year: 'all',
+  sort: 'newest',
+  mine: 'all',
+  q: '',
+  page: 1,
+};   // default filters: all tasks, newest task number first
+
+export const sampleTasksPayload: TasksPayload = {
+  builtAt: '2026-12-03T14:30:00Z',                                   // snapshot time, shown in the page header sync bar
+  rulesPoints: [0, 15, 30, 60, 120],                                 // XP per level, used for live sync only
+  stats: {total: 6, available: 1, claimed: 2, completed: 2, closed: 1},
+  facets: {
+    years: [2026, 2025],
+    levels: [1, 2, 3, 4],
+    projects: sampleProjects,
+    tags: sampleTagFacets.map(({id, label, count}) => ({id, label, count})),
+  },
+  items: sampleTasks,
+};
+
+// --- "My tasks": for the profile task / mentor panel demos ---
+
+export const sampleMyTasks: MyTasks = {
+  claimed: sampleTasks.filter(task => task.status === 'claimed' && task.assignees.some(item => item.login === 'yydawx')),
+  completed: sampleTasks.filter(task => task.status === 'completed' && task.assignees.some(item => item.login === 'yydawx')),
+  mentored: sampleTasks.filter(task => task.mentors.includes('zevorn')),
+};
+
+export const sampleMyTaskCounts: MyTaskCounts = {
+  claimed: sampleMyTasks.claimed.length,
+  completed: sampleMyTasks.completed.length,
+  mentored: sampleMyTasks.mentored.length,
+};
+
+export const emptyMyTasks: MyTasks = {claimed: [], completed: [], mentored: []};   // empty-state demo
+
+const tab = (id: string, label: string, items: TaskItem[]): ProfileTaskTab => ({id, label, items});   // shape of a panel tab
+
+export const sampleTaskTabs: ProfileTaskTab[] = [
+  tab('claimed', 'Claimed', sampleMyTasks.claimed),
+  tab('completed', 'Completed', sampleMyTasks.completed),
+];
+
+export const sampleMentorTabs: ProfileTaskTab[] = [
+  tab('all', 'All mentored', sampleMyTasks.mentored),
+  tab('completed', 'Completed', sampleMyTasks.mentored.filter(task => task.status === 'completed')),
+];
+
+export const emptyTaskTabs: ProfileTaskTab[] = [
+  tab('claimed', 'Claimed', []),
+  tab('completed', 'Completed', []),
+];
+
+export const emptyMentorTabs: ProfileTaskTab[] = [
+  tab('all', 'All mentored', []),
+  tab('completed', 'Completed', []),
+];
+
+// --- Profile sample: level, projects, open-source moments and mentor stats ---
+
+const githubUser = {
+  id: 62325246,
+  login: 'zevorn',
+  name: 'Zevorn',
+  avatar_url: avatar(62325246),
+  html_url: 'https://github.com/zevorn',
+  bio: 'Maintainer across Zephyr and Linux tracks.',
+};
+
+const sampleProfileProjects = [
+  {
+    id: 'zephyr',
+    name: projectName('Zephyr', 'Zephyr'),
+    summary: summary('Zephyr 实时操作系统与 llm-on-zephyr 推理实践。', 'Zephyr RTOS and llm-on-zephyr inference work.'),
+    ownedTotal: 5,
+    ownedCompleted: 4,
+    mentoredTotal: 4,
+    mentoredCompleted: 3,
+    upstreamPrs: 6,
+    repositories: ['zephyrproject-rtos/zephyr'],
+  },
+  {
+    id: 'linux',
+    name: projectName('Linux', 'Linux'),
+    summary: summary('内核驱动、测试与文档改进。', 'Kernel drivers, tests and documentation.'),
+    ownedTotal: 2,
+    ownedCompleted: 2,
+    mentoredTotal: 2,
+    mentoredCompleted: 1,
+    upstreamPrs: 3,
+    repositories: ['torvalds/linux'],
+  },
+];
+
+const sampleMoments = [
+  {
+    kind: 'maintainer',
+    project: 'zephyr',
+    title: summary('Zephyr 板级支持合入上游', 'Zephyr board support merged upstream'),
+    summary: summary('把 RK3588 板级配置推进到上游主线。', 'Moved the RK3588 board support to upstream mainline.'),
+    url: 'https://github.com/zephyrproject-rtos/zephyr/pull/102948',
+    at: '2026-10-18T09:00:00Z',
+  },
+  {
+    kind: 'reviewer',
+    project: 'linux',
+    title: summary('评审传感器总线驱动补丁', 'Reviewed the sensor bus driver patch'),
+    summary: summary('检查探测失败路径和电源管理顺序。', 'Checked the probe failure path and power-management order.'),
+    url: 'https://github.com/torvalds/linux/pull/1001',
+    at: '2026-09-02T11:20:00Z',
+  },
+  {
+    kind: 'contributor',
+    project: 'humanize',
+    title: summary('补齐 Agent 指南的双语示例', 'Added bilingual examples to the agent guide'),
+    summary: summary('让每个示例都能直接复制运行。', 'Made every example copy-and-run ready.'),
+    url: 'https://github.com/humanfia/humanize/pull/88',
+    at: '2026-08-14T05:40:00Z',
+  },
+];
+
+const sampleContributionsList = [
+  {
+    kind: 'upstream_pr',
+    project: 'zephyr',
+    repository: 'zephyrproject-rtos/zephyr',
+    number: 102948,
+    issue: 406,
+    difficulty: 3,
+    points: 60,
+    url: 'https://github.com/zephyrproject-rtos/zephyr/pull/102948',
+    at: '2026-10-18T09:00:00Z',
+  },
+  {
+    kind: 'recognition',
+    project: 'linux',
+    reason: 'Reviewed the sensor bus driver probe path.',
+    points: 30,
+    url: 'https://github.com/missionhub-oss/mfcp/issues/241#issuecomment-1',
+    at: '2026-09-02T11:20:00Z',
+  },
+];
+
+export const sampleParticipant: Participant = {
+  id: 62325246,
+  login: 'zevorn',
+  level: 3,
+  roles: ['mentor'],
+  stats: {experience: 850, tasks: 7, pull_requests: 12, level2_tasks: 3, level3_tasks: 4},
+  history: [
+    {
+      at: '2026-01-06T08:00:00Z',
+      href: 'https://github.com/missionhub-oss/mfcp/issues/241#issuecomment-1',
+      policy: '2026.v8',
+      title: summary('从 L3 晋级至 L4', 'Promoted from L3 to L4'),
+    },
+    {
+      at: '2025-03-02T08:00:00Z',
+      href: 'https://github.com/missionhub-oss/mfcp/pull/200',
+      policy: '2025.v7',
+      title: summary('注册通过 · L1', 'Registration accepted · L1'),
+    },
+  ],
+  recognitions: [],
+  settledTasks: [],
+  joinedAt: '2025-03-02T08:00:00Z',
+  updatedAt: '2026-11-20T10:00:00Z',
+  rank: 2,
+  githubUrl: 'https://github.com/zevorn',
+  recordUrl: 'https://github.com/missionhub-oss/mfcp/blob/main/participants/zevorn.json',
+  avatarUrl: avatar(62325246),
+  initials: 'ZE',
+  nextLevel: 4,
+  criteria: [{key: 'experience', required: 1000, current: 850, value: 850}],
+  mentoring: {total: sampleMyTasks.mentored.length, completed: 2, projectCount: 4},
+  contributionsList: sampleContributionsList,
+  projects: sampleProfileProjects,
+  declaredProjects: [
+    {
+      id: 'zephyr',
+      name: projectName('Zephyr', 'Zephyr'),
+      role: summary('导师', 'Mentor'),
+      summary: summary('维护板级支持和推理实践任务。', 'Maintains board support and inference tasks.'),
+      url: 'https://github.com/zephyrproject-rtos/zephyr',
+    },
+  ],
+  moments: sampleMoments,
+};
+
+export const sampleGithubUser = githubUser;
+
+export const sampleLevelBar: LevelBar = {
+  progressPct: 85,
+  rightNote: '850 / 1000 XP → L4',
+  steps: [0, 1, 2, 3, 4].map(level => ({
+    level,
+    cls: level < 3 ? 'is-done' : level === 3 ? 'is-current' : '',
+  })),
+};
+
+export const sampleProjectItems = sampleProfileProjects.map(project => ({
+  ...project,
+  declared: project.id === 'zephyr',                               // Zephyr is also a declared project
+  role: project.id === 'zephyr' ? summary('导师', 'Mentor') : null,
+  url: project.id === 'zephyr' ? 'https://github.com/zephyrproject-rtos/zephyr' : null,
+}));
+
+export const sampleContributions = [...sampleMoments, ...sampleContributionsList]
+  .sort((left: any, right: any) => Date.parse(right.at) - Date.parse(left.at));   // moments, PRs and recognitions mixed together
+
+export const sampleRegistrationSnippet = JSON.stringify({
+  github_login: 'zevorn',
+  github_id: 62325246,
+}, null, 2);
+
+export const sampleRegisterUrl = 'https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md';
+
+// --- Panel callbacks: project names, task links and moment checks in demos ---
+
+export const sampleProjectPath = (project: Record<string, any>) => `#project-${project.id}`;   // previews only jump to in-page anchors
+export const sampleMomentCount = (project: Record<string, any>) =>
+  sampleMoments.filter(moment => moment.project === project.id).length;                          // moment count per project
+export const sampleContributionProject = (item: Record<string, any>) =>
+  sampleProfileProjects.find(project => project.id === item.project)?.name.en ?? String(item.project);  // project name the moment belongs to
+export const sampleIsMomentKind = (item: Record<string, any>) =>
+  item.kind === 'maintainer' || item.kind === 'reviewer' || item.kind === 'contributor';         // lay out moments separately from PRs / recognitions
+export const sampleTaskHref = (task: TaskItem) => task.url;                                       // card links go straight to the issue
