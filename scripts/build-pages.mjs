@@ -12,7 +12,7 @@ import {loadHallOfFame} from './lib/hall-of-fame.mjs';
 import {loadJobs, defaultJobsDirectory} from './lib/jobs.mjs';
 import {loadBlogs} from './lib/blogs.mjs';
 import {loadRoadmaps, defaultProjectsDirectory} from './lib/roadmaps.mjs';
-import {copy, projects, communityUrl, qqGroups} from '../site/content.mjs';
+import {copy, projects, communityUrl, qqGroups, repositorySlug, siteUrl, reservedRoutes} from '../site/content.mjs';
 
 const siteDirectory = fileURLToPath(new URL('../site/', import.meta.url));
 const slidesDirectory = fileURLToPath(new URL('../slides/', import.meta.url));
@@ -32,17 +32,7 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   const jobs = await loadJobs(jobsDirectory);
   const blogs = await loadBlogs();
   const roadmaps = await loadRoadmaps(projectsDirectory);
-  const projectTaskStats = Object.fromEntries(projects.map(project => {
-    const items = program.taskCatalog.items.filter(item => item.projects.includes(project.id));
-    return [project.id, {
-      total: items.length,
-      available: items.filter(item => item.status === 'available').length,
-      claimed: items.filter(item => item.status === 'claimed').length,
-      completed: items.filter(item => item.status === 'completed').length,
-    }];
-  }));
-  const siteUrl = 'https://missionhub-oss.github.io/mfcp/';
-  const repositorySlug = 'missionhub-oss/mfcp';
+  const projectTaskStats = program.taskCatalog.projectStats;
   const common = {projects, projectTaskStats, program, community, communityUrl, qqGroups, repositoryUrl, assetVersions, siteUrl, isBlogs: false, isJobs: false, isTasks: false, isLeaderboard: false, isProfile: false, profilePerson: null};
   const pagePayload = (pageCopy, homePath, extra = {}) => ({
     copy: pageCopy,
@@ -109,10 +99,10 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
   await mkdir(join(output, 'profile'), {recursive: true});
   await writeFile(join(output, 'profile/index.html'), profilePage);
 
-  const reservedRoutes = new Set(['assets', 'blogs', 'events', 'jobs', 'leaderboard', 'news', 'profile', 'projects', 'slides', 'tasks']);
+  const reserved = new Set(reservedRoutes);
   for (const person of program.participants) {
     const slug = person.login.toLowerCase();
-    if (reservedRoutes.has(slug)) continue;
+    if (reserved.has(slug)) continue;
     const personCopy = {
       ...copy,
       'meta.title': {
