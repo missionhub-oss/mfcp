@@ -1,0 +1,321 @@
+<!--
+Task filters: search, year, sort, project, level, tag and result count, ending with the roadmap note when a project is selected.
+Rendered by Tasks.vue; filter state lives in useTasksPage and this component only emits each selection back to the parent.
+Usage:
+  <TaskFilters :filters="filters" :years="years" :projects="projects" :levels="levels"
+    :tag-facets="tagFacets" :filtered-count="filteredTasks.length" :total-count="tasks.length"
+    :has-filters="hasFilters" :active-project="activeProject"
+    @select-status="selectStatus" @select-project="selectProject" @select-level="selectLevel"
+    @select-tag="selectTag" @clear-label="clearLabel" @search="setSearch" @year="setYear"
+    @sort="setSort" @reset="resetAllFilters" />
+-->
+<template>
+  <section class="task-filters" :aria-label="localized(taskCopy.filtersAria)">
+    <Panel class="task-filter-panel">
+      <PanelHeader variant="band">
+        {{ localized(taskCopy.filtersTitle) }}
+        <template #extra><Tag variant="outline" size="sm" numeric>{{ filteredCount }}</Tag></template>
+      </PanelHeader>
+
+      <PanelBody class="task-filter-body">
+        <!-- Search, year, sort: search takes the main column, the two selects stay narrow -->
+        <div class="task-filter-search">
+          <Input variant="outline"
+            input-id="task-search"
+            type="search"
+            autocomplete="off"
+            :model-value="filters.q"
+            :placeholder="t('tasks.filter.search')"
+            :aria-label="t('tasks.filter.search')"
+            @update:model-value="onSearchInput"
+          >
+            <template #start><Crosshair :size="16" /></template>
+          </Input>
+
+          <Field :label="t('tasks.filter.year')" control-id="task-year-filter">
+            <Select variant="outline"
+              id="task-year-filter"
+              :items="yearOptions"
+              :model-value="filters.year"
+              @update:model-value="onYearChange"
+            />
+          </Field>
+
+          <Field :label="t('tasks.filter.sort')" control-id="task-sort">
+            <Select variant="outline"
+              id="task-sort"
+              :items="sortOptions"
+              :model-value="filters.sort"
+              @update:model-value="onSortChange"
+            />
+          </Field>
+        </div>
+
+        <!-- Projects: counts follow the task list after live sync -->
+        <div class="task-filter-row">
+          <span id="project-filter-label" class="task-filter-row__label">{{ t('tasks.filter.project') }}</span>
+          <div id="project-filter-group" class="task-filter-row__chips" role="group" aria-labelledby="project-filter-label">
+            <FilterChip
+              size="sm"
+              data-project="all"
+              :selected="filters.project === 'all'"
+              @selected-change="emit('selectProject', 'all')"
+            >{{ t('tasks.filter.allProjects') }}</FilterChip>
+            <FilterChip
+              v-for="project in projects"
+              :key="project.id"
+              size="sm"
+              :data-project="project.id"
+              :selected="filters.project === project.id"
+              @selected-change="emit('selectProject', project.id)"
+            >{{ project.name }} <span class="task-filter-row__count" :data-project-count="project.id">{{ projectCounts[project.id] ?? 0 }}</span></FilterChip>
+          </div>
+        </div>
+
+        <!-- Level -->
+        <div class="task-filter-row">
+          <span id="level-filter-label" class="task-filter-row__label">{{ t('tasks.filter.level') }}</span>
+          <div id="level-filter-group" class="task-filter-row__chips" role="group" aria-labelledby="level-filter-label">
+            <FilterChip
+              size="sm"
+              data-level="all"
+              :selected="filters.level === 'all'"
+              @selected-change="emit('selectLevel', 'all')"
+            >{{ t('tasks.filter.allLevels') }}</FilterChip>
+            <FilterChip
+              v-for="level in levels"
+              :key="level"
+              size="sm"
+              :data-level="String(level)"
+              :selected="filters.level === String(level)"
+              @selected-change="emit('selectLevel', String(level))"
+            >L{{ level }}</FilterChip>
+          </div>
+        </div>
+
+        <!-- Tags: counts follow the project filter, and a rare tag from the address bar can still be cleared -->
+        <div class="task-filter-row">
+          <span id="tag-filter-label" class="task-filter-row__label">{{ t('tasks.filter.tag') }}</span>
+          <div id="tag-filter-group" class="task-filter-row__chips" role="group" aria-labelledby="tag-filter-label">
+            <FilterChip
+              size="sm"
+              data-tag="all"
+              :selected="filters.tag === 'all' && !filters.label"
+              @selected-change="emit('selectTag', 'all')"
+            >{{ t('tasks.filter.allTags') }}</FilterChip>
+            <FilterChip
+              v-for="tag in tagFacets"
+              :key="tag.id"
+              size="sm"
+              :data-tag="tag.id"
+              :selected="filters.tag === tag.id"
+              @selected-change="emit('selectTag', tag.id)"
+            >{{ localized(tag.label) }} <span class="task-filter-row__count">{{ tag.count }}</span></FilterChip>
+            <FilterChip
+              v-if="filters.label"
+              size="sm"
+              selected
+              :data-clear-label="filters.label"
+              @selected-change="emit('clearLabel')"
+            >{{ t('tasks.filter.labelPrefix') }} {{ filters.label }} ×</FilterChip>
+          </div>
+        </div>
+
+        <!-- Result count and reset entry -->
+        <div class="task-filter-meta">
+          <p role="status" aria-live="polite">
+            {{ t('tasks.filter.showing') }}
+            <strong id="tasks-visible-count">{{ filteredCount }}</strong>
+            {{ t('tasks.filter.of') }}
+            <span id="tasks-total-count">{{ totalCount }}</span>
+            {{ t('tasks.filter.unit') }}
+          </p>
+          <Button
+            v-if="hasFilters"
+            id="tasks-reset-filters"
+            variant="text"
+            size="sm"
+            @click="emit('reset')"
+          >{{ t('tasks.filter.reset') }}</Button>
+        </div>
+      </PanelBody>
+    </Panel>
+
+    <!-- Roadmap note added when a project is selected -->
+    <div v-if="activeProject" id="tasks-project-banner" class="task-roadmap">
+      <Alert tone="info" :title="`${t('tasks.roadmapBanner.prefix')} ${activeProject.name}`">
+        {{ t('tasks.roadmapBanner.hint') }}
+        <template #action>
+          <Button
+            id="tasks-project-banner-link"
+            variant="text"
+            size="sm"
+            :as="NuxtLink"
+            :to="`/projects/${activeProject.id}/`"
+          >{{ t('tasks.roadmapBanner.cta') }}</Button>
+        </template>
+      </Alert>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import {computed} from 'vue';
+import {NuxtLink} from '#components';
+import {Alert, Button, Field, FilterChip, Input, Panel, PanelBody, PanelHeader, Select, Tag, Crosshair, type SelectOption} from 'endfield-ui';
+import type {ProjectFacet, TagFacet, TaskFilterState} from './useTasksPage';
+import {taskCopy} from './tasks-copy';
+
+const props = defineProps<{
+  filters: TaskFilterState;
+  years: number[];
+  projects: ProjectFacet[];
+  levels: number[];
+  projectCounts: Record<string, number>;
+  tagFacets: TagFacet[];
+  filteredCount: number;
+  totalCount: number;
+  hasFilters: boolean;
+  activeProject: ProjectFacet | null;
+}>();
+
+const emit = defineEmits<{
+  selectStatus: [status: string];
+  selectProject: [id: string];
+  selectLevel: [level: string];
+  selectTag: [id: string];
+  clearLabel: [];
+  reset: [];
+  search: [value: string];
+  year: [value: string];
+  sort: [value: string];
+}>();
+
+const {t, localized} = useI18n();
+
+const yearOptions = computed<SelectOption[]>(() => [
+  {value: 'all', label: t('tasks.filter.allYears')},
+  ...props.years.map(year => ({value: String(year), label: String(year)})),
+]);
+
+const sortOptions = computed<SelectOption[]>(() => [
+  {value: 'newest', label: t('tasks.sort.newest')},
+  {value: 'updated', label: t('tasks.sort.updated')},
+  {value: 'level-asc', label: t('tasks.sort.levelAsc')},
+  {value: 'level-desc', label: t('tasks.sort.levelDesc')},
+]);
+
+function onSearchInput(value: string | number) {
+  emit('search', String(value));
+}
+
+function onYearChange(value: string | string[] | null) {
+  emit('year', typeof value === 'string' ? value : 'all');
+}
+
+function onSortChange(value: string | string[] | null) {
+  emit('sort', typeof value === 'string' ? value : 'newest');
+}
+</script>
+
+<style scoped lang="scss">
+.task-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Search takes the main column; each select takes one column, folding into one column on narrow screens */
+.task-filter-search {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(9rem, 12rem) minmax(9rem, 12rem);
+  gap: 0.75rem;
+  align-items: end;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ef-line);
+}
+
+.task-filter-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--ef-line);
+}
+
+.task-filter-row__label {
+  padding-top: 0.375rem;
+  font-family: var(--ef-font-tech);
+  font-size: var(--ef-text-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ef-ink-secondary);
+}
+
+.task-filter-row__chips {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.task-filter-row__count {
+  margin-left: 0.25rem;
+  font-family: var(--ef-font-tech);
+  font-size: var(--ef-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ef-ink-secondary);
+}
+
+.task-filter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.875rem;
+
+  p {
+    margin: 0;
+    font-size: var(--ef-text-sm);
+    color: var(--ef-ink-secondary);
+  }
+
+  strong {
+    font-family: var(--ef-font-tech);
+    font-variant-numeric: tabular-nums;
+    color: var(--ef-ink);
+  }
+}
+
+.task-roadmap {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 900px) {
+  .task-filter-search {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .task-filter-search > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  .task-filter-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .task-filter-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .task-filter-row__label {
+    padding-top: 0;
+  }
+}
+</style>
