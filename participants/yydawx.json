@@ -3,7 +3,7 @@
   "github_login": "yydawx",
   "schema_version": 1,
   "level": 2,
-  "experience": 180,
+  "experience": 240,
   "contributions": [
     {
       "id": "task-158",
@@ -304,6 +304,81 @@
           "mentor_id": 62325246
         }
       ]
+    },
+    {
+      "id": "task-347",
+      "issue": 347,
+      "participant_id": 195621032,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 347,
+          "comment": 7586780486
+        },
+        "actor": 62325246,
+        "at": "2026-12-10T12:57:51Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7586805691",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 347,
+              "comment": 7586805691
+            },
+            "actor": 62325246,
+            "at": "2026-12-10T12:58:51Z",
+            "digest": "6eb6e281ccd52ec275833a76490cf1be316b26090f95c7b68c1143d376cd6949",
+            "details": "{\"pull_requests\":[\"https://github.com/processmission/qemu/pull/64\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "processmission/qemu",
+              "number": 64,
+              "author": 209349773,
+              "merge_commit": "b2c6bda503a7baa8ef2f09e2b515e68bea79885a",
+              "merged_at": "2026-12-10T12:29:01Z",
+              "commits": [
+                "71c091be3ba7712b9b3f383c8c24a9060147dc4e"
+              ],
+              "url": "https://github.com/processmission/qemu/pull/64"
+            }
+          ],
+          "points": 60,
+          "participant_ids": [
+            195621032,
+            209349773
+          ]
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 347,
+              "comment": 7586780486
+            },
+            "actor": 62325246,
+            "at": "2026-12-10T12:57:51Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
     }
   ],
   "promotions": [
@@ -356,9 +431,9 @@
   "adjustments": [],
   "recognitions": [],
   "last_event": {
-    "kind": "policy",
-    "participant": 195621032,
-    "policy": "2026.v8"
+    "kind": "comment",
+    "issue": 347,
+    "comment": 7586805691
   },
-  "updated_at": "2026-12-03T09:50:00+08:00"
+  "updated_at": "2026-12-10T12:58:51Z"
 }
