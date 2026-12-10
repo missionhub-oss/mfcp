@@ -45,8 +45,7 @@ const navLabel = computed(() => locale.value === 'zh' ? '页脚导航' : 'Footer
 <style scoped lang="scss">
 .app-footer {
   flex-shrink: 0;
-  margin-top: clamp(2rem, 5vw, 4rem);
-  padding-block: 1.5rem clamp(1.5rem, 4vw, 2.5rem);
+  padding-block: 1.5rem clamp(1.5rem, 3vw, 2rem);
   border-top: 1px solid var(--ef-line);
   background: var(--ef-surface);
 }
