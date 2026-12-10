@@ -24,7 +24,7 @@ test('jobs navigation is placed between Hall of Fame and News and builds standal
     })).get();
 
     assert.equal(navItems[0].href, 'leaderboard/');
-    assert.equal(navItems[0].text, '名人堂');
+    assert.equal(navItems[0].text, '开源道场');
     assert.equal(navItems[1].href, 'jobs/');
     assert.equal(navItems[1].text, '招聘');
     assert.equal(navItems[1].target, undefined);

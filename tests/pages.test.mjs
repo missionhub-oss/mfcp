@@ -40,7 +40,7 @@ test('trusted site rendering publishes real records from a separate data directo
       href: $(element).attr('href'),
       text: $(element).text().trim(),
     })).get(), [
-      {href: 'leaderboard/', text: '名人堂'},
+      {href: 'leaderboard/', text: '开源道场'},
       {href: 'jobs/', text: '招聘'},
       {href: 'blogs/', text: '博客'},
     ]);
@@ -73,7 +73,7 @@ test('trusted site rendering publishes real records from a separate data directo
     assert.equal(leaderboardPage('h1').length, 1);
     assert.equal(leaderboardPage('link[rel="canonical"]').attr('href'), 'https://missionhub-oss.github.io/mfcp/leaderboard/');
     assert.equal(leaderboardPage('#main-nav a[aria-current="page"]').attr('href'), '../leaderboard/');
-    assert.equal(leaderboardPage('#main-nav a[aria-current="page"]').text().trim(), '名人堂');
+    assert.equal(leaderboardPage('#main-nav a[aria-current="page"]').text().trim(), '开源道场');
     assert.equal(leaderboardPage('#hall-title').text().trim(), '名人堂。');
     assert.equal(leaderboardPage('#hall-of-fame').hasClass('is-active'), false);
     assert.equal(leaderboardPage('#leaderboard').hasClass('is-active'), true);
