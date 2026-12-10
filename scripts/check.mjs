@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 import { readFile, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
-import { normalizeProfile, rulesSchema, governanceSchema, activeSettlement } from './lib/profile.mjs';
+import { normalizeProfile, rulesSchema, governanceSchema, assertUniqueUpstreamCredits } from './lib/profile.mjs';
 import { loadHighlights } from './lib/highlights.mjs';
 import { loadHallOfFame } from './lib/hall-of-fame.mjs';
 import { loadJobs } from './lib/jobs.mjs';
@@ -12,13 +12,14 @@ if (process.argv[2]) process.chdir(process.argv[2]);
 
 const read = async path => JSON.parse(await readFile(path, 'utf8'));
 const identities = new Set();
-const contributions = new Set();
+const profiles = [];
 const participants = [];
 for (const file of await readdir('participants')) {
   if (!file.endsWith('.json')) continue;
   const profile = normalizeProfile(await read(`participants/${file}`), `participants/${file}`);
   if (identities.has(profile.github_id)) throw new Error('Duplicate GitHub ID.');
   identities.add(profile.github_id);
+  profiles.push(profile);
   participants.push({id: profile.github_id, login: profile.github_login});
   for (const task of profile.contributions) {
     const [year, version] = task.policy.id.split('.');
@@ -26,13 +27,9 @@ for (const file of await readdir('participants')) {
     const rules = rulesSchema.parse(await read(path));
     const sha = execFileSync('git', ['hash-object', path], {encoding: 'utf8'}).trim();
     if (sha !== task.policy.sha || rules.points[task.difficulty] !== task.points) throw new Error('Task policy mismatch.');
-    for (const pr of activeSettlement(profile, task)?.upstream ?? []) {
-      const key = `${pr.repository}#${pr.number}`;
-      if (contributions.has(key)) throw new Error('Upstream PR credited twice.');
-      contributions.add(key);
-    }
   }
 }
+assertUniqueUpstreamCredits(profiles);
 const highlights = await loadHighlights('.', participants);
 console.log(`Validated ${highlights.size} open-source highlights records.`);
 const hallOfFame = await loadHallOfFame();

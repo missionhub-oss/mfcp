@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createClient, REPOSITORY_ID} from '../scripts/lib/github.mjs';
-import {eligible, equal, normalizeProfile, rulesSchema, totals, validateProfile} from '../scripts/lib/profile.mjs';
+import {activeSettlement, eligible, equal, normalizeProfile, rulesSchema, totals, validateProfile} from '../scripts/lib/profile.mjs';
 import {buildProposal} from '../scripts/lib/progression.mjs';
 import {collectReconciliationWork, reconciliationStateSchema} from '../scripts/lib/reconciliation.mjs';
 import {notificationsFor} from '../scripts/lib/notifications.mjs';
@@ -174,10 +174,13 @@ test('policy re-evaluation promotes eligible L1 contributors, notifies on latest
     assert.equal(tooEarly, null);
 
     // Promotion notification targets the latest settled task issue after task completion.
+    const latestSettled = [...after.contributions]
+      .filter(task => activeSettlement(after, task))
+      .sort((a, b) => Date.parse(activeSettlement(after, b).proof.at) - Date.parse(activeSettlement(after, a).proof.at))[0];
     const notices = notificationsFor(after);
     const l2Notice = notices.find(item => item.kind === 'promotion' && item.body.includes('L1 to L2'));
     assert.ok(l2Notice);
-    assert.equal(l2Notice.issue, 163);
+    assert.equal(l2Notice.issue, latestSettled.issue);
     assert.equal(l2Notice.afterCompletion, true);
 
     // Public site model omits zero-threshold criteria for L1 and links policy promotions to the rule file.

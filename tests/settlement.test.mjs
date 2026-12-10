@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {recordTaskSettlement, signoffs, verifySettlementSignoffs} from '../scripts/lib/progression.mjs';
-import {normalizeProfile, participantPath, totals, validateProfile} from '../scripts/lib/profile.mjs';
+import {assertUniqueUpstreamCredits, normalizeProfile, participantPath, totals, validateProfile} from '../scripts/lib/profile.mjs';
 import {taskSettings} from '../scripts/lib/commands.mjs';
 import {completionPatch} from '../scripts/lib/task-completion.mjs';
 import {withMentorSignoffs} from '../scripts/lib/mentors.mjs';
@@ -90,6 +90,10 @@ test('shared settlement awards full XP to both assignees and closes only after b
   }
   assert.deepEqual(completionPatch(issue, profiles, source, [], comment), {state: 'closed', state_reason: 'completed'});
   assert.throws(() => completionPatch(evidence.issue, profiles.slice(0, 1), source, [], comment), /fields changed/);
+  assert.doesNotThrow(() => assertUniqueUpstreamCredits(profiles));
+  const duplicateTask = structuredClone(profiles[1]);
+  duplicateTask.contributions[0].issue += 1;
+  assert.throws(() => assertUniqueUpstreamCredits([profiles[0], duplicateTask]), /Upstream PR credited twice/);
 });
 
 test('signoffs accepts consecutive trailing DCO paragraphs while ignoring body prose', () => {
