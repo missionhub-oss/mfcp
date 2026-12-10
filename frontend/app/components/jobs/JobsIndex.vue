@@ -209,11 +209,11 @@ const syncUrl = () => {
 
 // --- Filter actions: like the old site, only write the URL after user action ---
 const selectCompany = (value: string) => {
-  state.company = value;
+  state.company = value !== 'all' && state.company === value ? 'all' : value;
   syncUrl();
 };
 const selectIndustry = (value: string) => {
-  state.industry = value;
+  state.industry = value !== 'all' && state.industry === value ? 'all' : value;
   syncUrl();
 };
 const onSearchInput = (value: string | number) => {
@@ -233,8 +233,8 @@ const applyUrlFilters = () => {
   const company = read(route.query.company);
   const industry = read(route.query.industry);
   const query = read(route.query.q);
-  if (company && facets.value.companies.some(item => item.value === company)) state.company = company;
-  if (industry && facets.value.industries.some(item => item.value === industry)) state.industry = industry;
+  state.company = company && facets.value.companies.some(item => item.value === company) ? company : 'all';
+  state.industry = industry && facets.value.industries.some(item => item.value === industry) ? industry : 'all';
   state.query = query.trim();
 };
 

@@ -172,4 +172,9 @@ const {t} = useI18n();
   font-variant-numeric: tabular-nums;
   color: var(--ef-ink-secondary);
 }
+
+.task-account__mine :deep(.ef-chip.is-selected) .task-account__count {
+  color: inherit;
+  opacity: 0.78;
+}
 </style>

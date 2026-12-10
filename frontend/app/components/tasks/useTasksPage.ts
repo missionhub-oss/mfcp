@@ -140,58 +140,6 @@ export function useTasksPage(payload: TasksPayload) {
   const accountUser = computed(() => session.value?.githubUser ?? null);
   const accountProfile = computed<Participant | null>(() => session.value?.mfcpProfile ?? null);
 
-  // --- Stats and filter options ---
-
-  const stats = computed(() => {
-    const list = tasks.value;
-    return {
-      total: list.length,
-      available: list.filter(task => task.status === 'available').length,
-      claimed: list.filter(task => task.status === 'claimed').length,
-      completed: list.filter(task => task.status === 'completed').length,
-    };
-  });
-
-  const years = computed(() => [...new Set(
-    tasks.value.map(task => task.year).filter((year): year is number => year !== null),
-  )].sort((a, b) => b - a));                                 // newest year first
-
-  const projectCounts = computed(() => {
-    const counts: Record<string, number> = {};
-    for (const id of projectIds) {
-      counts[id] = tasks.value.filter(task => task.projects.includes(id)).length; // how many tasks sit under each project
-    }
-    return counts;
-  });
-
-  const projects = computed<ProjectFacet[]>(() => baseProjects.map(project => ({
-    ...project,
-    count: projectCounts.value[project.id] ?? 0,
-  })));
-
-  const tagFacets = computed<TagFacet[]>(() => {
-    const scoped = filters.project === 'all'
-      ? tasks.value
-      : tasks.value.filter(task => (task.projects ?? []).includes(filters.project)); // tag counts follow the project filter
-    const map = new Map<string, TagFacet>();
-    for (const task of scoped) {
-      for (const tag of task.tagDetails ?? []) {
-        if (!map.has(tag.id)) map.set(tag.id, {id: tag.id, label: tag.label, count: 0});
-        map.get(tag.id)!.count += 1;
-      }
-    }
-    const facets = [...map.values()].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id, 'en'));
-    if (filters.tag !== 'all' && !facets.some(facet => facet.id === filters.tag)) {
-      const known = topicTagMap.get(filters.tag);
-      facets.push({
-        id: filters.tag,
-        label: known ? known.label : {zh: filters.tag, en: filters.tag},
-        count: 0,                                             // rare tag from the address bar still shows as a removable 0-count entry
-      });
-    }
-    return facets;
-  });
-
   // --- My tasks ---
 
   const myTaskNumbers = computed(() => {
@@ -215,25 +163,100 @@ export function useTasksPage(payload: TasksPayload) {
     return profileUrl(login, Boolean(accountProfile.value));  // registered users go to their profile, others to the profile record
   });
 
+  // --- Stats and filter options ---
+
+  const stats = computed(() => {
+    const list = tasks.value;
+    return {
+      total: list.length,
+      available: list.filter(task => task.status === 'available').length,
+      claimed: list.filter(task => task.status === 'claimed').length,
+      completed: list.filter(task => task.status === 'completed').length,
+    };
+  });
+
+  const years = computed(() => [...new Set(
+    tasks.value.map(task => task.year).filter((year): year is number => year !== null),
+  )].sort((a, b) => b - a));                                 // newest year first
+
+  const searchTokens = computed(() => {
+    const query = filters.q.trim().toLowerCase();
+    return query ? query.split(/\s+/).filter(Boolean) : [];
+  });
+
+  function matchesFilters(task: SearchTask, tokens: string[], omit?: 'status' | 'project' | 'tag') {
+    if (omit !== 'status' && filters.status !== 'all' && task.status !== filters.status) return false;
+    if (omit !== 'project' && filters.project !== 'all' && !task.projects.includes(filters.project)) return false;
+    if (filters.level !== 'all' && String(task.level ?? '') !== filters.level) return false;
+    if (omit !== 'tag' && filters.tag !== 'all' && !(task.tags ?? []).includes(filters.tag)) return false;
+    if (filters.label && !(task.labels ?? []).some(label => label.toLowerCase() === filters.label)) return false;
+    if (filters.year !== 'all' && String(task.year ?? '') !== filters.year) return false;
+    if (filters.mine !== 'all' && signedIn.value) {
+      const mine = myTaskNumbers.value[filters.mine as keyof typeof myTaskNumbers.value];
+      if (!mine.has(task.number)) return false;
+    }
+    if (tokens.length && !tokens.every(token => task._searchText.includes(token))) return false;
+    return true;
+  }
+
+  const projectCounts = computed(() => {
+    const tokens = searchTokens.value;
+    const scoped = tasks.value.filter(task => matchesFilters(task, tokens, 'project'));
+    const counts: Record<string, number> = {};
+    for (const id of projectIds) {
+      counts[id] = scoped.filter(task => task.projects.includes(id)).length; // project counts follow status, tag and other active filters
+    }
+    return counts;
+  });
+
+  const projects = computed<ProjectFacet[]>(() => baseProjects.map(project => ({
+    ...project,
+    count: projectCounts.value[project.id] ?? 0,
+  })));
+
+  const tagFacets = computed<TagFacet[]>(() => {
+    const tokens = searchTokens.value;
+    const scoped = tasks.value.filter(task => matchesFilters(task, tokens, 'tag')); // tag counts follow status, project and other active filters
+    const map = new Map<string, TagFacet>();
+    for (const task of scoped) {
+      for (const tag of task.tagDetails ?? []) {
+        if (!map.has(tag.id)) map.set(tag.id, {id: tag.id, label: tag.label, count: 0});
+        map.get(tag.id)!.count += 1;
+      }
+    }
+    const facets = [...map.values()].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id, 'en'));
+    if (filters.tag !== 'all' && !facets.some(facet => facet.id === filters.tag)) {
+      const known = topicTagMap.get(filters.tag);
+      facets.push({
+        id: filters.tag,
+        label: known ? known.label : {zh: filters.tag, en: filters.tag},
+        count: 0,                                             // active tag with 0 matches still shows as a removable entry
+      });
+    }
+    return facets;
+  });
+
   // --- Filter, sort, pagination ---
 
+  const scopedForStatus = computed(() => {
+    const tokens = searchTokens.value;
+    return tasks.value.filter(task => matchesFilters(task, tokens, 'status'));
+  });
+
+  const statusCounts = computed(() => {
+    const list = scopedForStatus.value;
+    return {
+      all: list.length,
+      available: list.filter(task => task.status === 'available').length,
+      claimed: list.filter(task => task.status === 'claimed').length,
+      completed: list.filter(task => task.status === 'completed').length,
+    };
+  });
+
   const filteredTasks = computed(() => {
-    const query = filters.q.trim().toLowerCase();
-    const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
-    const matches = tasks.value.filter(task => {
-      if (filters.status !== 'all' && task.status !== filters.status) return false;
-      if (filters.project !== 'all' && !task.projects.includes(filters.project)) return false;
-      if (filters.level !== 'all' && String(task.level ?? '') !== filters.level) return false;
-      if (filters.tag !== 'all' && !(task.tags ?? []).includes(filters.tag)) return false;
-      if (filters.label && !(task.labels ?? []).some(label => label.toLowerCase() === filters.label)) return false;
-      if (filters.year !== 'all' && String(task.year ?? '') !== filters.year) return false;
-      if (filters.mine !== 'all' && signedIn.value) {
-        const mine = myTaskNumbers.value[filters.mine as keyof typeof myTaskNumbers.value];
-        if (!mine.has(task.number)) return false;
-      }
-      if (tokens.length && !tokens.every(token => task._searchText.includes(token))) return false;
-      return true;
-    });
+    const matches = filters.status === 'all'
+      ? [...scopedForStatus.value]
+      : scopedForStatus.value.filter(task => task.status === filters.status);
 
     if (filters.sort === 'updated') {
       matches.sort((a, b) => (b.updatedAt ? Date.parse(b.updatedAt) : 0) - (a.updatedAt ? Date.parse(a.updatedAt) : 0) || b.number - a.number);
@@ -272,22 +295,22 @@ export function useTasksPage(payload: TasksPayload) {
   // --- Filter actions ---
 
   function selectStatus(status: string) {
-    filters.status = status;
+    filters.status = status !== 'all' && filters.status === status ? 'all' : status;
     filters.page = 1;
   }
 
   function selectProject(project: string) {
-    filters.project = project;
+    filters.project = project !== 'all' && filters.project === project ? 'all' : project;
     filters.page = 1;
   }
 
   function selectLevel(level: string) {
-    filters.level = level;
+    filters.level = level !== 'all' && filters.level === level ? 'all' : level;
     filters.page = 1;
   }
 
   function selectTag(tag: string) {
-    filters.tag = tag;
+    filters.tag = tag !== 'all' && filters.tag === tag ? 'all' : tag;
     if (tag === 'all') filters.label = '';
     filters.page = 1;
   }
@@ -298,7 +321,7 @@ export function useTasksPage(payload: TasksPayload) {
   }
 
   function selectMine(mine: string) {
-    filters.mine = mine;
+    filters.mine = mine !== 'all' && filters.mine === mine ? 'all' : mine;
     filters.page = 1;
   }
 
@@ -395,23 +418,44 @@ export function useTasksPage(payload: TasksPayload) {
 
   let urlReady = false;
 
-  function readFiltersFromUrl(params = new URLSearchParams()) {
+  function queryToParams(query: Record<string, unknown>) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      const first = Array.isArray(value) ? value[0] : value;
+      if (typeof first === 'string') params.set(key, first);
+    }
+    return params;
+  }
+
+  function readFiltersFromUrl(params = new URLSearchParams(), reset = false) {
     if (!import.meta.client) return;
-    const status = params.get('status');
+    if (reset) {
+      filters.status = 'all';
+      filters.project = 'all';
+      filters.level = 'all';
+      filters.tag = 'all';
+      filters.label = '';
+      filters.year = 'all';
+      filters.sort = 'newest';
+      filters.mine = 'all';
+      filters.q = '';
+      filters.page = 1;
+    }
+    const status = params.get('status')?.trim().toLowerCase();
     if (status && ['all', 'available', 'claimed', 'completed'].includes(status)) filters.status = status;
-    const project = params.get('project');
+    const project = params.get('project')?.trim().toLowerCase();
     if (project && (project === 'all' || projectIds.includes(project))) filters.project = project;
-    const level = params.get('level');
+    const level = params.get('level')?.trim().toLowerCase() ?? null;
     if (level !== null && (level === 'all' || levels.includes(Number(level)))) filters.level = level;
     const tag = params.get('tag');
     if (tag) filters.tag = tag.trim().toLowerCase();
     const label = params.get('label');
     if (label) filters.label = label.trim().toLowerCase();
-    const year = params.get('year');
+    const year = params.get('year')?.trim().toLowerCase();
     if (year && (year === 'all' || years.value.includes(Number(year)))) filters.year = year;
-    const sort = params.get('sort');
+    const sort = params.get('sort')?.trim().toLowerCase();
     if (sort && ['newest', 'updated', 'level-asc', 'level-desc'].includes(sort)) filters.sort = sort;
-    const mine = params.get('mine');
+    const mine = params.get('mine')?.trim().toLowerCase();
     if (mine && signedIn.value && ['all', 'claimed', 'completed', 'mentored'].includes(mine)) filters.mine = mine;
     const q = params.get('q');
     if (q) filters.q = q;
@@ -473,6 +517,17 @@ export function useTasksPage(payload: TasksPayload) {
     if (urlReady) syncUrlFromFilters();
   });
 
+  // Client-side navigation to /tasks/?... (e.g. header link or roadmap quick views) updates filters from route.query
+  watch(() => route.query, query => {
+    if (!urlReady || !import.meta.client) return;
+    readFiltersFromUrl(queryToParams(query), true);
+  }, {deep: true});
+
+  watch(() => route.hash, hash => {
+    if (!urlReady || !import.meta.client) return;
+    if (hash.startsWith('#task-')) checkHashDeepLink(hash);
+  });
+
   function handleHashChange() {
     if (location.hash.startsWith('#task-')) checkHashDeepLink();
   }
@@ -481,11 +536,7 @@ export function useTasksPage(payload: TasksPayload) {
 
   onMounted(async () => {
     await router.isReady();                                   // wait for route params before reading the address bar
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(route.query)) {
-      if (typeof value === 'string') params.set(key, value);
-    }
-    readFiltersFromUrl(params);
+    readFiltersFromUrl(queryToParams(route.query));
     filters.page = Math.max(1, filters.page);
     await nextTick();
     urlReady = true;                                          // start writing back only after the first read, so params are not cleared on arrival
@@ -516,6 +567,7 @@ export function useTasksPage(payload: TasksPayload) {
     filters,
     levels,
     stats,
+    statusCounts,
     years,
     projects,
     projectCounts,

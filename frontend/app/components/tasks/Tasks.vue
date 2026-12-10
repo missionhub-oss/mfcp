@@ -29,9 +29,10 @@ Usage:
       @select-mine="selectMine"
     />
 
-    <!-- Filters: search, project, level, tag, sort, plus the roadmap note when a project is selected -->
+    <!-- Filters: search, status, project, level, tag, sort, plus the roadmap note when a project is selected -->
     <TaskFilters
       :filters="filters"
+      :status-counts="statusCounts"
       :years="years"
       :projects="projects"
       :levels="levels"
@@ -93,6 +94,7 @@ const {
   filters,
   levels,
   stats,
+  statusCounts,
   years,
   projects,
   projectCounts,

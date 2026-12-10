@@ -68,7 +68,6 @@ const fallbackUser = (person: Participant) => ({
 export async function useProfile(props: ProfileProps) {
   const {t, localized} = useI18n();
   const account = useAccount();
-  const base = useRuntimeConfig().app.baseURL;       // task anchors and static data share the site prefix
   const {data: siteMeta} = await useSiteMeta();      // read every Nuxt context value before the await
   const override = ref<ViewOverride | null>(null);   // single override entry point for lookup, public data and refresh
   const lookupLogin = computed(() => normalizeLogin(props.lookup));
@@ -329,7 +328,7 @@ export async function useProfile(props: ProfileProps) {
   const goContribPage = (delta: number) => {
     contribPage.value = Math.max(1, Math.min(contribPageSafe.value + delta, contribPageCount.value));
   };
-  const taskHref = (task: TaskItem) => `${base}tasks/#task-${task.number}`;
+  const taskHref = (task: TaskItem) => `/tasks/#task-${task.number}`;
 
   // --- registration hint and share URL ---
   const registrationSnippet = computed(() => JSON.stringify({

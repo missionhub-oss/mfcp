@@ -1,9 +1,9 @@
 <!--
-Task filters: search, year, sort, project, level, tag and result count, ending with the roadmap note when a project is selected.
+Task filters: search, year, sort, status, project, level, tag and result count, ending with the roadmap note when a project is selected.
 Rendered by Tasks.vue; filter state lives in useTasksPage and this component only emits each selection back to the parent.
 Usage:
-  <TaskFilters :filters="filters" :years="years" :projects="projects" :levels="levels"
-    :tag-facets="tagFacets" :filtered-count="filteredTasks.length" :total-count="tasks.length"
+  <TaskFilters :filters="filters" :status-counts="statusCounts" :years="years" :projects="projects"
+    :levels="levels" :tag-facets="tagFacets" :filtered-count="filteredTasks.length" :total-count="tasks.length"
     :has-filters="hasFilters" :active-project="activeProject"
     @select-status="selectStatus" @select-project="selectProject" @select-level="selectLevel"
     @select-tag="selectTag" @clear-label="clearLabel" @search="setSearch" @year="setYear"
@@ -49,6 +49,21 @@ Usage:
               @update:model-value="onSortChange"
             />
           </Field>
+        </div>
+
+        <!-- Status: filter by claim status within the active project/tag/search scope -->
+        <div class="task-filter-row">
+          <span id="status-filter-label" class="task-filter-row__label">{{ t('tasks.filter.status') }}</span>
+          <div id="status-filter-group" class="task-filter-row__chips" role="group" aria-labelledby="status-filter-label">
+            <FilterChip
+              v-for="option in statusOptions"
+              :key="option.key"
+              size="sm"
+              :data-status="option.key"
+              :selected="filters.status === option.key"
+              @selected-change="emit('selectStatus', option.key)"
+            >{{ option.label }} <span class="task-filter-row__count">{{ option.count }}</span></FilterChip>
+          </div>
         </div>
 
         <!-- Projects: counts follow the task list after live sync -->
@@ -168,6 +183,7 @@ import {taskCopy} from './tasks-copy';
 
 const props = defineProps<{
   filters: TaskFilterState;
+  statusCounts?: {all: number; available: number; claimed: number; completed: number};
   years: number[];
   projects: ProjectFacet[];
   levels: number[];
@@ -192,6 +208,13 @@ const emit = defineEmits<{
 }>();
 
 const {t, localized} = useI18n();
+
+const statusOptions = computed(() => [
+  {key: 'all', label: t('tasks.status.all'), count: props.statusCounts?.all ?? props.totalCount},
+  {key: 'available', label: t('tasks.status.available'), count: props.statusCounts?.available ?? 0},
+  {key: 'claimed', label: t('tasks.status.claimed'), count: props.statusCounts?.claimed ?? 0},
+  {key: 'completed', label: t('tasks.status.completed'), count: props.statusCounts?.completed ?? 0},
+]);
 
 const yearOptions = computed<SelectOption[]>(() => [
   {value: 'all', label: t('tasks.filter.allYears')},
@@ -266,6 +289,12 @@ function onSortChange(value: string | string[] | null) {
   font-size: var(--ef-text-xs);
   font-variant-numeric: tabular-nums;
   color: var(--ef-ink-secondary);
+}
+
+/* Selected FilterChips invert their surface/ink; inherit inverse ink so counts stay legible in light and dark themes */
+.task-filter-row__chips :deep(.ef-chip.is-selected) .task-filter-row__count {
+  color: inherit;
+  opacity: 0.78;
 }
 
 .task-filter-meta {

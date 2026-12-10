@@ -1,19 +1,26 @@
 <!--
-Hall of fame card: portrait, name, GitHub handle, role tags, bio, member-since year and social links.
+Hall of fame card: full-width top portrait, name, GitHub handle, role tags, bio, member-since year and social links.
 Rendered by LeaderboardHall in a v-for; key and other attrs fall through from the parent onto the root Panel.
 Usage: <AmbassadorCard :person="person" />
 -->
 <template>
   <Panel class="lb-hall-card">
+    <div class="lb-hall-portrait">
+      <img
+        class="lb-hall-photo"
+        :src="portrait"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      >
+    </div>
+
     <PanelBody class="lb-hall-body">
-      <div class="lb-hall-head">
-        <Avatar size="xl" :src="portrait" :name="localized(person.name)" alt="" />
-        <div class="lb-hall-id">
-          <h2><a :href="`https://github.com/${person.github}`" target="_blank" rel="noopener noreferrer">{{ localized(person.name) }}</a></h2>
-          <p class="lb-handle">@{{ person.github }}</p>
-          <div class="lb-tags">
-            <Tag v-for="tag in person.tags" :key="tag" variant="accent" size="sm">{{ t(`hall.tag.${tag}`) }}</Tag>
-          </div>
+      <div class="lb-hall-id">
+        <h2><a :href="`https://github.com/${person.github}`" target="_blank" rel="noopener noreferrer" :tabindex="linkTabIndex">{{ localized(person.name) }}</a></h2>
+        <p class="lb-handle">@{{ person.github }}</p>
+        <div class="lb-tags">
+          <Tag v-for="tag in person.tags" :key="tag" variant="accent" size="sm">{{ t(`hall.tag.${tag}`) }}</Tag>
         </div>
       </div>
 
@@ -25,8 +32,8 @@ Usage: <AmbassadorCard :person="person" />
           <Tag variant="outline" numeric size="sm">{{ person.since }}</Tag>
         </span>
         <div class="lb-social">
-          <Button variant="text" size="sm" :href="`https://github.com/${person.github}`" target="_blank" rel="noopener noreferrer">GitHub</Button>
-          <Button v-if="person.zhihu" variant="text" size="sm" :href="person.zhihu" target="_blank" rel="noopener noreferrer">{{ t('hall.zhihu') }}</Button>
+          <Button variant="text" size="sm" :href="`https://github.com/${person.github}`" target="_blank" rel="noopener noreferrer" :tabindex="linkTabIndex">GitHub</Button>
+          <Button v-if="person.zhihu" variant="text" size="sm" :href="person.zhihu" target="_blank" rel="noopener noreferrer" :tabindex="linkTabIndex">{{ t('hall.zhihu') }}</Button>
         </div>
       </div>
     </PanelBody>
@@ -34,52 +41,66 @@ Usage: <AmbassadorCard :person="person" />
 </template>
 
 <script setup lang="ts">
-import {Avatar, Button, Panel, PanelBody, Tag} from 'endfield-ui';
+import {Button, Panel, PanelBody, Tag} from 'endfield-ui';
 import type {HallOfFameEntry} from '~~/shared/types';
 
-const props = defineProps<{person: HallOfFameEntry}>();   // Hall of fame entry passed in by the parent
+const props = defineProps<{
+  person: HallOfFameEntry;   // Hall of fame entry passed in by the parent
+  decorative?: boolean;      // True for duplicate marquee copies inside aria-hidden="true" so keyboard tabbing skips them
+}>();
 
 const {t, localized} = useI18n();
 const asset = useAsset();   // Prefix local portraits with /mfcp/
+const linkTabIndex = computed(() => props.decorative ? -1 : undefined);
 
-// Use the local portrait when present, otherwise fall back to the GitHub avatar endpoint; if both fail, Avatar shows the name initial
+// Use the local portrait when present, otherwise fall back to the GitHub avatar endpoint
 const portrait = computed(() => props.person.avatar
   ? asset(props.person.avatar)
-  : `https://github.com/${props.person.github}.png?size=320`);
+  : `https://github.com/${props.person.github}.png?size=640`);
 </script>
 
 <style scoped lang="scss">
 .lb-hall-card {
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  overflow: hidden;
+  transition:
+    border-color var(--ef-duration-fast) var(--ef-ease-standard),
+    transform var(--ef-duration-fast) var(--ef-ease-standard);
+}
+
+.lb-hall-card:hover {
+  border-color: var(--ef-action);
+  transform: translateY(-2px);
+}
+
+/* Full-bleed square top portrait matching the classic editorial proportion */
+.lb-hall-portrait {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid var(--ef-line);
+  background: var(--ef-surface-sunken);
+}
+
+.lb-hall-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
 .lb-hall-body {
   display: flex;
-  height: 100%;
+  flex: 1;
   flex-direction: column;
-  gap: 1rem;
-}
-
-.lb-hall-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-}
-
-/* Avatar 0.1.0 keeps the initial on the same line after the image loads; stack the initial back beneath the image */
-.lb-hall-head :deep(.ef-avatar__image) {
-  position: relative;
-  z-index: 1;
-}
-
-.lb-hall-head :deep(.ef-avatar__fallback) {
-  position: absolute;
-  inset: 0;
+  gap: 0.75rem;
 }
 
 .lb-hall-id {
   min-width: 0;
-  padding-top: 0.25rem;
 }
 
 .lb-hall-id h2 {
@@ -115,8 +136,9 @@ const portrait = computed(() => props.person.avatar
 
 .lb-bio {
   margin: 0;
+  flex: 1;
   font-size: var(--ef-text-sm);
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--ef-ink-secondary);
 }
 
@@ -125,9 +147,9 @@ const portrait = computed(() => props.person.avatar
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
+  gap: 0.5rem 0.75rem;
   margin-top: auto;
-  padding-top: 1rem;
+  padding-top: 0.875rem;
   border-top: 1px solid var(--ef-line);
 }
 
