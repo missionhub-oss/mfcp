@@ -84,16 +84,21 @@ const pad = (value: number) => String(value).padStart(2, '0');
   border-bottom: 1px solid var(--ef-line);
 }
 
-/* --- 1px grid: one outer line, hairline gaps between cells drawn by the background color --- */
+/* --- 1px hairline flex grid: overlapping 1px cell borders so incomplete last rows center cleanly with full frames --- */
 .home-partners__grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1px;
+  --partner-cols: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
-  padding: 0;
-  border: 1px solid var(--ef-line);
-  background: var(--ef-line);
+  padding: 1px 0 0 1px;
   list-style: none;
+}
+
+.home-partners__grid > li {
+  flex: 0 0 calc((100% - 0.5px) / var(--partner-cols) + 1px);
+  min-width: 0;
+  margin: -1px 0 0 -1px;
 }
 
 .home-partners__item {
@@ -107,6 +112,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
   justify-content: space-between;
   gap: 0.75rem;
   padding: 1.25rem 0.875rem 1rem;
+  border: 1px solid var(--ef-line);
   background: var(--ef-surface);
   color: var(--ef-ink);
   text-decoration: none;
@@ -115,6 +121,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 
 .home-partners__item:hover,
 .home-partners__item:focus-visible {
+  z-index: 1;
   background: var(--ef-surface-raised);
 }
 
@@ -137,6 +144,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
   height: 3.5rem;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 /* Source logos vary wildly in size: use a fixed-height box with contain to keep the aspect ratio;
@@ -148,10 +156,33 @@ const pad = (value: number) => String(value).padStart(2, '0');
   object-fit: contain;
 }
 
-/* ReedPilot's PNG has wide margins; cover crops them so the center mark reads clearly; the light/dark filter lives in partner-logos.scss */
+/* Square-canvas logos with wide transparent padding: scale inside the clipped logo slot so the mark reads clearly */
 .home-partners__logo img[data-logo='reedpilot'] {
+  width: auto;
+  max-width: 100%;
+  height: 9rem;
   object-fit: cover;
-  object-position: 50% 54%;
+  object-position: 50% 49%;
+}
+
+.home-partners__logo img[data-logo='jiachen'] {
+  width: auto;
+  max-width: 100%;
+  height: 8.5rem;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.home-partners__logo img[data-logo='sifli'] {
+  width: auto;
+  max-width: 100%;
+  height: 4.75rem;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.home-partners__logo img[data-logo='dsh-tui'] {
+  image-rendering: pixelated;
 }
 
 .home-partners__name {
@@ -164,20 +195,21 @@ const pad = (value: number) => String(value).padStart(2, '0');
   transition: color var(--ef-duration-fast) var(--ef-ease-standard);
 }
 
-.home-partners__item:hover .home-partners__name {
+.home-partners__item:hover .home-partners__name,
+.home-partners__item:focus-visible .home-partners__name {
   color: var(--ef-ink);
 }
 
-/* Brand logos keep their own colors; currentColor SVGs like ghfind follow the text color */
+/* Light/dark contrast adaptations for individual logos live in assets/scss/partner-logos.scss */
 @media (max-width: 1100px) {
   .home-partners__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --partner-cols: 4;
   }
 }
 
 @media (max-width: 760px) {
   .home-partners__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --partner-cols: 2;
   }
 }
 
@@ -192,7 +224,19 @@ const pad = (value: number) => String(value).padStart(2, '0');
   }
 
   .home-partners__logo img {
-    max-height: 2rem;
+    height: 2rem;
+  }
+
+  .home-partners__logo img[data-logo='reedpilot'] {
+    height: 6.5rem;
+  }
+
+  .home-partners__logo img[data-logo='jiachen'] {
+    height: 6rem;
+  }
+
+  .home-partners__logo img[data-logo='sifli'] {
+    height: 3.5rem;
   }
 }
 </style>

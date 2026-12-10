@@ -65,9 +65,14 @@ body {
   margin-inline: auto;
 }
 
-/* The header shares the page column: endfield pads the top bar with a fixed 1rem, so match the container edge instead */
+/* The header shares the page column: match the container edge with a crisp 1px rule and no heavy drop shadow */
 :root .ef-top-bar {
+  min-height: 64px;
   padding-inline: max(var(--mfcp-gutter), calc((100% - var(--mfcp-container)) / 2));
+  border-bottom: 1px solid var(--ef-line);
+  box-shadow: none;
+  background: color-mix(in srgb, var(--ef-surface) 92%, transparent);
+  backdrop-filter: blur(12px);
 }
 
 /* Site-wide skip link: shared by the normal layout and the error page, kept global so neither has to duplicate it */
@@ -95,6 +100,11 @@ body {
 
 .mfcp-page {
   padding-block: clamp(2rem, 5vw, 4.25rem) clamp(4rem, 8vw, 7rem);
+}
+
+/* Home begins with a full-bleed hero flush beneath the sticky top bar */
+.mfcp-page--home {
+  padding-top: 0;
 }
 
 .mfcp-section {
@@ -181,7 +191,7 @@ body {
   @include mfcp-dark-tokens;
 }
 
-/* The inverse band is always dark, so it uses the light accent and focus ring. */
+/* Inverse band: dark surface in light theme, light surface in dark theme. */
 :root [data-theme="inverse"] {
   --ef-action: #e84c22;
   --ef-action-pressed: #c92d02;
@@ -193,6 +203,12 @@ body {
   --ef-signal-deep: #b22600;
   --ef-signal-ink: #7a1800;
   --ef-focus: #ff9d80;
+}
+
+:root[data-theme="dark"] [data-theme="inverse"] {
+  --ef-accent-ink: #b22600;
+  --ef-accent-ink-inverse: #ff9d80;
+  --ef-focus: #e84c22;
 }
 
 @media (max-width: 700px) {

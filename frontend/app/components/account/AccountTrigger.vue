@@ -77,6 +77,27 @@ const handleClick = async () => {
 </script>
 
 <style scoped lang="scss">
+/* Flat, shadow-free topbar account button aligned with the segmented switches */
+.account-entry,
+.account-entry:hover,
+.account-entry:active {
+  box-shadow: none;
+}
+
+.account-entry.is-signed-in {
+  border: 1px solid var(--ef-line-strong);
+  border-radius: 2px;
+  background: var(--ef-surface);
+  color: var(--ef-ink);
+  box-shadow: none;
+}
+
+.account-entry.is-signed-in:hover {
+  border-color: var(--ef-action);
+  background: var(--ef-surface-muted);
+  box-shadow: none;
+}
+
 /* Only the signed-in label is narrowed; the avatar and level Tag survive down to 390px */
 .account-entry__login {
   max-width: 8rem;

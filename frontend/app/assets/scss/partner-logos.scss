@@ -2,41 +2,69 @@
 // SPDX-License-Identifier: MIT
 
 /*
-Light/dark corrections for partner logos: shared by the home partner wall and the news PartnerLogo.
-Every logo carries data-logo and the rules live only here; components no longer each define their own filters.
+Light/dark corrections for partner logos and the HomeJoin initiator mark.
+Every partner logo carries data-logo and the rules live only here (unscoped) so components never
+rely on scoped :global(...) selectors or duplicate filter overrides.
 */
 
-/* Light surface: give dark or white-stroked logos a thin edge so they do not melt into the white background */
-:root[data-theme="light"] img[data-logo] {
-  filter: drop-shadow(0 0 0.5px color-mix(in srgb, var(--ef-ink) 65%, transparent));
+/* HomeJoin initiator wordmark sits inside a data-theme="inverse" band:
+   light theme (and default unset root) renders a dark band (#191919), so invert black ink to white
+   while rotating red accents back to red; dark theme renders a light band (#fafafa) needing no filter. */
+:root:not([data-theme="dark"]) img[data-brand-mark="process-mission"] {
+  filter: invert(1) hue-rotate(180deg);
 }
 
-/* Light surface: logos that are white themselves are darkened one step to keep the brand outline */
-:root[data-theme="light"] img[data-logo="humanfia"],
-:root[data-theme="light"] img[data-logo="kubuds"],
-:root[data-theme="light"] img[data-logo="renesas"],
-:root[data-theme="light"] img[data-logo="spacemit"],
-:root[data-theme="light"] img[data-logo="canaan"],
-:root[data-theme="light"] img[data-logo="dsh-go"],
-:root[data-theme="light"] img[data-logo="dsh-tui"] {
-  filter: brightness(0.35) drop-shadow(0 0 0.5px color-mix(in srgb, var(--ef-ink) 40%, transparent));
+/* Light surface: pure white marks on transparent become crisp black ink */
+:root:not([data-theme="dark"]) img[data-logo="renesas"],
+:root:not([data-theme="dark"]) img[data-logo="canaan"],
+:root:not([data-theme="dark"]) img[data-logo="kubuds"],
+:root:not([data-theme="dark"]) img[data-logo="reedpilot"] {
+  filter: brightness(0);
 }
 
-/* Light surface: the ReedPilot source has a light background of its own; darken it further so it does not turn grey */
-:root[data-theme="light"] img[data-logo="reedpilot"] {
-  filter: brightness(0) drop-shadow(0 0 0.5px var(--ef-ink));
+/* Light surface: light-neutral + brand-accent SVGs invert neutral ink while keeping brand accents */
+:root:not([data-theme="dark"]) img[data-logo="ghfind"],
+:root:not([data-theme="dark"]) img[data-logo="humanfia"] {
+  filter: invert(1) hue-rotate(180deg);
 }
 
-/* Dark surface: invert dark logos to white; the HUST / sifli dark marks also need lifting on a dark background */
-:root[data-theme="dark"] img[data-logo="jiachen"],
-:root[data-theme="dark"] img[data-logo="reedpilot"],
-:root[data-theme="dark"] img[data-logo="dsh-tui"],
-:root[data-theme="dark"] img[data-logo="hust"],
-:root[data-theme="dark"] img[data-logo="sifli"] {
-  filter: brightness(0) invert(0.92);
+/* Light surface: invert white SPACEMIT wordmark to black while keeping the lime cube legible */
+:root:not([data-theme="dark"]) img[data-logo="spacemit"] {
+  filter: invert(1) hue-rotate(180deg) saturate(1.15) brightness(0.88);
 }
 
-/* Dark surface: the RustSBI source is black on white, so invert it straight */
+/* Light surface: RustSBI has an opaque white background; multiply knocks out white on hover too */
+:root:not([data-theme="dark"]) img[data-logo="rustsbi"] {
+  mix-blend-mode: multiply;
+}
+
+/* Light surface: DSH Go is a very pale pastel gradient; gently lift contrast and edge separation */
+:root:not([data-theme="dark"]) img[data-logo="dsh-go"] {
+  filter: contrast(1.1) saturate(1.2) drop-shadow(0 1px 2px rgba(20, 20, 20, 0.25));
+}
+
+/* Dark surface: dark monochrome Jiachen stamp inverts to crisp off-white */
+:root[data-theme="dark"] img[data-logo="jiachen"] {
+  filter: brightness(0) invert(0.95);
+}
+
+/* Dark surface: RustSBI is black-on-white grayscale; invert to white-on-black and screen out black */
 :root[data-theme="dark"] img[data-logo="rustsbi"] {
   filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+/* Dark surface: Gevico has dark navy lettering paired with bright blue icon/text */
+:root[data-theme="dark"] img[data-logo="gevico"] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Dark surface: HUST OpenAtom Club is dark navy with a yellow beak; invert + hue-rotate keeps detail */
+:root[data-theme="dark"] img[data-logo="hust"] {
+  filter: invert(1) hue-rotate(180deg) brightness(1.18) contrast(1.05);
+}
+
+/* Dark surface: lift WHULUG's deep royal-blue penguin slightly off dark cards */
+:root[data-theme="dark"] img[data-logo="whulug"] {
+  filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 255, 255, 0.22));
 }

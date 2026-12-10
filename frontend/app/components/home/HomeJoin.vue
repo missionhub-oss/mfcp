@@ -36,6 +36,7 @@ Usage: <HomeJoin />
           <div class="home-join__initiator">
             <img
               :src="asset('assets/process-mission.png')"
+              data-brand-mark="process-mission"
               alt="Process Mission / 进程使命"
               width="310"
               height="100"
@@ -75,17 +76,17 @@ Usage: <HomeJoin />
           <div v-if="qqGroups.length" class="home-join__qq">
             <span class="home-join__qq-label">{{ t('join.qqTitle') }}</span>
             <div class="home-join__qq-links">
-              <Button
+              <a
                 v-for="group in qqGroups"
                 :key="group.id"
-                variant="text"
-                size="sm"
+                class="home-join__qq-link"
                 :href="group.url"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {{ t(group.labelKey) }}
-              </Button>
+                <span>{{ t(group.labelKey) }}</span>
+                <ArrowCorner :size="12" aria-hidden="true" />
+              </a>
             </div>
           </div>
         </Panel>
@@ -97,13 +98,13 @@ Usage: <HomeJoin />
 <script setup lang="ts">
 // --- endfield components: button group, panel and arrow ---
 import {ArrowCorner, Button, ButtonGroup, Panel} from 'endfield-ui';
-import {repositoryUrl} from '~/utils/content';   // participant guide lives at participants/README.md in the repository
+import {communityUrl as defaultCommunityUrl, repositoryUrl} from '~/utils/content';   // participant guide lives at participants/README.md in the repository
 
 // --- Data ---
 const {t, locale} = useI18n();
 const {data: site} = await useSiteMeta();
 const asset = useAsset();   // both local images need the /mfcp/ prefix
-const communityUrl = computed(() => site.value?.communityUrl ?? '');   // Feishu group invite link
+const communityUrl = computed(() => site.value?.communityUrl || defaultCommunityUrl);   // Feishu group invite link
 const qqGroups = computed(() => site.value?.qqGroups ?? []);
 const registerUrl = `${repositoryUrl}/blob/main/participants/README.md`;
 
@@ -165,16 +166,13 @@ const words = computed(() => locale.value === 'en'
 
 .home-join__initiator {
   display: inline-flex;
+  align-items: center;
   margin-top: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  /* The mark is dark on a transparent background: back it with white so it stays readable in both inverse bands */
-  background: var(--ef-white);
 }
 
 .home-join__initiator img {
   display: block;
-  width: auto;
-  max-width: min(100%, 12.5rem);
+  width: min(100%, 15rem);
   height: auto;
 }
 
@@ -184,8 +182,8 @@ const words = computed(() => locale.value === 'en'
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  padding: clamp(1rem, 2vw, 1.5rem);
+  gap: 0.875rem;
+  padding: clamp(1.25rem, 2.2vw, 1.75rem);
   text-align: center;
 }
 
@@ -212,9 +210,10 @@ const words = computed(() => locale.value === 'en'
 .home-join__qr-image {
   display: block;
   width: 11.25rem;
-  height: auto;
-  padding: 0.625rem;
-  background: var(--ef-white);
+  height: 11.25rem;
+  border: 1px solid var(--ef-line);
+  border-radius: 4px;
+  background: #ffffff;
 }
 
 .home-join__qr-copy {
@@ -228,10 +227,10 @@ const words = computed(() => locale.value === 'en'
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.625rem;
   align-self: stretch;
   margin-top: 0.25rem;
-  padding-top: 0.75rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--ef-line);
 }
 
@@ -246,7 +245,35 @@ const words = computed(() => locale.value === 'en'
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.25rem 0.5rem;
+  gap: 0.5rem;
+}
+
+.home-join__qq-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--ef-line-strong);
+  background: var(--ef-surface);
+  color: var(--ef-ink);
+  font-size: var(--ef-text-xs);
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    border-color var(--ef-duration-fast) var(--ef-ease-standard),
+    background-color var(--ef-duration-fast) var(--ef-ease-standard);
+}
+
+.home-join__qq-link:hover,
+.home-join__qq-link:focus-visible {
+  border-color: var(--ef-action);
+  background: var(--ef-surface-muted);
+}
+
+.home-join__qq-link:focus-visible {
+  outline: 2px solid var(--ef-action);
+  outline-offset: 2px;
 }
 
 /* --- Narrow screens: single column, QR card no longer hugs the right --- */

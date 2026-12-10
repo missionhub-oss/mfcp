@@ -9,11 +9,14 @@ The task count comes from the layout; live changes stay in useTaskCount's shared
 -->
 <template>
   <TopBar>
-    <!-- Brand area: industrial mark plus two-line wordmark, always linking back to the site root -->
+    <!-- Brand area: industrial mark plus full MFCP wordmark, always linking back to the site root -->
     <template #brand>
       <NuxtLink to="/" class="app-brand" :aria-label="t('nav.home')">
-        <span class="app-brand__mark" aria-hidden="true">M<span>F</span></span>
-        <span class="app-brand__name">Mission <span>Forge</span></span>
+        <MfcpMark class="app-brand__svg" />
+        <span class="app-brand__name">
+          <span class="app-brand__primary">Mission Forge</span>
+          <span class="app-brand__secondary">Contributor Program</span>
+        </span>
       </NuxtLink>
     </template>
 
@@ -29,7 +32,7 @@ The task count comes from the layout; live changes stay in useTaskCount's shared
       >
         {{ t(item.label) }}
       </NuxtLink>
-      <a class="app-header__nav-link" :href="portalUrl" target="_blank" rel="noopener noreferrer">
+      <a class="app-header__nav-link" :href="portalUrl">
         {{ t('nav.portal') }}
       </a>
       <NavAction
@@ -83,7 +86,7 @@ The task count comes from the layout; live changes stay in useTaskCount's shared
           >
             {{ t(item.label) }}
           </NavMenuItem>
-          <NavMenuItem :href="portalUrl" target="_blank" rel="noopener noreferrer">
+          <NavMenuItem :href="portalUrl">
             {{ t('nav.portal') }}
           </NavMenuItem>
           <template #tools>
@@ -126,6 +129,7 @@ import {ArrowRight, IconButton, Menu, NavAction, NavMenu, NavMenuItem, Tag, TopB
 import {NuxtLink} from '#components';   // :as needs a real router component; the <NuxtLink> in the template cannot be used as a value
 import AccountTrigger from '~/components/account/AccountTrigger.vue';
 import LanguageSwitch from '~/components/layout/LanguageSwitch.vue';
+import MfcpMark from '~/components/layout/MfcpMark.vue';
 import ThemeSwitch from '~/components/layout/ThemeSwitch.vue';
 
 const props = defineProps<{taskCount?: number}>();   // claimable task count from the layout; no badge when the error page has no data
@@ -161,55 +165,56 @@ const closeMenuLabel = computed(() => locale.value === 'zh' ? '关闭菜单' : '
 </script>
 
 <style scoped lang="scss">
-/* Original MFCP wordmark: red M/F block plus Mission Forge. Do not redesign it. */
+/* Unified MFCP brand lockup: geometric MFCP emblem plus full Mission Forge Contributor Program wordmark. */
 .app-brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
   color: var(--ef-ink);
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -1px;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.app-brand__mark {
-  display: flex;
+.app-brand__svg {
   width: 34px;
   height: 34px;
-  margin-right: 7px;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  padding-right: 4px;
-  background: var(--ef-action);
-  color: #fff;
-  font: 800 21px/1 var(--ef-font-display);
-  letter-spacing: -5px;
 }
 
-.app-brand__mark span {
+.app-brand__name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
   font-size: 16px;
-  transform: translateY(5px);
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
-.app-brand__name span {
+.app-brand__primary {
+  font-weight: 700;
+  color: var(--ef-ink);
+}
+
+.app-brand__secondary {
   color: var(--ef-ink-secondary);
   font-weight: 400;
 }
 
-/* Desktop navigation: draw the current section underline from tokens; the links themselves stay plain */
+/* Desktop navigation: align links right alongside the tools with a subtle divider so no empty gap floats in the middle */
 .app-header__nav {
   display: flex;
+  flex: 1 1 auto;
   min-width: 0;
   align-items: center;
-  justify-content: center;
-  gap: 0.125rem;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin-right: 0.5rem;
+  padding-right: 0.75rem;
+  border-right: 1px solid var(--ef-line);
 }
 
 .app-header__nav-link {
-  padding: 0.5rem 0.45rem;
+  padding: 0.5rem 0.5rem;
   border-bottom: 2px solid transparent;
   color: var(--ef-ink-secondary);
   font-size: var(--ef-text-sm);
@@ -232,12 +237,24 @@ const closeMenuLabel = computed(() => locale.value === 'zh' ? '关闭菜单' : '
 }
 
 .app-header__tasks {
-  margin-left: 0.375rem;
+  margin-left: 0.5rem;
+  border: 1px solid var(--ef-line-strong);
+  background: var(--ef-surface-raised);
+  color: var(--ef-ink);
+  transition: border-color var(--ef-duration-fast) var(--ef-ease-standard),
+    background-color var(--ef-duration-fast) var(--ef-ease-standard),
+    color var(--ef-duration-fast) var(--ef-ease-standard);
 }
 
-/* The task board has no text to underline, so mark the current section with a signal-colored ring */
+.app-header__tasks:hover {
+  border-color: var(--ef-action);
+  color: var(--ef-accent-ink);
+}
+
+/* The task board has no text to underline, so mark the current section with a signal-colored border */
 .app-header__tasks.is-current {
-  box-shadow: inset 0 0 0 2px var(--ef-action);
+  border-color: var(--ef-action);
+  box-shadow: inset 0 0 0 1px var(--ef-action);
 }
 
 .app-header__task-label {
@@ -270,7 +287,7 @@ const closeMenuLabel = computed(() => locale.value === 'zh' ? '关闭菜单' : '
 }
 
 /* Fold the desktop nav into the full-screen menu when space runs out; the tool area stays until 820px */
-@media (max-width: 1239px) {
+@media (max-width: 1220px) {
   .app-header__nav {
     display: none;
   }
@@ -286,9 +303,17 @@ const closeMenuLabel = computed(() => locale.value === 'zh' ? '关闭菜单' : '
   }
 }
 
-@media (max-width: 700px) {
-  .app-brand {
-    font-size: 21px;
+@media (max-width: 640px) {
+  .app-brand__name {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 14px;
+  }
+
+  .app-brand__secondary {
+    font-size: 10.5px;
+    letter-spacing: 0;
   }
 }
 
@@ -301,20 +326,20 @@ const closeMenuLabel = computed(() => locale.value === 'zh' ? '关闭菜单' : '
 
 @media (max-width: 430px) {
   .app-brand {
-    gap: 5px;
-    font-size: 17px;
+    gap: 8px;
   }
 
-  .app-brand__mark {
-    width: 26px;
-    height: 26px;
-    margin-right: 2px;
-    font-size: 17px;
+  .app-brand__svg {
+    width: 28px;
+    height: 28px;
   }
 
-  .app-brand__mark span {
+  .app-brand__name {
     font-size: 13px;
-    transform: translateY(4px);
+  }
+
+  .app-brand__secondary {
+    font-size: 10px;
   }
 }
 </style>

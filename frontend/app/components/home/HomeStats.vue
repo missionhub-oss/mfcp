@@ -113,7 +113,8 @@ const label = computed(() => locale.value === 'en' ? 'Program data' : '项目数
   transition: color var(--ef-duration-fast) var(--ef-ease-standard);
 }
 
-.home-stats__item:hover .home-stats__arrow {
+.home-stats__item:hover .home-stats__arrow,
+.home-stats__item:focus-visible .home-stats__arrow {
   color: var(--ef-accent-ink);
 }
 

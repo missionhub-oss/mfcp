@@ -4,7 +4,7 @@ The route comes from Nuxt file routing with no registration; to change the home 
 Usage: visit / or /mfcp/
 -->
 <template>
-  <main id="main" class="mfcp-page">
+  <main id="main" class="mfcp-page mfcp-page--home">
     <!-- Hero → stats → growth path → partners → join -->
     <HomeHero />
     <HomeStats />

@@ -19,6 +19,7 @@ Usage:
           <nav class="app-footer__links" :aria-label="navLabel">
             <a :href="repositoryUrl" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             <a :href="communityUrl" target="_blank" rel="noopener noreferrer">{{ t('nav.join') }}</a>
+            <NuxtLink to="/projects/">{{ t('nav.projects') }}</NuxtLink>
             <NuxtLink to="/tasks/">{{ t('nav.tasks') }}</NuxtLink>
           </nav>
         </PanelBody>
@@ -69,6 +70,7 @@ const navLabel = computed(() => locale.value === 'zh' ? '页脚导航' : 'Footer
 }
 
 .app-footer__mark {
+  margin: 0;
   color: var(--ef-accent-ink);
   font-family: var(--ef-font-mono);
   font-size: var(--ef-text-xs);
@@ -77,6 +79,7 @@ const navLabel = computed(() => locale.value === 'zh' ? '页脚导航' : 'Footer
 }
 
 .app-footer__copy {
+  margin: 0;
   color: var(--ef-ink-secondary);
   font-size: var(--ef-text-sm);
 }
