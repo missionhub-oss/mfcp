@@ -1,51 +1,60 @@
 <!--
-Leaderboard route /leaderboard/: the hall of fame and ranking tabs share one page.
-Tab state stays out of the route and only writes #hall / #ranking; entering with #contributor-<login> locates the person directly.
-Usage: /leaderboard/, /leaderboard/#hall
+Open Source Dojo route /leaderboard/: Endfield-style dojo stage on top, with leaderboard (default) and Hall of Fame tabs below.
+Tab state stays out of the route and only writes #ranking / #hall; entering with #contributor-<login> locates the person directly.
+Usage: /leaderboard/, /leaderboard/#ranking, /leaderboard/#hall
 -->
 <template>
-  <main id="main" class="mfcp-container mfcp-page lb-page">
-    <!-- The header swaps title and description with the current tab, so the panels do not repeat the intro -->
-    <PageHeader
-      meta="// MISSIONHUB · MFCP"
-      :title="pageTitle"
-      :description="pageDescription"
-      divider
-    >
-      <template #title><span id="hall-title">{{ pageTitle }}</span></template>
-    </PageHeader>
+  <main id="main" class="mfcp-page mfcp-page--home lb-page">
+    <DojoStage
+      :people="allParticipants"
+      :selected-level="selectedLevel"
+      @select-level="onSelectLevel"
+    />
 
-    <!-- Two tabs: Tabs provides tablist semantics and arrow / Home / End roaming -->
-    <Tabs v-model="activeTab" variant="wedge" class="lb-tabs" @update:model-value="onTabChange">
-      <TabList :aria-label="t('hall.tabsLabel')">
-        <Tab value="hall" id="hall-tab-hall" data-leaderboard-tab="hall">{{ t('hall.tab.hall') }}</Tab>
-        <Tab value="ranking" id="hall-tab-ranking" data-leaderboard-tab="ranking">{{ t('hall.tab.ranking') }}</Tab>
-      </TabList>
+    <div class="mfcp-container lb-body">
+      <!-- Two tabs: leaderboard first (default), Hall of Fame second -->
+      <Tabs v-model="activeTab" variant="wedge" class="lb-tabs" @update:model-value="onTabChange">
+        <TabList :aria-label="t('hall.tabsLabel')">
+          <Tab value="ranking" id="hall-tab-ranking" data-leaderboard-tab="ranking">{{ t('hall.tab.ranking') }}</Tab>
+          <Tab value="hall" id="hall-tab-hall" data-leaderboard-tab="hall">{{ t('hall.tab.hall') }}</Tab>
+        </TabList>
 
-      <!-- Both panels stay mounted and Tabs controls visibility with hidden; deep links and tab switches never refetch -->
-      <TabPanel value="hall" class="lb-panel">
-        <LeaderboardHall :active="activeTab === 'hall'" />
-      </TabPanel>
-      <TabPanel value="ranking" class="lb-panel">
-        <LeaderboardRanking :active="activeTab === 'ranking'" />
-      </TabPanel>
-    </Tabs>
+        <!-- Both panels stay mounted and Tabs controls visibility with hidden; deep links and tab switches never refetch -->
+        <TabPanel value="ranking" class="lb-panel">
+          <LeaderboardRanking
+            :active="activeTab === 'ranking'"
+            :selected-level="selectedLevel"
+            @clear-level="selectedLevel = null"
+          />
+        </TabPanel>
+        <TabPanel value="hall" class="lb-panel">
+          <LeaderboardHall :active="activeTab === 'hall'" />
+        </TabPanel>
+      </Tabs>
+    </div>
   </main>
 </template>
 
 <script setup lang="ts">
-import {PageHeader, Tab, TabList, TabPanel, Tabs} from 'endfield-ui';
+import {Tab, TabList, TabPanel, Tabs} from 'endfield-ui';
+import DojoStage from '~/components/leaderboard/DojoStage.vue';
+import type {Participant} from '~~/shared/types';
 
 const {t} = useI18n();
 usePageBody({page: 'leaderboard', className: 'leaderboard-page'});
-usePageSeo({titleKey: 'meta.title.leaderboard', descriptionKey: 'hall.description', path: 'leaderboard/'});
+usePageSeo({titleKey: 'meta.title.leaderboard', descriptionKey: 'ranking.description', path: 'leaderboard/'});
 
-// Default to the ranking; the hall of fame is the second choice
+const {data} = await useAsyncData<{leaderboard: Participant[]; participants: Participant[]}>('mfcp-leaderboard', () => $fetch('/api/leaderboard'));
+const allParticipants = computed(() => data.value?.participants ?? data.value?.leaderboard ?? []);
+
+// Default to the contributor leaderboard inside the Open Source Dojo
 const activeTab = ref<'hall' | 'ranking'>('ranking');
+const selectedLevel = ref<number | null>(null);
 
-// Header follows the tab: the existing i18n keys already provide both sets of title and description
-const pageTitle = computed(() => activeTab.value === 'hall' ? t('hall.title') : t('ranking.title'));
-const pageDescription = computed(() => activeTab.value === 'hall' ? t('hall.description') : t('ranking.description'));
+function onSelectLevel(level: number) {
+  selectedLevel.value = selectedLevel.value === level ? null : level;
+  if (activeTab.value !== 'ranking') onTabChange('ranking');
+}
 
 // Changing tabs only rewrites the hash, without adding a history entry
 function onTabChange(value: string) {
@@ -93,14 +102,13 @@ onBeforeUnmount(() => {
 .lb-page {
   display: flex;
   flex-direction: column;
-  padding-top: clamp(1.25rem, 2.8vw, 2rem);
 }
 
-.lb-tabs {
-  margin-top: clamp(1rem, 2vw, 1.5rem);
+.lb-body {
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
 }
 
 .lb-panel {
-  padding-top: clamp(1rem, 2vw, 1.5rem);
+  padding-top: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 </style>

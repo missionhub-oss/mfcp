@@ -11,11 +11,20 @@ Usage: <LeaderboardRanking :active="activeTab === 'ranking'" />
 
     <!-- Search and result status -->
     <div class="lb-toolbar">
-      <p class="lb-status" role="status" aria-live="polite">
-        <span id="visible-count">{{ matches.length }}</span> {{ t('people.count') }}
-        <span class="lb-status-divider" aria-hidden="true">/</span>
-        <span>{{ pageLabel(page, pageCount) }}</span>
-      </p>
+      <div class="lb-status-group">
+        <p class="lb-status" role="status" aria-live="polite">
+          <span id="visible-count">{{ matches.length }}</span> {{ t('people.count') }}
+          <span class="lb-status-divider" aria-hidden="true">/</span>
+          <span>{{ pageLabel(page, pageCount) }}</span>
+        </p>
+        <Button
+          v-if="selectedLevel !== null"
+          variant="text"
+          size="sm"
+          class="lb-level-clear"
+          @click="emit('clear-level')"
+        >L{{ selectedLevel }} · {{ t('dojo.filterClear') }}</Button>
+      </div>
 
       <Field class="lb-search" :label="t('people.search')" :help="c.searchHelp" control-id="search">
         <Input variant="outline" v-model="query" type="search" autocomplete="off" :placeholder="t('people.search')" size="md">
@@ -117,15 +126,23 @@ import type {Participant} from '~~/shared/types';
 
 interface LeaderboardPayload {
   leaderboard: Participant[];
+  participants?: Participant[];
 }
 
-defineProps<{active: boolean}>();   // Visibility follows the page tab state
+const props = withDefaults(defineProps<{
+  active: boolean;   // Visibility follows the page tab state
+  selectedLevel?: number | null;
+}>(), {
+  selectedLevel: null,
+});
+const emit = defineEmits<{'clear-level': []}>();
 
 // --- Pagination and data ---
 const pageSize = 10;   // 10 people per page, same as the legacy site; changing this affects page count and deep links
 const {t, locale} = useI18n();
 const {data} = await useAsyncData<LeaderboardPayload>('mfcp-leaderboard', () => $fetch('/api/leaderboard'));   // Shares one request with the hall of fame
 const people = computed(() => data.value?.leaderboard ?? []);
+const allParticipants = computed(() => data.value?.participants ?? people.value);
 const query = ref('');
 const currentPage = ref(1);
 const openItems = ref<string[]>([]);   // Logins currently expanded, handed to the Accordion's multiple mode
@@ -152,11 +169,15 @@ const c = computed(() => locale.value === 'zh'
       progressLabel: 'Progress to next level',
     });
 
-// --- Search: matches logins only, never display names ---
+// --- Search & optional dojo level filter: include unranked senior mentors when filtering by their level ---
 const loginKey = (person: Participant) => String(person.login).toLowerCase();
 const matches = computed(() => {
   const value = query.value.trim().toLowerCase();
-  return people.value.filter(person => loginKey(person).includes(value));
+  const source = props.selectedLevel === null ? people.value : allParticipants.value;
+  return source.filter(person =>
+    (props.selectedLevel === null || person.level === props.selectedLevel) &&
+    loginKey(person).includes(value),
+  );
 });
 
 // --- Pagination derived values ---
@@ -179,8 +200,8 @@ function levelProgress(person: Participant) {
 
 const isTop = (person: Participant) => (person.rank ?? 0) > 0 && (person.rank ?? 0) <= 3;
 
-// Return to page one whenever the search changes; flush sync makes it apply on the input itself
-watch(query, () => {currentPage.value = 1;}, {flush: 'sync'});
+// Return to page one whenever the search or selected dojo rank changes
+watch([query, () => props.selectedLevel], () => {currentPage.value = 1;}, {flush: 'sync'});
 
 // --- Paging: clamp the boundary, move focus to the heading, then scroll the list back to the top ---
 function goToPage(next: number) {
@@ -196,6 +217,7 @@ const pageLabel = computed(() => (current: number, total: number) =>
 // Return focus to the input after clearing the search so typing can continue
 async function clearSearch() {
   query.value = '';
+  emit('clear-level');
   currentPage.value = 1;
   await nextTick();
   document.getElementById('search')?.focus();
@@ -214,7 +236,8 @@ async function applyContributorHash(hash = '') {
   }
   const index = people.value.findIndex(person => loginKey(person) === login);
   if (index < 0) return;
-  query.value = '';   // Clear the search first, otherwise the target may be filtered out
+  query.value = '';   // Clear the search and rank filter first, otherwise the target may be filtered out
+  emit('clear-level');
   currentPage.value = Math.floor(index / pageSize) + 1;
   openItems.value = [login];   // Deep links expand the details directly
   await nextTick();
@@ -263,8 +286,16 @@ onBeforeUnmount(() => {
   gap: 1.5rem 3rem;
 }
 
+.lb-status-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.35rem;
+}
+
 .lb-status {
-  margin: 0 0 0.35rem;
+  margin: 0;
   font-family: var(--ef-font-tech);
   font-size: var(--ef-text-sm);
   line-height: 1.6;
