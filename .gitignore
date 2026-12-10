@@ -1,3 +1,9 @@
 node_modules/
 site-dist/
 .mfcp-runtime/
+.mfcp-build.log
+.claude/
+agent/
+
+.mfcp-*.log
+
