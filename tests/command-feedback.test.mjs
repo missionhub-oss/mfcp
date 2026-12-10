@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isBotCommand, parseCommand } from '../scripts/lib/commands.mjs';
 import { formatCommandFeedback, errorOutcome } from '../scripts/lib/command-feedback.mjs';
+import { FEISHU_GROUP_URL, MEETINGS_URL, REGIONAL_QQ_GROUPS } from '../scripts/lib/community-links.mjs';
 import { isTrustedBotComment } from '../scripts/lib/bot-identity.mjs';
 import { reactionForOutcome } from '../scripts/lib/command-reactions.mjs';
 
@@ -39,9 +40,14 @@ test('feedback separates confirmed changes, pending conditions and failures', ()
   assert.match(assigned, /✅ Assignment confirmed/);
   assert.match(assigned, /Assignee: `hongquan-prog`/);
   assert.match(assigned, /@hongquan-prog/);
-  assert.match(assigned, /https:\/\/missionhub-oss\.github\.io\/website\/meetings\//);
-  assert.match(assigned, /https:\/\/missionhub-oss\.github\.io\/website\/#join/);
-  assert.match(assigned, /https:\/\/missionhub-oss\.github\.io\/mfcp\/#join/);
+  assert.ok(assigned.includes(MEETINGS_URL));
+  assert.ok(assigned.includes(`[MFCP 飞书总群](${FEISHU_GROUP_URL})`));
+  assert.ok(assigned.includes(`[MFCP Feishu Main Group](${FEISHU_GROUP_URL})`));
+  for (const group of REGIONAL_QQ_GROUPS) {
+    assert.ok(assigned.includes(`[${group.zh}](${group.url})`));
+    assert.ok(assigned.includes(`[${group.en}](${group.url})`));
+  }
+  assert.ok(!assigned.includes('https://missionhub-oss.github.io/website/#join'));
   assert.match(assigned, /@zevorn/);
   assert.ok(assigned.includes(comment.html_url));
   assert.match(assigned, /mfcp-command:6315777115/);

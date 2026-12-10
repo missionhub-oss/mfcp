@@ -6,10 +6,15 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {createClient, DEFAULT_REPOSITORY, apiUsage} from './lib/github.mjs';
 import {isTaskIssue} from './lib/issue-types.mjs';
 import {isRateLimited} from './lib/processing-state.mjs';
+import {
+  FEISHU_GROUP_URL,
+  MEETINGS_URL,
+  REGIONAL_QQ_GROUPS,
+  communityLinksMarkdownEn,
+  communityLinksMarkdownZh,
+} from './lib/community-links.mjs';
 
-export const MEETINGS_URL = 'https://missionhub-oss.github.io/website/meetings/';
-export const MISSIONHUB_JOIN_URL = 'https://missionhub-oss.github.io/website/#join';
-export const MFCP_JOIN_URL = 'https://missionhub-oss.github.io/mfcp/#join';
+export {FEISHU_GROUP_URL, MEETINGS_URL, REGIONAL_QQ_GROUPS};
 export const DEFAULT_DELAY_MS = 4000;
 
 const human = user => user && user.type !== 'Bot' && !user.login?.endsWith('[bot]');
@@ -67,8 +72,8 @@ export function formatMeetingReminder(issue, assignees, weekKey) {
     'while working on this task—or if your questions in this issue have not received a reply yet—please join our online technical meeting ' +
     'to share your progress and ask questions. Mentors will be there for dedicated Q&A. ' +
     `Find the meeting schedule and links on the [MissionHub Community Meetings](${MEETINGS_URL}) page.\n\n` +
-    `PS：也可以通过 [MissionHub 官网](${MISSIONHUB_JOIN_URL}) 或 [MFCP 官网](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群，随时同步进度与交流问题。\n` +
-    `P.S. You can also join our Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}) to share updates and discuss questions anytime.`;
+    `PS：也可以直接加入 ${communityLinksMarkdownZh()}，随时同步进度与交流问题。\n` +
+    `P.S. You can also join the ${communityLinksMarkdownEn()} directly to share updates and discuss questions anytime.`;
 }
 
 export function alreadyReminded(comments, marker, botLogin) {
