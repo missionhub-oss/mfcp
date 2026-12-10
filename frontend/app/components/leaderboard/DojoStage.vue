@@ -265,6 +265,11 @@ Usage: <DojoStage :people="allParticipants" :selected-level="selectedLevel" @sel
         </div>
       </div>
 
+      <!-- Dojo-bound MissionHub-chan: kneels on the 3D stone floor, roams floor bounds, detects walls & ceiling -->
+      <ClientOnly>
+        <DojoMascotPet />
+      </ClientOnly>
+
       <!-- Mobile fallback motto band (desktop displays the 3D floor inscription directly) -->
       <div class="dojo-stage__motto-mobile">
         <span class="dojo-stage__motto-rule" aria-hidden="true"></span>
@@ -280,6 +285,7 @@ Usage: <DojoStage :people="allParticipants" :selected-level="selectedLevel" @sel
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {Hatch, Texture} from 'endfield-ui';
+import DojoMascotPet from './DojoMascotPet.vue';
 import type {Participant} from '~~/shared/types';
 
 const props = defineProps<{
@@ -473,13 +479,13 @@ onBeforeUnmount(() => {
   animation-play-state: paused !important;
 }
 
-/* --- True 1-point perspective 3D viewport (rock-steady hall architecture) --- */
+/* --- True 1-point perspective 3D viewport: fills full first screen (16:9 / viewport) flush under 64px topbar --- */
 .dojo-viewport {
   position: relative;
   width: 100%;
-  height: clamp(33rem, 42vw, 39rem);
+  height: clamp(560px, calc(100svh - 64px), 1040px);
   perspective: 760px;
-  perspective-origin: 50% 40%;
+  perspective-origin: 50% 41%;
   overflow: hidden;
 }
 
@@ -807,13 +813,13 @@ onBeforeUnmount(() => {
 .dojo-floor__inscription {
   position: absolute;
   right: 14%;
-  bottom: 162px;
+  bottom: 168px;
   left: 14%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.65rem;
-  padding-block: 0.85rem;
+  gap: 1.75rem;
+  padding-block: 0.9rem;
   border-top: 2px solid var(--dojo-motto-rule);
   border-bottom: 2px solid var(--dojo-motto-rule);
   background: linear-gradient(90deg, transparent 0%, rgba(198, 154, 75, 0.12) 50%, transparent 100%);
@@ -1026,14 +1032,14 @@ onBeforeUnmount(() => {
 .dojo-bay--left {
   align-items: center;
   justify-content: space-between;
-  padding: 1.5rem 1.25rem 0.55rem;
+  padding: clamp(1.75rem, 3.6svh, 2.8rem) 1.25rem 0.75rem;
 }
 
 .dojo-scrolls {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: 0.9rem;
+  gap: 0.95rem;
 }
 
 .dojo-scroll {
@@ -1042,10 +1048,10 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  min-width: 3.35rem;
-  min-height: 15.6rem;
-  padding: 0.55rem 0.45rem;
+  gap: 0.65rem;
+  min-width: 3.45rem;
+  min-height: clamp(16.5rem, 30svh, 21.5rem);
+  padding: 0.7rem 0.45rem;
   border: 1px solid var(--dojo-scroll-border);
   background: var(--dojo-scroll-bg);
   box-shadow:
@@ -1115,7 +1121,7 @@ onBeforeUnmount(() => {
 }
 
 .dojo-ding {
-  width: 6.4rem;
+  width: clamp(6.6rem, 9vw, 8.2rem);
   height: auto;
   color: var(--dojo-slate);
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.26));
@@ -1125,8 +1131,8 @@ onBeforeUnmount(() => {
 .dojo-bay--center {
   align-items: center;
   justify-content: center;
-  gap: 1.55rem;
-  padding: 1.15rem 2.25rem 1.4rem;
+  gap: clamp(1.65rem, 3.4svh, 2.5rem);
+  padding: clamp(1.35rem, 3svh, 2.25rem) 2.25rem clamp(1.5rem, 3.2svh, 2.4rem);
 }
 
 .dojo-plaque {
@@ -1134,9 +1140,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  width: min(100%, 35rem);
-  padding: 1.15rem 2.75rem;
+  gap: 0.45rem;
+  width: min(100%, 38rem);
+  padding: clamp(1.25rem, 2.4svh, 1.75rem) 3rem;
   border: 2px solid var(--dojo-gold);
   background: var(--dojo-plaque-bg);
   color: var(--dojo-plaque-ink);
@@ -1238,9 +1244,9 @@ onBeforeUnmount(() => {
 .dojo-ranks {
   display: grid;
   width: 100%;
-  max-width: 48rem;
+  max-width: 52rem;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 
 .dojo-rank {
@@ -1249,9 +1255,9 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.45rem;
-  min-height: 16.5rem;
-  padding: 1.3rem 0.75rem 1.05rem;
+  gap: 0.55rem;
+  min-height: clamp(17.5rem, 32svh, 22.5rem);
+  padding: clamp(1.4rem, 2.8svh, 1.95rem) 0.85rem clamp(1.15rem, 2.2svh, 1.5rem);
   border: 1.5px solid var(--dojo-board-border);
   background: var(--dojo-board-bg);
   color: var(--dojo-board-ink);
@@ -1542,8 +1548,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3.1rem;
-  height: 5.75rem;
+  width: 3.3rem;
+  height: clamp(6rem, 11svh, 7.6rem);
   border-inline: 3px solid var(--dojo-tang-red);
   background: var(--dojo-lamp-core);
   box-shadow:

@@ -52,8 +52,13 @@ const activeTab = ref<'hall' | 'ranking'>('ranking');
 const selectedLevel = ref<number | null>(null);
 
 function onSelectLevel(level: number) {
-  selectedLevel.value = selectedLevel.value === level ? null : level;
+  const next = selectedLevel.value === level ? null : level;
+  selectedLevel.value = next;
   if (activeTab.value !== 'ranking') onTabChange('ranking');
+  if (next !== null && import.meta.client) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('.lb-body')?.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+  }
 }
 
 // Changing tabs only rewrites the hash, without adding a history entry
