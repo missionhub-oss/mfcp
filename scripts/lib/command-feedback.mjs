@@ -5,13 +5,11 @@ import { digest, equal, activeSettlement, taskMentors } from './profile.mjs';
 import { readProfiles } from './progression.mjs';
 import { isTrustedBotComment } from './bot-identity.mjs';
 import { reactionForOutcome, setCommandReaction } from './command-reactions.mjs';
+import { MEETINGS_URL, communityLinksMarkdownEn, communityLinksMarkdownZh } from './community-links.mjs';
 
 const inline = value => String(value).replaceAll('`', "'").replaceAll('@', '＠')
   .replaceAll('<', '&lt;').replaceAll('>', '&gt;').replace(/\s+/g, ' ').slice(0, 500);
 const marker = id => `<!-- mfcp-command:${id} -->`;
-const MEETINGS_URL = 'https://missionhub-oss.github.io/website/meetings/';
-const MISSIONHUB_JOIN_URL = 'https://missionhub-oss.github.io/website/#join';
-const MFCP_JOIN_URL = 'https://missionhub-oss.github.io/mfcp/#join';
 
 function assigneeMentions(outcome) {
   const list = Array.isArray(outcome.assignees) && outcome.assignees.length
@@ -50,8 +48,8 @@ export function formatCommandFeedback(comment, outcome, repository) {
       const prefix = mentions.length ? `${mentions.join(' ')} ` : '';
       detail = `负责人：\`${inline(outcome.assignee)}\`。\n` +
         `Assignee: \`${inline(outcome.assignee)}\`.\n\n` +
-        `${prefix}欢迎认领任务！推进过程中如需集中答疑或技术讨论，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会；也可以通过 [MissionHub 官网](${MISSIONHUB_JOIN_URL}) 或 [MFCP 官网](${MFCP_JOIN_URL}) 加入飞书总群和 QQ 区域交流群。\n` +
-        `${prefix}Welcome aboard! For technical discussion and Q&A, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join our weekly meetings, or join the Feishu main group and regional QQ groups via [MissionHub](${MISSIONHUB_JOIN_URL}) or [MFCP](${MFCP_JOIN_URL}).`;
+        `${prefix}欢迎认领任务！推进过程中如需集中答疑或技术讨论，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会，也可以直接加入 ${communityLinksMarkdownZh()}。\n` +
+        `${prefix}Welcome aboard! For technical discussion and Q&A, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join our weekly meetings, or join the ${communityLinksMarkdownEn()}.`;
       break;
     }
     case 'published': {

@@ -3,9 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  FEISHU_GROUP_URL,
   MEETINGS_URL,
-  MISSIONHUB_JOIN_URL,
-  MFCP_JOIN_URL,
+  REGIONAL_QQ_GROUPS,
   beijingWeekKey,
   eligibleMeetingReminderTasks,
   formatMeetingReminder,
@@ -41,8 +41,13 @@ test('weekly meeting reminder formats bilingual message with Chinese first, Engl
   const enPsIndex = body.indexOf('P.S.');
   assert.ok(zhIndex > 0 && enIndex > zhIndex && zhPsIndex > enIndex && enPsIndex > zhPsIndex);
   assert.ok(body.includes(MEETINGS_URL));
-  assert.ok(body.includes(MISSIONHUB_JOIN_URL));
-  assert.ok(body.includes(MFCP_JOIN_URL));
+  assert.ok(body.includes(`[MFCP 飞书总群](${FEISHU_GROUP_URL})`));
+  assert.ok(body.includes(`[MFCP Feishu Main Group](${FEISHU_GROUP_URL})`));
+  for (const group of REGIONAL_QQ_GROUPS) {
+    assert.ok(body.includes(`[${group.zh}](${group.url})`));
+    assert.ok(body.includes(`[${group.en}](${group.url})`));
+  }
+  assert.ok(!body.includes('https://missionhub-oss.github.io/website/#join'));
   assert.equal(body.match(/@alice @bob/g)?.length, 1);
 });
 

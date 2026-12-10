@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {notificationDelivered, notificationsFor, notificationStateSchema} from '../scripts/lib/notifications.mjs';
+import {FEISHU_GROUP_URL, MEETINGS_URL, REGIONAL_QQ_GROUPS} from '../scripts/lib/community-links.mjs';
 import {reusableCheck, validationFingerprint, prCheckStateSchema} from '../scripts/lib/pr-checks.mjs';
 import {readProcessingState, saveProcessingState, isRateLimited, overlapSince} from '../scripts/lib/processing-state.mjs';
 import {completedRegistrationPRs, reconciliationStateSchema, sourceKey, prepareReconciliationState,
@@ -35,10 +36,16 @@ test('confirmed notification receipts survive new profile scans and leave pendin
   const messages = notificationsFor(profile);
   const message = messages.find(message => message.kind === 'completion' && message.issue === 154);
   const promotion = messages.find(item => item.kind === 'promotion');
-  assert.match(message.body, /https:\/\/missionhub-oss\.github\.io\/website\/meetings\//);
-  assert.match(promotion.body, /https:\/\/missionhub-oss\.github\.io\/website\/meetings\//);
-  assert.match(promotion.body, /https:\/\/missionhub-oss\.github\.io\/website\/#join/);
-  assert.match(promotion.body, /https:\/\/missionhub-oss\.github\.io\/mfcp\/#join/);
+  for (const notice of [message, promotion]) {
+    assert.ok(notice.body.includes(MEETINGS_URL));
+    assert.ok(notice.body.includes(`[MFCP 飞书总群](${FEISHU_GROUP_URL})`));
+    assert.ok(notice.body.includes(`[MFCP Feishu Main Group](${FEISHU_GROUP_URL})`));
+    for (const group of REGIONAL_QQ_GROUPS) {
+      assert.ok(notice.body.includes(`[${group.zh}](${group.url})`));
+      assert.ok(notice.body.includes(`[${group.en}](${group.url})`));
+    }
+    assert.ok(!notice.body.includes('https://missionhub-oss.github.io/website/#join'));
+  }
   assert.ok(isTrustedBotComment(evidence.notification, 5410846, 345823948));
   assert.ok(evidence.notification.body.includes(`<!-- mfcp-notification:${message.key} -->`));
   assert.equal(notificationDelivered(message, state), false);
