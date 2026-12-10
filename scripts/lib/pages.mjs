@@ -4,22 +4,17 @@ import {readFile, readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {normalizeProfile, totals, activeSettlement, taskMentors, rulesSchema, governanceSchema} from './profile.mjs';
 import {loadHighlights} from './highlights.mjs';
-import {loadRepositoryStats, loadTaskIssues, taskStats} from './task-stats.mjs';
+import {loadRepositoryStats, loadTaskIssues} from './task-stats.mjs';
 import {buildTaskCatalog} from './tasks.mjs';
-import {projects as knownProjects} from '../../site/content.mjs';
+import {projects as knownProjects, repositoryUrl} from '../../site/content.mjs';
 
 const projectNames = new Map(knownProjects.map(project => [project.id, project.name]));
 const repoToProjectId = repo => {
-  const lower = String(repo || '').toLowerCase();
-  if (lower.includes('zephyr')) return 'zephyr';
-  if (lower.includes('qemu')) return 'qemu';
-  if (lower.includes('humanize') || lower.includes('flowverse') || lower.startsWith('humanfia/')) return 'humanize';
-  if (lower.includes('yocto') || lower.includes('openembedded')) return 'yocto';
-  if (lower.includes('linux') || lower.includes('openruyi') || lower.includes('sashiko') || lower.includes('elisa-tech')) return 'linux';
-  return null;
+  const key = String(repo || '').toLowerCase();
+  return knownProjects.find(project => project.repositories.some(name => name.toLowerCase() === key))?.id ?? null;
 };
 
-export const repositoryUrl = 'https://github.com/missionhub-oss/mfcp';
+export {repositoryUrl};
 const usernameOrder = (a, b) => a.login.toLowerCase().localeCompare(b.login.toLowerCase(), 'en');
 const evidenceUrl = source => {
   if (source.kind === 'registration') return `${repositoryUrl}/pull/${source.pr}`;
@@ -143,8 +138,12 @@ export async function loadProgram(directory, {now = new Date(), sha, issues, rep
   const knownUsers = new Map();
   for (const person of participants) knownUsers.set(person.login.toLowerCase(), {id: person.id, login: person.login});
   for (const mentor of governance.mentors ?? []) knownUsers.set(mentor.github_login.toLowerCase(), {id: mentor.github_id, login: mentor.github_login});
-  const tasks = taskStats(rawIssues);
   const taskCatalog = buildTaskCatalog(rawIssues, {rules, repositoryUrl, knownUsers});
+  const tasks = {
+    tasks: taskCatalog.stats.total,
+    inProgressTasks: taskCatalog.stats.claimed,
+    completedTasks: taskCatalog.stats.completed,
+  };
   const mentoredById = new Map();
   const mentoredCompletedById = new Map();
   const addMentored = (map, id, issueNumber) => {
