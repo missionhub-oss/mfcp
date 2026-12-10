@@ -197,7 +197,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
   margin-top: clamp(2rem, 4vw, 3rem);
 }
 
-/* Panel header uses an inverted background; keep the same breathing room as the page inside */
+/* Keep PanelHeader breathing room aligned with the panel body */
 .home-program__roadmap :deep(.ef-panel-header) {
   padding-block: 0.75rem;
 }
@@ -284,7 +284,8 @@ const pad = (value: number) => String(value).padStart(2, '0');
   text-decoration: none;
 }
 
-.home-program__tag-link:hover :deep(.ef-tag) {
+.home-program__tag-link:hover :deep(.ef-tag),
+.home-program__tag-link:focus-visible :deep(.ef-tag) {
   border-color: var(--ef-accent-ink);
   color: var(--ef-accent-ink);
 }
@@ -300,15 +301,19 @@ const pad = (value: number) => String(value).padStart(2, '0');
 }
 
 .home-program__project-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.75rem, 1.6vw, 1.125rem);
+  --project-cols: 3;
+  --project-gap: clamp(0.75rem, 1.6vw, 1.125rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--project-gap);
   margin-top: 1.25rem;
 }
 
 .home-program__project {
   position: relative;
   display: flex;
+  flex: 0 0 calc((100% - var(--project-gap) * (var(--project-cols) - 1)) / var(--project-cols));
   min-width: 0;
   flex-direction: column;
   gap: 0.5rem;
@@ -393,7 +398,8 @@ const pad = (value: number) => String(value).padStart(2, '0');
   color: var(--ef-ink-secondary);
 }
 
-.home-program__project:hover .home-program__project-cta {
+.home-program__project:hover .home-program__project-cta,
+.home-program__project:focus-visible .home-program__project-cta {
   color: var(--ef-ink);
 }
 
@@ -413,7 +419,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
   }
 
   .home-program__project-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --project-cols: 2;
   }
 }
 
@@ -427,7 +433,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
   }
 
   .home-program__project-grid {
-    grid-template-columns: minmax(0, 1fr);
+    --project-cols: 1;
   }
 
   .home-program__project-name {

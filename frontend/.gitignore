@@ -9,7 +9,7 @@ public/jobs/assets/
 public/data/
 public/profile-index.json
 public/tasks/
-dist/
+dist
 *.log
 .visual/
 .visual-endfield/
