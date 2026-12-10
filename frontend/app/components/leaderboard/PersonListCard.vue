@@ -1,11 +1,11 @@
 <!--
-Single-person detail: ghfind cards and contribution timeline, plus XP / tasks / PRs and next-level criteria.
+Single-person detail: ghfind open-source footprint card on the left, XP / tasks / PRs and next-level criteria on the right.
 Placed by LeaderboardRanking in the expanded area of an AccordionItem; can also be previewed alone in the gallery.
 Usage: <PersonListCard :person="person" />
 -->
 <template>
   <div ref="root" class="lb-detail">
-    <!-- Left column: open-source footprint and contribution history -->
+    <!-- Left column: open-source footprint -->
     <Panel class="lb-ghfind">
       <PanelHeader variant="line" :level="4">
         <span class="lb-wordmark">ghfind</span>
@@ -31,16 +31,6 @@ Usage: <PersonListCard :person="person" />
           <Button variant="text" size="sm" :href="person.githubUrl" target="_blank" rel="noopener noreferrer">GitHub</Button>
           <Button variant="text" size="sm" :href="person.recordUrl" target="_blank" rel="noopener noreferrer">{{ t('profile.record') }}</Button>
         </div>
-
-        <p class="lb-section-label">// {{ t('profile.history') }}</p>
-        <Timeline v-if="person.history.length" :max-height="280" :aria-label="t('profile.history')">
-          <TimelineItem v-for="(event, index) in person.history" :key="`${event.at}-${event.href}`" :status="index === 0 ? 'current' : 'past'" :date="formatDate(event.at, {year: 'numeric', month: 'short', day: 'numeric'})">
-            <template #title>
-              <a class="lb-history-link" :href="event.href" target="_blank" rel="noopener noreferrer">{{ localized(event.title) }} <span aria-hidden="true">↗</span></a>
-            </template>
-          </TimelineItem>
-        </Timeline>
-        <p v-else class="lb-muted">{{ t('profile.noHistory') }}</p>
       </PanelBody>
     </Panel>
 
@@ -75,12 +65,12 @@ Usage: <PersonListCard :person="person" />
 </template>
 
 <script setup lang="ts">
-import {Button, Panel, PanelBody, PanelHeader, PanelRow, PanelRows, Progress, Tag, Timeline, TimelineItem} from 'endfield-ui';
+import {Button, Panel, PanelBody, PanelHeader, PanelRow, PanelRows, Progress, Tag} from 'endfield-ui';
 import type {Participant} from '~~/shared/types';
 
 defineProps<{person: Participant}>();   // The leaderboard entry comes from the parent; this component only renders it
 
-const {t, localized, formatDate, locale} = useI18n();
+const {t, locale} = useI18n();
 const root = ref<HTMLDivElement | null>(null);
 
 // --- Show a text fallback when the ghfind badge or card fails to load ---
@@ -106,10 +96,17 @@ onMounted(() => {
 <style scoped lang="scss">
 .lb-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: 1rem;
   padding-top: 0.5rem;
-  align-items: start;
+  align-items: stretch;
+}
+
+.lb-ghfind,
+.lb-progress {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .lb-wordmark {
@@ -127,6 +124,7 @@ onMounted(() => {
 
 .lb-ghfind-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.75rem;
 }
@@ -192,26 +190,11 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
-}
-
-.lb-section-label {
-  margin: 0.5rem 0 0;
-  font-family: var(--ef-font-tech);
-  font-size: var(--ef-text-xs);
-  color: var(--ef-ink-secondary);
-}
-
-.lb-history-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.lb-history-link:hover {
-  color: var(--ef-accent-ink);
+  margin-top: auto;
 }
 
 .lb-muted {
-  margin: 0;
+  margin: auto 0 0;
   font-size: var(--ef-text-sm);
   line-height: 1.6;
   color: var(--ef-ink-secondary);
@@ -219,6 +202,7 @@ onMounted(() => {
 
 .lb-criteria {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.875rem;
 }
@@ -245,7 +229,7 @@ onMounted(() => {
 }
 
 .lb-criteria-note {
-  margin: 0;
+  margin: auto 0 0;
   font-size: var(--ef-text-xs);
   line-height: 1.6;
   color: var(--ef-ink-secondary);

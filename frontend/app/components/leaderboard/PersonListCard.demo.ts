@@ -16,8 +16,8 @@ export const demo: Demo = {
   shared: true,   // Leaderboard person card: reuses real leaderboard data
   canvasOrder: 25,   // Leaderboard card after the person card and before the task card
   summary: {
-    zh: '榜单人物卡的展开详情：ghfind 徽章与评分卡、贡献时间线、XP / 任务 / PR 和下一等级条件。',
-    en: 'Expanded leaderboard detail: ghfind badge and score card, contribution timeline, XP / tasks / PRs and next-level criteria.',
+    zh: '榜单人物卡的展开详情：ghfind 徽章与评分卡、XP / 任务 / PR 和下一等级条件。',
+    en: 'Expanded leaderboard detail: ghfind badge and score card, XP / tasks / PRs and next-level criteria.',
   },
   variants: [
     {
