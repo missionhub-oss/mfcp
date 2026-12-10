@@ -1,4 +1,39 @@
 {
   "github_id": 239352211,
-  "github_login": "TheCake1sALie"
+  "github_login": "TheCake1sALie",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-436",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 436
+        },
+        "actor": 239352211,
+        "at": "2026-12-10T09:45:40Z",
+        "digest": "0b3cdb6089edcbd43a69313fa138dd83430a0b95555185c28501f8107d61e06b",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/436\",\"merge_commit\":\"982e2ee5c62ef2738ec9ff651a25446b22ec145d\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 436
+  },
+  "updated_at": "2026-12-10T09:45:40Z"
 }
