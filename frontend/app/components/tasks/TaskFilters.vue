@@ -228,8 +228,8 @@ const sortOptions = computed<SelectOption[]>(() => [
   {value: 'level-desc', label: t('tasks.sort.levelDesc')},
 ]);
 
-function onSearchInput(value: string | number) {
-  emit('search', String(value));
+function onSearchInput(value: string | number | undefined) {
+  emit('search', String(value ?? ''));
 }
 
 function onYearChange(value: string | string[] | null) {
