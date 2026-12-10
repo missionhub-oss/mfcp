@@ -10,7 +10,6 @@ Usage:
 -->
 <template>
   <PageHeader
-    :meta="labels.meta"
     :title="t('blogs.title')"
     :description="t('blogs.description')"
     divider
@@ -40,15 +39,13 @@ const {t, locale} = useI18n();
 
 const blogs = computed(() => data.value?.blogs ?? []);   // already sorted newest first at build time
 
-// --- Local microcopy: page meta and empty state, kept in sync across en/zh ---
+// --- Local microcopy: empty state kept in sync across en/zh ---
 const labels = computed(() => locale.value === 'en'
   ? {
-      meta: `// MISSION FORGE　FIELD NOTES　${String(blogs.value.length).padStart(2, '0')}`,
       emptyTitle: 'No posts yet',
       emptyDescription: 'Technical write-ups from MFCP sharing sessions will appear here.',
     }
   : {
-      meta: `// MISSION FORGE　技术博客　${String(blogs.value.length).padStart(2, '0')}`,
       emptyTitle: '暂无文章',
       emptyDescription: 'MFCP 开源实践分享的技术整理会出现在这里。',
     });

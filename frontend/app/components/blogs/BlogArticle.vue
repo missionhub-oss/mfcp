@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 SPDX-License-Identifier: MIT
 
-Blog detail: page header, bilingual body, endfield table of contents, resource links and an image lightbox.
+Blog detail: minimal title/author header, full-width TOC + justified bilingual body, footer links and image lightbox.
 The Chinese body always renders; when an English version exists it renders too, switched with the site language via data-lang-block.
 #section-* / #en-section-* anchors still switch language and scroll into place via useAnchorLanguage.
 
@@ -12,53 +12,16 @@ Usage:
 <template>
   <article class="blog-article">
     <PageHeader
-      :meta="labels.meta"
       :title="localized(post.localizedTitle)"
-      :description="localized(post.localizedSummary)"
       divider
       class="blog-post-header"
     >
-      <template #breadcrumb>
-        <Breadcrumb :aria-label="t('blogs.breadcrumb')">
-          <BreadcrumbItem :as="NuxtLink" href="/">{{ t('blogs.home') }}</BreadcrumbItem>
-          <BreadcrumbItem :as="NuxtLink" href="/blogs/">{{ t('nav.blogs') }}</BreadcrumbItem>
-          <BreadcrumbItem current>{{ labels.crumb }}</BreadcrumbItem>
-        </Breadcrumb>
-      </template>
-
-      <template #actions>
-        <Button
-          v-if="post.video_url"
-          variant="text"
-          size="sm"
-          :href="post.video_url"
-          target="_blank"
-          rel="noopener noreferrer"
-        >{{ t('blogs.watchReplay') }}</Button>
-        <Button
-          v-if="post.slides_path"
-          variant="text"
-          size="sm"
-          :href="asset(post.slides_path)"
-          target="_blank"
-          rel="noopener noreferrer"
-        >{{ t('blogs.downloadSlides') }}</Button>
-      </template>
-
-      <div class="blog-meta">
-        <span>{{ t('blogs.author') }} <strong>{{ localized(post.localizedAuthor) }}</strong></span>
-        <span aria-hidden="true">/</span>
-        <time :datetime="post.published_at" :data-date="post.published_at">{{ formatDate(post.published_at) }}</time>
-        <span aria-hidden="true">/</span>
-        <span>{{ localized(post.readingTime) }}</span>
-      </div>
-
-      <ul v-if="post.tags.length" class="blog-detail__tags" :aria-label="t('blogs.tags')">
-        <li v-for="tag in post.tags" :key="tag"><Tag size="sm" variant="outline">{{ tag }}</Tag></li>
-      </ul>
+      <p class="blog-meta">
+        {{ t('blogs.author') }} <strong>{{ localized(post.localizedAuthor) }}</strong>
+      </p>
     </PageHeader>
 
-    <!-- With a table of contents the left side is a sticky TOC; the body keeps a 46rem reading width -->
+    <!-- Full-width container alignment: sticky TOC on the left, justified reading body filling to the right edge -->
     <div class="blog-layout" :class="{'has-toc': activeToc.length}">
       <aside v-if="activeToc.length" class="blog-toc-sidebar">
         <Panel class="blog-toc-panel">
@@ -87,7 +50,25 @@ Usage:
 
         <footer class="blog-article__footer">
           <Button variant="text" :as="NuxtLink" to="/blogs/">{{ t('blogs.back') }}</Button>
-          <Button variant="text" href="#top">{{ t('blogs.top') }}</Button>
+          <div class="blog-article__footer-actions">
+            <Button
+              v-if="post.video_url"
+              variant="text"
+              size="sm"
+              :href="post.video_url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >{{ t('blogs.watchReplay') }}</Button>
+            <Button
+              v-if="post.slides_path"
+              variant="text"
+              size="sm"
+              :href="asset(post.slides_path)"
+              target="_blank"
+              rel="noopener noreferrer"
+            >{{ t('blogs.downloadSlides') }}</Button>
+            <Button variant="text" href="#top">{{ t('blogs.top') }}</Button>
+          </div>
         </footer>
       </div>
     </div>
@@ -119,23 +100,18 @@ Usage:
 </template>
 
 <script setup lang="ts">
-import {Breadcrumb, BreadcrumbItem, Button, Dialog, PageHeader, Panel, PanelBody, Tag, Toc, TocItem} from 'endfield-ui';
+import {Button, Dialog, PageHeader, Panel, PanelBody, Toc, TocItem} from 'endfield-ui';
 import {NuxtLink} from '#components';
 import type {BlogPost} from '~~/shared/types';
 import ProseBody from '~/components/content/ProseBody.vue';
 
 const props = defineProps<{post: BlogPost}>();   // the detail page has already loaded the post; this only renders it and handles interaction
-const {t, localized, formatDate, locale} = useI18n();
+const {t, localized, locale} = useI18n();
 const asset = useAsset();   // prefix slide paths with /mfcp/
 useAnchorLanguage(() => Boolean(props.post.en));   // direct #en-section-* links switch to English and scroll
 
 // --- Table of contents: swaps with the language; anchors still target ids in the body ---
 const activeToc = computed(() => locale.value === 'en' && props.post.en ? props.post.en.toc : props.post.toc);
-
-// --- Local microcopy: page meta and breadcrumb tail, kept in sync across en/zh ---
-const labels = computed(() => locale.value === 'en'
-  ? {meta: '// MISSION FORGE　FIELD NOTES', crumb: 'Article'}
-  : {meta: '// MISSION FORGE　技术博客', crumb: '文章'});
 
 // --- Image lightbox: the body is v-html, so delegate events on the container ---
 const bodyRef = ref<HTMLElement | null>(null);
@@ -202,19 +178,15 @@ watch(() => [locale.value, props.post], prepareLightboxImages, {flush: 'post'});
 }
 
 .blog-post-header {
-  max-width: 72rem;
-  margin-inline: auto;
+  width: 100%;
 }
 
 .blog-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
+  margin: 0;
   color: var(--ef-ink-secondary);
   font-family: var(--ef-font-tech);
-  font-size: var(--ef-text-xs);
-  line-height: 1.7;
+  font-size: var(--ef-text-sm);
+  line-height: 1.6;
 
   strong {
     color: var(--ef-ink);
@@ -222,29 +194,17 @@ watch(() => [locale.value, props.post], prepareLightboxImages, {flush: 'post'});
   }
 }
 
-.blog-detail__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* --- Table of contents and body ------------------------------------ */
+/* --- Table of contents and justified full-width body ---------------- */
 .blog-layout {
   width: 100%;
-  max-width: 46rem;
-  margin: clamp(2rem, 4vw, 3rem) auto 0;
+  margin-top: clamp(2rem, 4vw, 3rem);
 }
 
 .blog-layout.has-toc {
   display: grid;
-  max-width: 72rem;
-  grid-template-columns: 14rem minmax(0, 46rem);
+  grid-template-columns: 15rem minmax(0, 1fr);
   align-items: start;
-  justify-content: center;
-  gap: clamp(2rem, 4vw, 4rem);
+  gap: clamp(2rem, 4vw, 3.5rem);
 }
 
 .blog-toc-sidebar {
@@ -254,6 +214,13 @@ watch(() => [locale.value, props.post], prepareLightboxImages, {flush: 'post'});
 
 .blog-article__body {
   min-width: 0;
+}
+
+.blog-article__body :deep(.mfcp-prose p),
+.blog-article__body :deep(.mfcp-prose li),
+.blog-article__body :deep(.mfcp-prose blockquote) {
+  text-align: justify;
+  text-justify: inter-ideograph;
 }
 
 /* Body images can open the lightbox; language blocks are handled by the global rule at the end of the file */
@@ -270,6 +237,13 @@ watch(() => [locale.value, props.post], prepareLightboxImages, {flush: 'post'});
   margin-block-start: 3rem;
   padding-block-start: 1.5rem;
   border-block-start: 1px solid var(--ef-line);
+}
+
+.blog-article__footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
 }
 
 /* --- Lightbox ------------------------------------------------------ */
@@ -306,7 +280,6 @@ watch(() => [locale.value, props.post], prepareLightboxImages, {flush: 'post'});
 @media (max-width: 1100px) {
   .blog-layout.has-toc {
     display: block;
-    max-width: 46rem;
   }
 
   .blog-toc-sidebar {

@@ -149,6 +149,8 @@ const asset = useAsset();   // images live under public/blogs/ and need the /mfc
   color: var(--ef-ink-secondary);
   font-size: var(--ef-text-sm);
   line-height: 1.8;
+  text-align: justify;
+  text-justify: inter-ideograph;
 }
 
 .blog-card__meta {
