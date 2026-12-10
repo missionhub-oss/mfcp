@@ -99,12 +99,17 @@ body {
 }
 
 .mfcp-page {
-  padding-block: clamp(2rem, 5vw, 4.25rem) clamp(4rem, 8vw, 7rem);
+  padding-block: clamp(2rem, 5vw, 4.25rem) clamp(2.5rem, 5vw, 4rem);
 }
 
 /* Home begins with a full-bleed hero flush beneath the sticky top bar */
 .mfcp-page--home {
   padding-top: 0;
+}
+
+/* Pages ending with a full-bleed closing band meet the footer without an extra blank gap */
+.mfcp-page--flush-bottom {
+  padding-bottom: 0;
 }
 
 .mfcp-section {
