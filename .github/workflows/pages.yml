@@ -33,16 +33,24 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci --ignore-scripts
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend --ignore-scripts
       - name: Validate published records
         run: node scripts/run-check.mjs check.mjs
       - name: Test site and contributor behavior
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: npm test
+      - name: Type-check the Nuxt app
+        run: npm run typecheck:frontend
       - name: Build the bilingual MFCP website
-        run: node scripts/run-check.mjs build-pages.mjs
+        run: npm run build:frontend
+      - name: Verify the static output
+        run: npm --prefix frontend run check:output
+      - name: Verify gallery coverage
+        run: npm --prefix frontend run check:gallery
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
-          path: site-dist
+          path: frontend/.output/public
   deploy:
     needs: build
     concurrency:
