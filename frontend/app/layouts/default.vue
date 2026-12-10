@@ -14,7 +14,7 @@ Usage: the Nuxt default layout; page content enters through <slot />.
       <slot />
     </div>
     <AppFooter :year="site?.rules?.year" />
-    <HomeMascotPet v-if="!isGallery" />
+    <HomeMascotPet v-if="!isGallery && !isLeaderboard" />
   </div>
 </template>
 
@@ -32,4 +32,5 @@ const {t} = useI18n();
 const route = useRoute();
 const {data: site} = await useSiteMeta();
 const isGallery = computed(() => route.path.replace(/\/+$/, '') === '/gallery');
+const isLeaderboard = computed(() => route.path.replace(/\/+$/, '') === '/leaderboard');
 </script>
