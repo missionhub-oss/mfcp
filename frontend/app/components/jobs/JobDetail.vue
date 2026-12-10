@@ -2,25 +2,15 @@
 SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 SPDX-License-Identifier: MIT
 
-Job detail: breadcrumb, role title, metadata, apply entry points, bilingual body, table of contents and a closing apply panel.
+Job detail: clean title and core role meta header, apply entry points, bilingual body, table of contents and a closing apply panel.
 Rendered by pages/jobs/[slug].vue after it finds the job; open roles show an apply entry, closed roles show a note.
 Usage: <JobDetail :job="job" />
 -->
 <template>
   <PageHeader
     class="job-detail__header"
-    :meta="headerMeta"
-    :description="localized(job.localizedSummary)"
     divider
   >
-    <template #breadcrumb>
-      <Breadcrumb :aria-label="t('jobs.breadcrumb')" data-i18n-aria-label="jobs.breadcrumb">
-        <BreadcrumbItem :as="NuxtLink" href="/">{{ t('jobs.home') }}</BreadcrumbItem>
-        <BreadcrumbItem :as="NuxtLink" href="/jobs/">{{ t('nav.jobs') }}</BreadcrumbItem>
-        <BreadcrumbItem current>{{ localized(job.localizedTitle) }}</BreadcrumbItem>
-      </Breadcrumb>
-    </template>
-
     <template #title>
       <span :data-zh="job.localizedTitle.zh" :data-en="job.localizedTitle.en">{{ localized(job.localizedTitle) }}</span>
     </template>
@@ -53,16 +43,10 @@ Usage: <JobDetail :job="job" />
     </template>
 
     <div class="job-detail__facts">
-      <span v-if="job.localizedIndustry" class="job-detail__fact">{{ localized(job.localizedIndustry) }}</span>
+      <strong class="job-detail__company">{{ localized(job.localizedCompany) }}</strong>
       <span v-if="job.localizedLocation" class="job-detail__fact">{{ localized(job.localizedLocation) }}</span>
       <span class="job-detail__fact">{{ t(`jobs.type.${job.employment_type}`) }}</span>
-      <span v-if="job.work_mode" class="job-detail__fact">{{ t(`jobs.mode.${job.work_mode}`) }}</span>
       <span v-if="job.localizedSalary" class="job-detail__fact">{{ localized(job.localizedSalary) }}</span>
-      <span v-if="job.localizedExperience" class="job-detail__fact">{{ localized(job.localizedExperience) }}</span>
-    </div>
-
-    <div v-if="jobTags.length" class="job-detail__tags">
-      <Tag v-for="tag in jobTags" :key="tag" variant="outline" size="sm">{{ tag }}</Tag>
     </div>
   </PageHeader>
 
@@ -153,7 +137,7 @@ Usage: <JobDetail :job="job" />
 
 <script setup lang="ts">
 import {NuxtLink} from '#components';
-import {Accordion, AccordionItem, Alert, Breadcrumb, BreadcrumbItem, Button, PageHeader, Panel, PanelBody, PanelHeader, Tag, Toc, TocItem} from 'endfield-ui';
+import {Accordion, AccordionItem, Alert, Button, PageHeader, Panel, PanelBody, PanelHeader, Toc, TocItem} from 'endfield-ui';
 import type {Job} from '~~/shared/types';
 import ProseBody from '~/components/content/ProseBody.vue';
 
@@ -167,7 +151,6 @@ const localCopy = {
   brief: {zh: '岗位说明', en: 'Role brief'},
 };
 
-const headerMeta = computed(() => `// ${localized(props.job.localizedCompany)} · ${formatDate(props.job.published_at)}`);
 const hasApply = computed(() => Boolean(props.job.apply_url || props.job.apply_email));
 
 // Application mailto: use the bilingual mailto when present, otherwise fall back to the plain email address
@@ -182,7 +165,6 @@ const showEn = computed(() => Boolean(props.job.en) && locale.value === 'en');
 const showZh = computed(() => !showEn.value);
 const tocItems = computed(() => (showEn.value && props.job.en?.toc?.length ? props.job.en.toc : props.job.toc) ?? []);
 const tocLanguage = computed(() => showEn.value ? 'en' : 'zh');
-const jobTags = computed(() => showEn.value && props.job.en?.tags?.length ? props.job.en.tags : props.job.tags);
 </script>
 
 <style scoped lang="scss">
@@ -194,9 +176,14 @@ const jobTags = computed(() => showEn.value && props.job.en?.tags?.length ? prop
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.9rem;
-  font-size: var(--ef-text-sm);
+  gap: 0.35rem 0.75rem;
+  font-size: var(--ef-text-base);
   color: var(--ef-ink-secondary);
+}
+
+.job-detail__company {
+  font-weight: 600;
+  color: var(--ef-ink);
 }
 
 .job-detail__fact {
@@ -205,17 +192,10 @@ const jobTags = computed(() => showEn.value && props.job.en?.tags?.length ? prop
   overflow-wrap: anywhere;
 }
 
-.job-detail__fact + .job-detail__fact::before {
-  margin-inline-end: 0.9rem;
+.job-detail__fact::before {
+  margin-inline-end: 0.75rem;
   color: var(--ef-ink-tertiary);
   content: "·";
-}
-
-.job-detail__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin-top: 0.75rem;
 }
 
 .job-detail__alert {
@@ -266,9 +246,15 @@ const jobTags = computed(() => showEn.value && props.job.en?.tags?.length ? prop
   padding: clamp(1rem, 2.5vw, 1.75rem);
 }
 
-/* Reading width only; the rhythm lives in ProseBody */
+/* Reading width and clean justified prose matching blog articles */
 .job-prose :deep(.job-content) {
-  max-width: 48rem;   /* same reading width as blog/news bodies, so a line never runs past 60+ Chinese characters */
+  max-width: 48rem;
+}
+
+.job-prose :deep(.job-content p),
+.job-prose :deep(.job-content li) {
+  text-align: justify;
+  text-justify: inter-ideograph;
 }
 
 .job-apply {

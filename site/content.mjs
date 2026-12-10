@@ -156,7 +156,7 @@ const strings = {
   'hall.since': ['Since', '入选时间'],
   'hall.zhihu': ['Zhihu', '知乎'],
   'jobs.title': ['Jobs.', '招聘。'],
-  'jobs.description': ['Open-source engineering and community roles from MFCP partners and teams.', 'MFCP 社区与合作团队的开源工程及相关岗位。'],
+  'jobs.description': ['Open-source engineering and related roles from the Mission Forge Contributor Program (MFCP) and partner communities.', '来自 MFCP 开源人才培养计划与合作伙伴社区的开源工程及相关岗位。'],
   'jobs.countOpen': ['open positions', '个岗位正在招聘'],
   'jobs.emptyTitle': ['No open positions right now.', '当前暂无开放岗位。'],
   'jobs.emptyBody': ['New roles are published from Markdown files in the jobs/ directory.', '新岗位将通过仓库 jobs/ 目录下的 Markdown 文件发布。'],

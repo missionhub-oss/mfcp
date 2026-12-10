@@ -9,7 +9,6 @@ Usage: <JobsIndex />
 <template>
   <PageHeader
     class="jobs-header"
-    :meta="headerMeta"
     :title="t('jobs.title')"
     :description="t('jobs.description')"
     divider
@@ -169,8 +168,6 @@ const {data} = await useAsyncData<JobsPayload>('mfcp-jobs', () => $fetch('/api/j
 
 const jobs = computed(() => data.value?.jobs ?? []);
 const facets = computed(() => data.value?.facets ?? {companies: [], industries: []});   // filter chips and their counts
-const openCount = computed(() => data.value?.openCount ?? 0);   // only counts status=open; used when JS is off
-const headerMeta = computed(() => `// MFCP · ${openCount.value} ${t('jobs.countOpen')}`);
 const emptyHint = computed(() => localCopy.emptyHint[locale.value]);
 
 // --- Filter state: all means no filter ---
