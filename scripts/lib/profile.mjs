@@ -138,6 +138,29 @@ export function validateProfile(value, path) {
   if (p.level !== current || p.experience !== totals(p).experience) throw new Error('Profile totals or level disagree with history.');
   return p;
 }
+export function assertUniqueUpstreamCredits(profiles) {
+  const claims = new Map();
+  for (const profile of profiles) {
+    for (const task of profile.contributions) {
+      const settlement = activeSettlement(profile, task);
+      if (!settlement) continue;
+      const recipients = [...(settlement.participant_ids ?? [profile.github_id])].sort((a, b) => a - b).join(',');
+      for (const pr of settlement.upstream) {
+        const key = `${pr.repository}#${pr.number}`;
+        const existing = claims.get(key);
+        if (existing) {
+          if (existing.issue !== task.issue || existing.settlementId !== settlement.id ||
+              existing.recipients !== recipients || existing.seen.has(profile.github_id)) {
+            throw new Error('Upstream PR credited twice.');
+          }
+          existing.seen.add(profile.github_id);
+        } else {
+          claims.set(key, {issue: task.issue, settlementId: settlement.id, recipients, seen: new Set([profile.github_id])});
+        }
+      }
+    }
+  }
+}
 export function normalizeProfile(value, path) {
   if (!('schema_version' in value)) return validateProfile(initialProfile(identitySchema.parse(value)), path);
   return validateProfile(value, path);
