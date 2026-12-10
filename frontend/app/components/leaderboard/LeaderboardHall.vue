@@ -6,11 +6,6 @@ Usage: <LeaderboardHall :active="activeTab === 'hall'" />
 <template>
   <!-- The whole block is hidden when inactive; the outer TabPanel hides it once more -->
   <section id="hall-of-fame" class="lb-hall" :hidden="!active" aria-labelledby="hall-title">
-    <!-- Inductee count: a lightweight archive entry for the page -->
-    <div class="lb-hall-bar">
-      <p class="lb-hall-count"><span class="lb-number">{{ entries.length }}</span> {{ c.count }}</p>
-    </div>
-
     <!-- Single-row seamless auto-scrolling marquee when there is data; otherwise use the empty state below -->
     <div
       v-if="entries.length"
@@ -23,7 +18,7 @@ Usage: <LeaderboardHall :active="activeTab === 'hall'" />
           <AmbassadorCard v-for="person in entries" :key="person.github" :person="person" class="lb-hall-card" />
         </div>
         <div v-if="entries.length > 1" class="lb-hall-group" aria-hidden="true">
-          <AmbassadorCard v-for="person in entries" :key="`dup-${person.github}`" :person="person" class="lb-hall-card" />
+          <AmbassadorCard v-for="person in entries" :key="`dup-${person.github}`" :person="person" decorative class="lb-hall-card" />
         </div>
       </div>
     </div>
@@ -43,41 +38,15 @@ import {communityUrl} from '~/utils/content';
 import type {HallOfFameEntry} from '~~/shared/types';
 
 defineProps<{active: boolean}>();   // Visibility follows the page tab state
-const {t, locale} = useI18n();
+const {t} = useI18n();
 // Same key as LeaderboardRanking: both share one /api/leaderboard result, no duplicate request
 const {data} = await useAsyncData<{hallOfFame: {entries: HallOfFameEntry[]}}>('mfcp-leaderboard', () => $fetch('/api/leaderboard'));
 const entries = computed(() => data.value?.hallOfFame.entries ?? []);
-
-// Local microcopy: hall of fame panel only, not written to site/content.mjs
-const c = computed(() => locale.value === 'zh'
-  ? {count: '位入选成员'}
-  : {count: 'members inducted'});
 </script>
 
 <style scoped lang="scss">
 .lb-hall {
   min-width: 0;
-}
-
-.lb-hall-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 1rem;
-}
-
-.lb-hall-count {
-  margin: 0;
-  font-family: var(--ef-font-tech);
-  font-size: var(--ef-text-sm);
-  color: var(--ef-ink-secondary);
-}
-
-.lb-number {
-  font-size: var(--ef-text-xl);
-  font-weight: 700;
-  color: var(--ef-ink);
-  margin-right: 0.25rem;
 }
 
 .lb-hall-marquee {
@@ -95,6 +64,7 @@ const c = computed(() => locale.value === 'zh'
 
 .lb-hall-track {
   display: flex;
+  align-items: stretch;
   width: max-content;
 }
 
@@ -110,14 +80,15 @@ const c = computed(() => locale.value === 'zh'
 
 .lb-hall-group {
   display: flex;
+  align-items: stretch;
   flex-shrink: 0;
-  gap: 1rem;
-  padding-right: 1rem;
+  gap: 1.125rem;
+  padding-right: 1.125rem;
 }
 
 .lb-hall-card {
-  flex: 0 0 17.5rem;
-  width: 17.5rem;
+  flex: 0 0 18.5rem;
+  width: 18.5rem;
 }
 
 @keyframes lb-hall-marquee {
@@ -144,10 +115,6 @@ const c = computed(() => locale.value === 'zh'
   .lb-hall-marquee.is-scrolling {
     -webkit-mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
     mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
-  }
-
-  .lb-hall-bar {
-    justify-content: flex-start;
   }
 
   .lb-hall-apply {

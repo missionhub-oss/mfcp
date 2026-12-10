@@ -248,6 +248,9 @@ const ghfindCardUrl = computed(() => {
   const loginValue = encodeURIComponent(login.value);
   return `https://ghfind.com/api/card/mini/${loginValue}?variant=bars&theme=dark&lang=${locale.value}`;
 });
+watch(ghfindCardUrl, () => {
+  ghfindFailed.value = false;
+});
 const ghfindProfileUrl = computed(() => `https://ghfind.com/u/${encodeURIComponent(login.value)}`);
 
 // Copy the public profile URL: /login/ when registered, /profile/?user=login otherwise.
@@ -317,6 +320,7 @@ const copyLink = async () => {
 
 .dossier-hero__avatar {
   flex-shrink: 0;
+  border: 1px solid var(--ef-line);
 }
 
 .dossier-hero__copy {
@@ -514,8 +518,14 @@ const copyLink = async () => {
   padding: 1rem;
 }
 
+/* Match the 440x200 ghfind mini card ratio so light and dark themes show no letterbox strips */
+.dossier-hero__ghfind-card :deep(.ef-media-card__media) {
+  aspect-ratio: 11 / 5;
+  background: var(--ef-surface-sunken);
+}
+
 .dossier-hero__ghfind-card :deep(img) {
-  object-fit: contain;
+  object-fit: cover;
   background: var(--ef-surface-sunken);
 }
 

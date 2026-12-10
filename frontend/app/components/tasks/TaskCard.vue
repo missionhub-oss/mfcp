@@ -130,6 +130,8 @@ const {t, localized, formatDate} = useI18n();
 <style scoped lang="scss">
 /* Panel supplies the 1px frame and surface; the card only adds the 3px status edge and hover state */
 .task-entry {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   transition: background-color var(--ef-duration-fast) var(--ef-ease-standard),
     border-color var(--ef-duration-fast) var(--ef-ease-standard);
@@ -153,8 +155,8 @@ const {t, localized, formatDate} = useI18n();
 
 .task-entry__body {
   display: flex;
+  flex: 1;
   min-width: 0;
-  height: 100%;
   flex-direction: column;
   gap: 0.75rem;
   padding: 1rem;
@@ -231,6 +233,10 @@ const {t, localized, formatDate} = useI18n();
   font-size: var(--ef-text-xs);
   color: var(--ef-ink-secondary);
   text-decoration: none;
+
+  :deep(.ef-avatar) {
+    border: 1px solid var(--ef-line);
+  }
 
   &:hover {
     color: var(--ef-ink);

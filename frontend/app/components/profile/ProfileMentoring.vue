@@ -32,9 +32,10 @@
           <ListRow
             v-for="task in items"
             :key="task.number"
+            :as="isExternal(taskHref(task)) ? undefined : NuxtLink"
             :href="taskHref(task)"
-            target="_blank"
-            rel="noopener noreferrer"
+            :target="isExternal(taskHref(task)) ? '_blank' : undefined"
+            :rel="isExternal(taskHref(task)) ? 'noopener noreferrer' : undefined"
             size="sm"
           >
             <template #start>
@@ -69,6 +70,7 @@ Usage example:
     :project-count="mentoredProjectCount" :empty-text="mentorEmptyText"
     :task-href="taskHref" @select="selectMentorTab" @page="goMentorPage" />
 */
+import {NuxtLink} from '#components';
 import {EmptyState, List, ListRow, Tab, TabList, TabPanel, Tabs, Tag} from 'endfield-ui';
 import type {TaskItem} from '~~/shared/types';
 import type {MyTasks} from '~/composables/useAccount';
@@ -90,6 +92,7 @@ defineProps<{
 
 const emit = defineEmits<{select: [id: string]; page: [delta: number]}>();
 const {t} = useI18n();
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 </script>
 
 <style scoped>

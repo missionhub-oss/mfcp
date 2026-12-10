@@ -17,6 +17,12 @@ import {
 } from '../../gallery/samples';
 
 const baseProps = {
+  statusCounts: {
+    all: sampleTasksPayload.items.length,
+    available: sampleTasksPayload.items.filter(item => item.status === 'available').length,
+    claimed: sampleTasksPayload.items.filter(item => item.status === 'claimed').length,
+    completed: sampleTasksPayload.items.filter(item => item.status === 'completed').length,
+  },
   years: sampleTasksPayload.facets.years,
   projects: sampleProjects,
   levels: sampleTasksPayload.facets.levels,
@@ -29,8 +35,8 @@ export const demo: Demo = {
   component: TaskFilters,
   group: 'tasks',
   summary: {
-    zh: '任务筛选区：搜索、年份、排序、项目、难度、标签和结果计数；选中项目时追加路线图横幅。',
-    en: 'Task filters: search, year, sort, project, level, tag and result count, plus a roadmap banner when a project is selected.',
+    zh: '任务筛选区：搜索、年份、排序、状态、项目、难度、标签和结果计数；选中项目时追加路线图横幅。',
+    en: 'Task filters: search, year, sort, status, project, level, tag and result count, plus a roadmap banner when a project is selected.',
   },
   frame: 'mfcp-container',
   variants: [

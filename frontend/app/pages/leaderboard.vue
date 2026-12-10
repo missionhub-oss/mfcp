@@ -93,13 +93,14 @@ onBeforeUnmount(() => {
 .lb-page {
   display: flex;
   flex-direction: column;
+  padding-top: clamp(1.25rem, 2.8vw, 2rem);
 }
 
 .lb-tabs {
-  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(1rem, 2vw, 1.5rem);
 }
 
 .lb-panel {
-  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  padding-top: clamp(1rem, 2vw, 1.5rem);
 }
 </style>

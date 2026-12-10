@@ -10,8 +10,8 @@
     @page="emit('page', $event)"
   >
     <template #head-extra>
-      <Button variant="text" size="sm" :href="`${base}tasks/`" target="_blank" rel="noopener noreferrer">
-        {{ t('account.tasks.openPlaza') }} ↗
+      <Button variant="text" size="sm" :as="NuxtLink" to="/tasks/">
+        {{ t('account.tasks.openPlaza') }}
       </Button>
     </template>
     <Tabs
@@ -32,9 +32,10 @@
           <ListRow
             v-for="task in items"
             :key="task.number"
+            :as="isExternal(taskHref(task)) ? undefined : NuxtLink"
             :href="taskHref(task)"
-            target="_blank"
-            rel="noopener noreferrer"
+            :target="isExternal(taskHref(task)) ? '_blank' : undefined"
+            :rel="isExternal(taskHref(task)) ? 'noopener noreferrer' : undefined"
             size="sm"
           >
             <template #start>
@@ -68,6 +69,7 @@ Usage example:
     :items="taskSlice" :page="taskPageSafe" :page-count="taskPageCount"
     :task-href="taskHref" @select="selectTaskTab" @page="goTaskPage" />
 */
+import {NuxtLink} from '#components';
 import {Button, EmptyState, List, ListRow, Tab, TabList, TabPanel, Tabs, Tag} from 'endfield-ui';
 import type {TaskItem} from '~~/shared/types';
 import type {MyTasks} from '~/composables/useAccount';
@@ -87,7 +89,7 @@ defineProps<{
 
 const emit = defineEmits<{select: [id: string]; page: [delta: number]}>();
 const {t} = useI18n();
-const base = useRuntimeConfig().app.baseURL;
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 </script>
 
 <style scoped>

@@ -192,6 +192,10 @@ const jobTags = computed(() => locale.value === 'en' && props.job.en?.tags?.leng
   line-height: 1;
 }
 
+.jobs-card.is-closed {
+  border-top-color: var(--ef-line-strong);
+}
+
 .jobs-card.is-closed .jobs-card__body {
   opacity: 0.62;
 }
@@ -199,6 +203,10 @@ const jobTags = computed(() => locale.value === 'en' && props.job.en?.tags?.leng
 .jobs-card:hover {
   border-color: var(--ef-line-strong);
   border-top-color: var(--ef-action);
+}
+
+.jobs-card.is-closed:hover {
+  border-top-color: var(--ef-line-strong);
 }
 
 .jobs-card:has(.jobs-card__title a:focus-visible) {

@@ -144,6 +144,10 @@ function onOpenChange(open: boolean) {
     color: var(--ef-ink);
     text-decoration: none;
 
+    :deep(.ef-avatar) {
+      border: 1px solid var(--ef-line);
+    }
+
     &:hover {
       color: var(--ef-accent-ink);
       text-decoration: underline;
