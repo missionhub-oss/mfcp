@@ -15,7 +15,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "endfield-ui": "^0.1.0",
+    "endfield-ui": "^0.3.0",
     "marked": "^17.0.0",
     "nuxt": "^4.7.1",
     "vue": "^3.5.47",

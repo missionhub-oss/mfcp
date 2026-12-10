@@ -213,8 +213,8 @@ const selectIndustry = (value: string) => {
   state.industry = value !== 'all' && state.industry === value ? 'all' : value;
   syncUrl();
 };
-const onSearchInput = (value: string | number) => {
-  state.query = String(value);
+const onSearchInput = (value: string | number | undefined) => {
+  state.query = String(value ?? '');
   syncUrl();
 };
 const reset = () => {

@@ -1,5 +1,5 @@
 <!--
-Site mascot: the Endfield Tactical Kendo MissionHub-chan desktop pet, driven by the shared runtime in utils/missionhub-pet.mjs.
+Site mascot: the Endfield Tactical Kendo MissionHub-chan desktop pet, driven by the shared runtime in lib/mascot/missionhub-pet.mjs.
 Mounted in layouts/default.vue so she persists smoothly across every MFCP page in a fixed layer appended to document.body;
 with contained it lives inside its own framed box instead (used by the gallery demo).
 Usage: <HomeMascotPet />
@@ -9,8 +9,8 @@ Usage: <HomeMascotPet />
 </template>
 
 <script setup lang="ts">
-// Extensionless, like Nuxt's own utils auto-import: Vite loads missionhub-pet.mjs and TypeScript reads missionhub-pet.d.ts.
-import {createMissionHubPet, type MissionHubPetController} from '~/utils/missionhub-pet';
+// Extensionless import so Vite loads missionhub-pet.mjs and TypeScript reads missionhub-pet.d.ts.
+import {createMissionHubPet, type MissionHubPetController} from '~/lib/mascot/missionhub-pet';
 
 const props = withDefaults(defineProps<{contained?: boolean}>(), {contained: false});
 

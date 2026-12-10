@@ -12,16 +12,6 @@ MFCP red is the only brand. Light/dark is controlled by endfield data-theme.
   --mfcp-gutter: clamp(1rem, 3vw, 2.5rem);
 }
 
-/* Tertiary text in the light theme falls below contrast at 12px; darken it one step to keep hierarchy but stay readable */
-:root[data-theme="light"] {
-  --ef-ink-tertiary: #656565;
-}
-
-/* Overlays and inverse/nested surfaces declare data-theme locally, which restores endfield's default tertiary ink */
-:root [data-theme="light"] {
-  --ef-ink-tertiary: #656565;
-}
-
 html,
 body,
 #__nuxt {
@@ -30,14 +20,6 @@ body,
 
 html {
   scroll-padding-top: 5rem;   /* sticky header is 56px; #join and body anchors no longer hide under it */
-}
-
-/* Bare links lack endfield's own focus ring; the dark default 1px black ring is nearly invisible */
-a:focus-visible,
-summary:focus-visible,
-[tabindex]:not([tabindex="-1"]):focus-visible {
-  outline: 2px solid var(--ef-focus);
-  outline-offset: 2px;
 }
 
 body {
@@ -65,14 +47,10 @@ body {
   margin-inline: auto;
 }
 
-/* The header shares the page column: match the container edge with a crisp 1px rule and no heavy drop shadow */
+/* Align the frosted TopBar edges with the MFCP page container */
 :root .ef-top-bar {
   min-height: 64px;
   padding-inline: max(var(--mfcp-gutter), calc((100% - var(--mfcp-container)) / 2));
-  border-bottom: 1px solid var(--ef-line);
-  box-shadow: none;
-  background: color-mix(in srgb, var(--ef-surface) 92%, transparent);
-  backdrop-filter: blur(12px);
 }
 
 /* Site-wide skip link: shared by the normal layout and the error page, kept global so neither has to duplicate it */

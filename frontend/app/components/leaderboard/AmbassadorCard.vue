@@ -10,7 +10,6 @@ Usage: <AmbassadorCard :person="person" />
         class="lb-hall-photo"
         :src="portrait"
         alt=""
-        loading="lazy"
         decoding="async"
       >
     </div>

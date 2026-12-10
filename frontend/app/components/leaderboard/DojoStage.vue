@@ -13,277 +13,238 @@ completely steady while ambient daylight beams, golden dust motes, and subtle sh
 Usage: <DojoStage :people="allParticipants" :selected-level="selectedLevel" @select-level="onSelectLevel" />
 -->
 <template>
-  <section
-    ref="stageRef"
+  <PerspectiveStage
     class="dojo-stage"
-    :class="{'motion-paused': motionPaused}"
+    :motto="t('dojo.motto')"
+    :perspective="760"
+    origin-y="41%"
     aria-labelledby="hall-title"
   >
-    <div class="dojo-viewport">
-      <div class="dojo-room">
-        <!-- 1. Recessed 3D Tang coffered ceiling (盛唐藻井横梁) -->
-        <div class="dojo-ceiling" aria-hidden="true">
-          <div class="dojo-ceiling__coffers"></div>
-          <span class="dojo-ceiling__beam dojo-ceiling__beam--1"></span>
-          <span class="dojo-ceiling__beam dojo-ceiling__beam--2"></span>
-          <span class="dojo-ceiling__beam dojo-ceiling__beam--3"></span>
-          <span class="dojo-ceiling__light"></span>
+    <!-- 1. Recessed 3D Tang coffered ceiling (盛唐藻井横梁) -->
+    <template #ceiling>
+      <div class="dojo-ceiling__coffers"></div>
+      <span class="dojo-ceiling__beam dojo-ceiling__beam--1"></span>
+      <span class="dojo-ceiling__beam dojo-ceiling__beam--2"></span>
+      <span class="dojo-ceiling__beam dojo-ceiling__beam--3"></span>
+      <span class="dojo-ceiling__light"></span>
+    </template>
+
+    <!-- 2. Deep left 3D wall: sunlit Tang straight-mullion windows (唐代直棂窗) -->
+    <template #left-wall>
+      <div class="dojo-tang-window">
+        <div class="dojo-tang-window__glow"></div>
+        <div class="dojo-tang-window__mullions"></div>
+        <span class="dojo-tang-window__rail dojo-tang-window__rail--top"></span>
+        <span class="dojo-tang-window__rail dojo-tang-window__rail--mid"></span>
+        <span class="dojo-tang-window__post dojo-tang-window__post--a"></span>
+        <span class="dojo-tang-window__post dojo-tang-window__post--b"></span>
+      </div>
+      <div class="dojo-dado">
+        <span class="dojo-dado__trim"></span>
+        <span class="dojo-dado__code">MFCP // 西廊 W-01</span>
+      </div>
+    </template>
+
+    <!-- 3. Deep right 3D wall: Tang panelled timber-steel doors with gilt studs (唐代板门门钉) -->
+    <template #right-wall>
+      <div class="dojo-tang-door">
+        <div class="dojo-tang-door__upper"></div>
+        <div class="dojo-tang-door__lower">
+          <div class="dojo-tang-door__studs"></div>
+        </div>
+        <span class="dojo-tang-door__post dojo-tang-door__post--a"></span>
+        <span class="dojo-tang-door__post dojo-tang-door__post--b"></span>
+      </div>
+      <div class="dojo-dado dojo-dado--right">
+        <span class="dojo-dado__trim"></span>
+        <span class="dojo-dado__code">MFCP // 东廊 E-04</span>
+      </div>
+    </template>
+
+    <!-- 4. Deep receding Chang'an stone floor deck (青石地坪) -->
+    <template #floor>
+      <div class="dojo-floor__tiles" aria-hidden="true"></div>
+      <div class="dojo-floor__sunpool" aria-hidden="true"></div>
+      <div class="dojo-floor__reflection" aria-hidden="true"></div>
+      <span class="dojo-floor__scan" aria-hidden="true"></span>
+    </template>
+
+    <!-- 5. Far recessed focal wall: plaque, scrolls, and L4–L1 rank tablets mounted flush -->
+    <Texture variant="contour" class="dojo-backwall__contour" aria-hidden="true" />
+    <div class="dojo-backwall__sunslash" aria-hidden="true"></div>
+
+    <!-- Upper Tang celadon-and-gold architectural frieze (唐代檐下联珠格) -->
+    <div class="dojo-frieze" aria-hidden="true">
+      <div class="dojo-frieze__bay"></div>
+      <div class="dojo-frieze__bay dojo-frieze__bay--center"></div>
+      <div class="dojo-frieze__bay"></div>
+    </div>
+
+    <!-- Tang vermilion structural lintel beam (丹朱阑额 + 鎏金缘) -->
+    <div class="dojo-lintel" aria-hidden="true">
+      <span class="dojo-lintel__celadon"></span>
+      <span class="dojo-lintel__gilt"></span>
+      <span class="dojo-lintel__stud dojo-lintel__stud--l"></span>
+      <span class="dojo-lintel__stud dojo-lintel__stud--cl"></span>
+      <span class="dojo-lintel__stud dojo-lintel__stud--cr"></span>
+      <span class="dojo-lintel__stud dojo-lintel__stud--r"></span>
+    </div>
+
+    <!-- Three grand hall bays framed by Tang vermilion columns & stepped grand dougong corbels -->
+    <div class="dojo-bays">
+      <!-- Left bay: three vertical hanging Tang scrolls (立轴) + geometric bronze tripod (盛唐方鼎) -->
+      <div class="dojo-bay dojo-bay--left" aria-hidden="true">
+        <div class="dojo-scrolls">
+          <div
+            v-for="(key, index) in scrollKeys"
+            :key="key"
+            class="dojo-scroll"
+            :style="{'--sway-delay': `${index * -1.7}s`}"
+          >
+            <span class="dojo-scroll__hanger"></span>
+            <span class="dojo-scroll__bar"></span>
+            <span class="dojo-scroll__index">0{{ index + 1 }}</span>
+            <span class="dojo-scroll__text" :class="{'is-vertical': locale === 'zh'}">{{ t(key) }}</span>
+            <span class="dojo-scroll__seal">印</span>
+            <span class="dojo-scroll__bar dojo-scroll__bar--bottom"></span>
+          </div>
         </div>
 
-        <!-- 2. Deep left 3D wall: sunlit Tang straight-mullion windows (唐代直棂窗) -->
-        <div class="dojo-wall-left" aria-hidden="true">
-          <div class="dojo-tang-window">
-            <div class="dojo-tang-window__glow"></div>
-            <div class="dojo-tang-window__mullions"></div>
-            <span class="dojo-tang-window__rail dojo-tang-window__rail--top"></span>
-            <span class="dojo-tang-window__rail dojo-tang-window__rail--mid"></span>
-            <span class="dojo-tang-window__post dojo-tang-window__post--a"></span>
-            <span class="dojo-tang-window__post dojo-tang-window__post--b"></span>
-          </div>
-          <div class="dojo-dado">
-            <span class="dojo-dado__trim"></span>
-            <span class="dojo-dado__code">MFCP // 西廊 W-01</span>
-          </div>
-        </div>
+        <!-- Tang-Endfield geometric bronze square tripod (方鼎) -->
+        <svg class="dojo-ding" viewBox="0 0 112 92" fill="none" aria-hidden="true">
+          <ellipse cx="56" cy="84" rx="34" ry="4.5" fill="currentColor" opacity="0.18" />
+          <rect x="28" y="14" width="7" height="14" stroke="currentColor" stroke-width="2.5" />
+          <rect x="77" y="14" width="7" height="14" stroke="currentColor" stroke-width="2.5" />
+          <path d="M22 28h68v30l-8 7H30l-8-7V28Z" fill="currentColor" opacity="0.92" />
+          <rect x="26" y="33" width="60" height="3" fill="var(--dojo-gold)" />
+          <rect x="36" y="42" width="40" height="14" stroke="var(--dojo-gold)" stroke-width="1.5" opacity="0.86" />
+          <line x1="46" y1="42" x2="46" y2="56" stroke="var(--dojo-gold)" stroke-width="1.2" opacity="0.65" />
+          <line x1="66" y1="42" x2="66" y2="56" stroke="var(--dojo-gold)" stroke-width="1.2" opacity="0.65" />
+          <rect x="30" y="64" width="8" height="19" fill="currentColor" />
+          <rect x="74" y="64" width="8" height="19" fill="currentColor" />
+          <rect x="24" y="81" width="64" height="4" fill="currentColor" opacity="0.72" />
+        </svg>
+      </div>
 
-        <!-- 3. Deep right 3D wall: Tang panelled timber-steel doors with gilt studs & bronze ring (唐代板门门钉) -->
-        <div class="dojo-wall-right" aria-hidden="true">
-          <div class="dojo-tang-door">
-            <div class="dojo-tang-door__upper"></div>
-            <div class="dojo-tang-door__lower">
-              <div class="dojo-tang-door__studs"></div>
-            </div>
-            <span class="dojo-tang-door__post dojo-tang-door__post--a"></span>
-            <span class="dojo-tang-door__post dojo-tang-door__post--b"></span>
-          </div>
-          <div class="dojo-dado">
-            <span class="dojo-dado__trim"></span>
-            <span class="dojo-dado__code">MFCP // 东廊 E-04</span>
-          </div>
-        </div>
+      <!-- Tang vermilion structural column with grand stepped dougong bracket (丹朱柱 · 大斗拱) -->
+      <span class="dojo-pillar" aria-hidden="true">
+        <span class="dojo-pillar__dougong">
+          <span class="dojo-pillar__dougong-top"></span>
+          <span class="dojo-pillar__dougong-mid"></span>
+          <span class="dojo-pillar__dougong-base"></span>
+        </span>
+        <span class="dojo-pillar__plinth"></span>
+      </span>
 
-        <!-- 4. Deep receding Chang'an stone floor deck (青石地坪) with 3D engraved floor inscription -->
-        <div class="dojo-floor">
-          <div class="dojo-floor__tiles" aria-hidden="true"></div>
-          <div class="dojo-floor__sunpool" aria-hidden="true"></div>
-          <div class="dojo-floor__reflection" aria-hidden="true"></div>
-          <span class="dojo-floor__scan" aria-hidden="true"></span>
-          <div class="dojo-floor__inscription">
-            <span class="dojo-floor__bracket dojo-floor__bracket--l" aria-hidden="true"></span>
-            <span class="dojo-floor__rule" aria-hidden="true"></span>
-            <p class="dojo-floor__motto">{{ t('dojo.motto') }}</p>
-            <span class="dojo-floor__rule" aria-hidden="true"></span>
-            <span class="dojo-floor__bracket dojo-floor__bracket--r" aria-hidden="true"></span>
-          </div>
-        </div>
+      <!-- Center bay: wall-mounted Tang-Endfield plaque (匾额) + 4 recessed L4–L1 rank tablets -->
+      <div class="dojo-bay dojo-bay--center">
+        <header class="dojo-plaque">
+          <span class="dojo-plaque__signal" aria-hidden="true"></span>
+          <span class="dojo-plaque__scan" aria-hidden="true"></span>
+          <span class="dojo-plaque__fret dojo-plaque__fret--tl" aria-hidden="true"></span>
+          <span class="dojo-plaque__fret dojo-plaque__fret--tr" aria-hidden="true"></span>
+          <span class="dojo-plaque__fret dojo-plaque__fret--bl" aria-hidden="true"></span>
+          <span class="dojo-plaque__fret dojo-plaque__fret--br" aria-hidden="true"></span>
+          <span class="dojo-plaque__seal" aria-hidden="true">道</span>
+          <h1 id="hall-title" class="dojo-plaque__title">{{ t('dojo.title') }}</h1>
+          <p class="dojo-plaque__sub">
+            <span class="dojo-plaque__rule" aria-hidden="true"></span>
+            <span>{{ t('dojo.subtitle') }}</span>
+            <span class="dojo-plaque__rule" aria-hidden="true"></span>
+          </p>
+        </header>
 
-        <!-- 5. Far recessed focal wall (Z = -380px): plaque, scrolls, and L4–L1 rank tablets mounted flush -->
-        <div class="dojo-backwall">
-          <Texture variant="contour" class="dojo-backwall__contour" aria-hidden="true" />
-          <div class="dojo-backwall__sunslash" aria-hidden="true"></div>
-
-          <!-- Upper Tang celadon-and-gold architectural frieze (唐代檐下联珠格) -->
-          <div class="dojo-frieze" aria-hidden="true">
-            <div class="dojo-frieze__bay"></div>
-            <div class="dojo-frieze__bay dojo-frieze__bay--center"></div>
-            <div class="dojo-frieze__bay"></div>
-          </div>
-
-          <!-- Tang vermilion structural lintel beam (丹朱阑额 + 鎏金缘) -->
-          <div class="dojo-lintel" aria-hidden="true">
-            <span class="dojo-lintel__celadon"></span>
-            <span class="dojo-lintel__gilt"></span>
-            <span class="dojo-lintel__stud dojo-lintel__stud--l"></span>
-            <span class="dojo-lintel__stud dojo-lintel__stud--cl"></span>
-            <span class="dojo-lintel__stud dojo-lintel__stud--cr"></span>
-            <span class="dojo-lintel__stud dojo-lintel__stud--r"></span>
-          </div>
-
-          <!-- Three grand hall bays framed by Tang vermilion columns & stepped grand dougong corbels -->
-          <div class="dojo-bays">
-            <!-- Left bay: three vertical hanging Tang scrolls (立轴) + geometric bronze tripod (盛唐方鼎) -->
-            <div class="dojo-bay dojo-bay--left" aria-hidden="true">
-              <div class="dojo-scrolls">
-                <div
-                  v-for="(key, index) in scrollKeys"
-                  :key="key"
-                  class="dojo-scroll"
-                  :style="{'--sway-delay': `${index * -1.7}s`}"
-                >
-                  <span class="dojo-scroll__hanger"></span>
-                  <span class="dojo-scroll__bar"></span>
-                  <span class="dojo-scroll__index">0{{ index + 1 }}</span>
-                  <span class="dojo-scroll__text" :class="{'is-vertical': locale === 'zh'}">{{ t(key) }}</span>
-                  <span class="dojo-scroll__seal">印</span>
-                  <span class="dojo-scroll__bar dojo-scroll__bar--bottom"></span>
-                </div>
-              </div>
-
-              <!-- Tang-Endfield geometric bronze square tripod (方鼎) -->
-              <svg class="dojo-ding" viewBox="0 0 112 92" fill="none" aria-hidden="true">
-                <ellipse cx="56" cy="84" rx="34" ry="4.5" fill="currentColor" opacity="0.18" />
-                <rect x="28" y="14" width="7" height="14" stroke="currentColor" stroke-width="2.5" />
-                <rect x="77" y="14" width="7" height="14" stroke="currentColor" stroke-width="2.5" />
-                <path d="M22 28h68v30l-8 7H30l-8-7V28Z" fill="currentColor" opacity="0.92" />
-                <rect x="26" y="33" width="60" height="3" fill="var(--dojo-gold)" />
-                <rect x="36" y="42" width="40" height="14" stroke="var(--dojo-gold)" stroke-width="1.5" opacity="0.86" />
-                <line x1="46" y1="42" x2="46" y2="56" stroke="var(--dojo-gold)" stroke-width="1.2" opacity="0.65" />
-                <line x1="66" y1="42" x2="66" y2="56" stroke="var(--dojo-gold)" stroke-width="1.2" opacity="0.65" />
-                <rect x="30" y="64" width="8" height="19" fill="currentColor" />
-                <rect x="74" y="64" width="8" height="19" fill="currentColor" />
-                <rect x="24" y="81" width="64" height="4" fill="currentColor" opacity="0.72" />
+        <div class="dojo-ranks" role="group" :aria-label="t('dojo.title')">
+          <button
+            v-for="tier in tiers"
+            :key="tier.level"
+            type="button"
+            class="dojo-rank"
+            :class="[`is-level-${tier.level}`, {'is-active': selectedLevel === tier.level}]"
+            :aria-pressed="selectedLevel === tier.level"
+            @click="emit('select-level', tier.level)"
+          >
+            <span class="dojo-rank__bar" aria-hidden="true"></span>
+            <span class="dojo-rank__frame" aria-hidden="true"></span>
+            <span class="dojo-rank__sheen" aria-hidden="true"></span>
+            <span class="dojo-rank__emblem" aria-hidden="true">
+              <svg v-if="tier.level === 4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 18h18v2H3v-2Zm0-2 2-10 5 4 2-6 2 6 5-4 2 10H3Z" />
               </svg>
-            </div>
-
-            <!-- Tang vermilion structural column with grand stepped dougong bracket (丹朱柱 · 大斗拱) -->
-            <span class="dojo-pillar" aria-hidden="true">
-              <span class="dojo-pillar__dougong">
-                <span class="dojo-pillar__dougong-top"></span>
-                <span class="dojo-pillar__dougong-mid"></span>
-                <span class="dojo-pillar__dougong-base"></span>
-              </span>
-              <span class="dojo-pillar__plinth"></span>
+              <svg v-else viewBox="0 0 24 24" fill="currentColor">
+                <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" />
+              </svg>
             </span>
-
-            <!-- Center bay: wall-mounted Tang-Endfield plaque (匾额) + 4 recessed L4–L1 rank tablets -->
-            <div class="dojo-bay dojo-bay--center">
-              <header class="dojo-plaque">
-                <span class="dojo-plaque__signal" aria-hidden="true"></span>
-                <span class="dojo-plaque__scan" aria-hidden="true"></span>
-                <span class="dojo-plaque__fret dojo-plaque__fret--tl" aria-hidden="true"></span>
-                <span class="dojo-plaque__fret dojo-plaque__fret--tr" aria-hidden="true"></span>
-                <span class="dojo-plaque__fret dojo-plaque__fret--bl" aria-hidden="true"></span>
-                <span class="dojo-plaque__fret dojo-plaque__fret--br" aria-hidden="true"></span>
-                <span class="dojo-plaque__seal" aria-hidden="true">道</span>
-                <h1 id="hall-title" class="dojo-plaque__title">{{ t('dojo.title') }}</h1>
-                <p class="dojo-plaque__sub">
-                  <span class="dojo-plaque__rule" aria-hidden="true"></span>
-                  <span>{{ t('dojo.subtitle') }}</span>
-                  <span class="dojo-plaque__rule" aria-hidden="true"></span>
-                </p>
-              </header>
-
-              <div class="dojo-ranks" role="group" :aria-label="t('dojo.title')">
-                <button
-                  v-for="tier in tiers"
-                  :key="tier.level"
-                  type="button"
-                  class="dojo-rank"
-                  :class="[`is-level-${tier.level}`, {'is-active': selectedLevel === tier.level}]"
-                  :aria-pressed="selectedLevel === tier.level"
-                  @click="emit('select-level', tier.level)"
-                >
-                  <span class="dojo-rank__bar" aria-hidden="true"></span>
-                  <span class="dojo-rank__frame" aria-hidden="true"></span>
-                  <span class="dojo-rank__sheen" aria-hidden="true"></span>
-                  <span class="dojo-rank__emblem" aria-hidden="true">
-                    <svg v-if="tier.level === 4" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M3 18h18v2H3v-2Zm0-2 2-10 5 4 2-6 2 6 5-4 2 10H3Z" />
-                    </svg>
-                    <svg v-else viewBox="0 0 24 24" fill="currentColor">
-                      <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" />
-                    </svg>
-                  </span>
-                  <span class="dojo-rank__code">L{{ tier.level }}</span>
-                  <span class="dojo-rank__label">{{ tier.label }}</span>
-                  <span class="dojo-rank__divider" aria-hidden="true"></span>
-                  <span class="dojo-rank__avatars">
-                    <span
-                      v-for="person in tier.preview"
-                      :key="person.login"
-                      class="dojo-rank__avatar"
-                      :title="`@${person.login}`"
-                    >
-                      <img :src="person.avatarUrl" :alt="person.login" loading="lazy" />
-                    </span>
-                    <span v-if="!tier.preview.length" class="dojo-rank__empty">—</span>
-                  </span>
-                  <span class="dojo-rank__more" aria-hidden="true">
-                    {{ tier.overflow > 0 ? `+${tier.overflow}` : tier.count > 0 ? '···' : '' }}
-                  </span>
-                  <span class="dojo-rank__count">
-                    <strong>{{ tier.count }}</strong> {{ t('dojo.members') }}
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Tang vermilion structural column with grand stepped dougong bracket (丹朱柱 · 大斗拱) -->
-            <span class="dojo-pillar" aria-hidden="true">
-              <span class="dojo-pillar__dougong">
-                <span class="dojo-pillar__dougong-top"></span>
-                <span class="dojo-pillar__dougong-mid"></span>
-                <span class="dojo-pillar__dougong-base"></span>
+            <span class="dojo-rank__code">L{{ tier.level }}</span>
+            <span class="dojo-rank__label">{{ tier.label }}</span>
+            <span class="dojo-rank__divider" aria-hidden="true"></span>
+            <span class="dojo-rank__avatars">
+              <span
+                v-for="person in tier.preview"
+                :key="person.login"
+                class="dojo-rank__avatar"
+                :title="`@${person.login}`"
+              >
+                <img :src="person.avatarUrl" :alt="person.login" loading="lazy" />
               </span>
-              <span class="dojo-pillar__plinth"></span>
+              <span v-if="!tier.preview.length" class="dojo-rank__empty">—</span>
             </span>
-
-            <!-- Right bay: Tang hall seal stencil + bright warm-white gilded palace lamp (鎏金宫灯) -->
-            <div class="dojo-bay dojo-bay--right" aria-hidden="true">
-              <div class="dojo-stencil">
-                <span class="dojo-stencil__seal">薪火</span>
-                <span class="dojo-stencil__tag">MFCP // 04</span>
-                <span class="dojo-stencil__line"></span>
-                <span class="dojo-stencil__tag">演武正殿</span>
-              </div>
-              <div class="dojo-palace-lamp">
-                <span class="dojo-palace-lamp__halo"></span>
-                <span class="dojo-palace-lamp__finial"></span>
-                <span class="dojo-palace-lamp__eave"></span>
-                <span class="dojo-palace-lamp__core">
-                  <span class="dojo-palace-lamp__ribs"></span>
-                </span>
-                <span class="dojo-palace-lamp__eave dojo-palace-lamp__eave--bottom"></span>
-                <span class="dojo-palace-lamp__pedestal"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Architectural stone-and-vermilion plinth rail where back wall meets floor -->
-          <div class="dojo-baseboard" aria-hidden="true"></div>
-        </div>
-
-        <!-- 6. Mid-room golden Chang'an daylight beams & floating 3D dust motes -->
-        <div class="dojo-atmosphere" aria-hidden="true">
-          <div class="dojo-sunbeam dojo-sunbeam--a"></div>
-          <div class="dojo-sunbeam dojo-sunbeam--b"></div>
-          <span
-            v-for="mote in motes"
-            :key="mote.id"
-            class="dojo-mote"
-            :class="{'is-accent': mote.accent}"
-            :style="{
-              '--mote-x': `${mote.x}%`,
-              '--mote-y': `${mote.y}%`,
-              '--mote-size': `${mote.size}px`,
-              '--mote-dur': `${mote.dur}s`,
-              '--mote-delay': `${mote.delay}s`,
-              '--mote-z': `${mote.z}px`,
-            }"
-          ></span>
+            <span class="dojo-rank__more" aria-hidden="true">
+              {{ tier.overflow > 0 ? `+${tier.overflow}` : tier.count > 0 ? '···' : '' }}
+            </span>
+            <span class="dojo-rank__count">
+              <strong>{{ tier.count }}</strong> {{ t('dojo.members') }}
+            </span>
+          </button>
         </div>
       </div>
 
-      <!-- Dojo-bound MissionHub-chan: kneels on the 3D stone floor, roams floor bounds, detects walls & ceiling -->
-      <ClientOnly>
-        <DojoMascotPet />
-      </ClientOnly>
+      <!-- Tang vermilion structural column with grand stepped dougong bracket (丹朱柱 · 大斗拱) -->
+      <span class="dojo-pillar" aria-hidden="true">
+        <span class="dojo-pillar__dougong">
+          <span class="dojo-pillar__dougong-top"></span>
+          <span class="dojo-pillar__dougong-mid"></span>
+          <span class="dojo-pillar__dougong-base"></span>
+        </span>
+        <span class="dojo-pillar__plinth"></span>
+      </span>
 
-      <!-- Mobile fallback motto band (desktop displays the 3D floor inscription directly) -->
-      <div class="dojo-stage__motto-mobile">
-        <span class="dojo-stage__motto-rule" aria-hidden="true"></span>
-        <p>{{ t('dojo.motto') }}</p>
-        <span class="dojo-stage__motto-rule" aria-hidden="true"></span>
+      <!-- Right bay: Tang hall seal stencil + bright warm-white gilded palace lamp (鎏金宫灯) -->
+      <div class="dojo-bay dojo-bay--right" aria-hidden="true">
+        <div class="dojo-stencil">
+          <span class="dojo-stencil__seal">薪火</span>
+          <span class="dojo-stencil__tag">MFCP // 04</span>
+          <span class="dojo-stencil__line"></span>
+          <span class="dojo-stencil__tag">演武正殿</span>
+        </div>
+        <div class="dojo-palace-lamp">
+          <span class="dojo-palace-lamp__halo"></span>
+          <span class="dojo-palace-lamp__finial"></span>
+          <span class="dojo-palace-lamp__eave"></span>
+          <span class="dojo-palace-lamp__core">
+            <span class="dojo-palace-lamp__ribs"></span>
+          </span>
+          <span class="dojo-palace-lamp__eave dojo-palace-lamp__eave--bottom"></span>
+          <span class="dojo-palace-lamp__pedestal"></span>
+        </div>
       </div>
     </div>
 
-    <Hatch class="dojo-stage__hatch" aria-hidden="true" />
-  </section>
+    <!-- Architectural stone-and-vermilion plinth rail where back wall meets floor -->
+    <div class="dojo-baseboard" aria-hidden="true"></div>
+
+    <!-- Dojo-bound MissionHub-chan living inside the 3D stone floor & walls -->
+    <template #overlay>
+      <ClientOnly>
+        <DojoMascotPet />
+      </ClientOnly>
+    </template>
+  </PerspectiveStage>
 </template>
 
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
-import {Hatch, Texture} from 'endfield-ui';
+import {computed} from 'vue';
+import {PerspectiveStage, Texture} from 'endfield-ui';
 import DojoMascotPet from './DojoMascotPet.vue';
 import type {Participant} from '~~/shared/types';
 
@@ -297,23 +258,7 @@ const emit = defineEmits<{
 }>();
 
 const {locale, t} = useI18n();
-const stageRef = ref<HTMLElement | null>(null);
-const motionPaused = ref(false);
-
 const scrollKeys = ['dojo.scroll1', 'dojo.scroll2', 'dojo.scroll3'] as const;
-
-const motes = [
-  {id: 1, x: 14, y: 74, size: 3.5, dur: 9.2, delay: -1.4, z: -90, accent: true},
-  {id: 2, x: 24, y: 58, size: 2.5, dur: 11.4, delay: -4.2, z: -170, accent: false},
-  {id: 3, x: 35, y: 78, size: 3, dur: 10.6, delay: -2.8, z: -130, accent: true},
-  {id: 4, x: 47, y: 66, size: 2.5, dur: 12.2, delay: -6.1, z: -210, accent: false},
-  {id: 5, x: 58, y: 74, size: 3.5, dur: 9.8, delay: -3.5, z: -110, accent: true},
-  {id: 6, x: 69, y: 56, size: 2.5, dur: 11.8, delay: -7.4, z: -190, accent: false},
-  {id: 7, x: 78, y: 72, size: 3, dur: 10.2, delay: -5.1, z: -140, accent: true},
-  {id: 8, x: 85, y: 60, size: 3, dur: 12.6, delay: -1.9, z: -100, accent: true},
-  {id: 9, x: 30, y: 40, size: 2, dur: 13.0, delay: -8.2, z: -240, accent: false},
-  {id: 10, x: 64, y: 38, size: 2.5, dur: 10.8, delay: -4.8, z: -160, accent: true},
-];
 
 const levelLabel = (level: number) => t(`level.${level}`);
 
@@ -331,41 +276,6 @@ const tiers = computed(() => {
       overflow: Math.max(0, members.length - 3),
     };
   });
-});
-
-let cleanupMotion: (() => void) | null = null;
-
-onMounted(() => {
-  const stage = stageRef.value;
-  if (!stage || typeof window === 'undefined') return;
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let visible = true;
-
-  const updateMotion = () => {
-    motionPaused.value = document.hidden || !visible || reducedMotion.matches;
-  };
-
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = Boolean(entry?.isIntersecting);
-    updateMotion();
-  });
-  observer.observe(stage);
-
-  document.addEventListener('visibilitychange', updateMotion);
-  reducedMotion.addEventListener('change', updateMotion);
-  updateMotion();
-
-  cleanupMotion = () => {
-    observer.disconnect();
-    document.removeEventListener('visibilitychange', updateMotion);
-    reducedMotion.removeEventListener('change', updateMotion);
-  };
-});
-
-onBeforeUnmount(() => {
-  cleanupMotion?.();
-  cleanupMotion = null;
 });
 </script>
 
@@ -460,58 +370,49 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .dojo-stage {
-  position: relative;
-  overflow: clip;
-  border-bottom: 1px solid var(--ef-line);
-  background: var(--dojo-slate-lo);
-  --dojo-z-back: -380px;
-  --dojo-z-front: 120px;
-  --dojo-wall-depth: 500px;
+  --ef-stage-backdrop: var(--dojo-slate-lo);
+  --ef-stage-height: clamp(560px, calc(100svh - 64px), 1040px);
+  --ef-stage-ceiling-bg: linear-gradient(180deg, var(--dojo-slate-lo) 0%, var(--dojo-ceiling-bg) 100%);
+  --ef-stage-side-bg: var(--dojo-tang-red);
+  --ef-stage-frame: var(--dojo-tang-red);
+  --ef-stage-floor-bg: linear-gradient(180deg, var(--dojo-floor-far) 0%, var(--dojo-floor-near) 100%);
+  --ef-stage-wall-bg: radial-gradient(ellipse 74% 66% at 50% 48%, var(--dojo-wall-bg) 0%, var(--dojo-wall-edge) 96%);
+  --ef-stage-wall-border: var(--dojo-tang-red);
+  --ef-stage-accent: var(--dojo-gold);
+  --ef-stage-motto-ink: var(--dojo-motto-ink);
+  --ef-stage-motto-rule: var(--dojo-motto-rule);
+  --ef-stage-motto-bg: linear-gradient(90deg, transparent 0%, rgba(198, 154, 75, 0.12) 50%, transparent 100%);
+  --ef-stage-motto-shadow: var(--dojo-motto-shadow);
+  --ef-stage-sun-strong: var(--dojo-sun-strong);
+  --ef-stage-sun-soft: var(--dojo-sun-soft);
+  --ef-stage-mobile-bar-bg: var(--dojo-wall-edge);
   /* Tang architectural pearl-medallion & geometric cloud fret (唐代联珠几何栏格) */
   --dojo-tang-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='44' viewBox='0 0 72 44'%3E%3Cg fill='none' stroke='%23d6ad60' stroke-width='1.8' stroke-opacity='0.82'%3E%3Crect x='4' y='5' width='64' height='34'/%3E%3Cpolygon points='36,9 48,22 36,35 24,22'/%3E%3Ccircle cx='36' cy='22' r='4.5'/%3E%3Ccircle cx='14' cy='22' r='3'/%3E%3Ccircle cx='58' cy='22' r='3'/%3E%3Cline x1='4' y1='22' x2='11' y2='22'/%3E%3Cline x1='61' y1='22' x2='68' y2='22'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-.dojo-stage.motion-paused,
-.dojo-stage.motion-paused *,
-.dojo-stage.motion-paused *::before,
-.dojo-stage.motion-paused *::after {
-  animation-play-state: paused !important;
+.dojo-stage :deep(.ef-perspective-stage__backwall) {
+  border-inline-width: 14px;
+  box-shadow: inset 0 0 80px rgba(32, 24, 18, 0.2);
 }
 
-/* --- True 1-point perspective 3D viewport: fills full first screen (16:9 / viewport) flush under 64px topbar --- */
-.dojo-viewport {
-  position: relative;
-  width: 100%;
-  height: clamp(560px, calc(100svh - 64px), 1040px);
-  perspective: 760px;
-  perspective-origin: 50% 41%;
-  overflow: hidden;
+.dojo-stage :deep(.ef-perspective-stage__motto) {
+  font-family: var(--ef-font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
 }
 
-.dojo-room {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  pointer-events: none;
+.dojo-stage :deep(.ef-perspective-stage__rule) {
+  width: 5rem;
+  max-width: 5rem;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--dojo-gold), transparent);
 }
 
 /* ==========================================================================
-   1. CEILING PLANE (Tang coffered beams 盛唐藻井横梁, Z = +120px -> -380px)
+   1. CEILING CONTENT (Tang coffered beams 盛唐藻井横梁)
    ========================================================================== */
-.dojo-ceiling {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: var(--dojo-wall-depth);
-  transform-origin: center top;
-  transform: translateZ(var(--dojo-z-front)) rotateX(-90deg);
-  background: linear-gradient(180deg, var(--dojo-slate-lo) 0%, var(--dojo-ceiling-bg) 100%);
-  pointer-events: none;
-  backface-visibility: hidden;
-  overflow: hidden;
-}
-
 .dojo-ceiling__coffers {
   position: absolute;
   inset: 0;
@@ -547,25 +448,8 @@ onBeforeUnmount(() => {
 }
 
 /* ==========================================================================
-   2. LEFT WALL (Sunlit Tang straight-mullion windows 唐代直棂窗)
+   2. LEFT WALL CONTENT (Sunlit Tang straight-mullion windows 唐代直棂窗)
    ========================================================================== */
-.dojo-wall-left {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--dojo-wall-depth);
-  transform-origin: left center;
-  transform: translateZ(var(--dojo-z-front)) rotateY(90deg);
-  display: flex;
-  flex-direction: column;
-  background: var(--dojo-tang-red);
-  border-right: 12px solid var(--dojo-tang-red);
-  pointer-events: none;
-  backface-visibility: hidden;
-  overflow: hidden;
-}
-
 .dojo-tang-window {
   position: relative;
   flex: 1 1 auto;
@@ -622,25 +506,8 @@ onBeforeUnmount(() => {
 .dojo-tang-window__post--b { left: 66%; }
 
 /* ==========================================================================
-   3. RIGHT WALL (Tang panelled doors with gilt studs & bronze boss 唐代板门)
+   3. RIGHT WALL CONTENT (Tang panelled doors with gilt studs 唐代板门)
    ========================================================================== */
-.dojo-wall-right {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--dojo-wall-depth);
-  transform-origin: right center;
-  transform: translateZ(var(--dojo-z-front)) rotateY(-90deg);
-  display: flex;
-  flex-direction: column;
-  background: var(--dojo-tang-red);
-  border-left: 12px solid var(--dojo-tang-red);
-  pointer-events: none;
-  backface-visibility: hidden;
-  overflow: hidden;
-}
-
 .dojo-tang-door {
   position: relative;
   flex: 1 1 auto;
@@ -704,7 +571,7 @@ onBeforeUnmount(() => {
   border-top: 4px solid var(--dojo-tang-red-lo);
 }
 
-.dojo-wall-right .dojo-dado {
+.dojo-dado--right {
   justify-content: flex-start;
 }
 
@@ -727,22 +594,8 @@ onBeforeUnmount(() => {
 }
 
 /* ==========================================================================
-   4. FLOOR PLANE (Chang'an stone deck + 3D flat inlaid floor inscription)
+   4. FLOOR CONTENT (Chang'an stone deck)
    ========================================================================== */
-.dojo-floor {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: var(--dojo-wall-depth);
-  transform-origin: center bottom;
-  transform: translateZ(var(--dojo-z-front)) rotateX(90deg);
-  background: linear-gradient(180deg, var(--dojo-floor-far) 0%, var(--dojo-floor-near) 100%);
-  pointer-events: none;
-  backface-visibility: hidden;
-  overflow: hidden;
-}
-
 .dojo-floor__tiles {
   position: absolute;
   inset: 0;
@@ -795,65 +648,9 @@ onBeforeUnmount(() => {
   animation: dojo-floor-sweep 7.6s linear infinite;
 }
 
-/* True 3D inlaid bronze-and-stone floor inscription lying flat on the floor plane */
-.dojo-floor__inscription {
-  position: absolute;
-  right: 14%;
-  bottom: 168px;
-  left: 14%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.75rem;
-  padding-block: 0.9rem;
-  border-top: 2px solid var(--dojo-motto-rule);
-  border-bottom: 2px solid var(--dojo-motto-rule);
-  background: linear-gradient(90deg, transparent 0%, rgba(198, 154, 75, 0.12) 50%, transparent 100%);
-}
-
-.dojo-floor__bracket {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--dojo-gold);
-  transform: rotate(45deg);
-  flex-shrink: 0;
-}
-
-.dojo-floor__rule {
-  width: 5rem;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--dojo-gold), transparent);
-}
-
-.dojo-floor__motto {
-  margin: 0;
-  font-family: var(--ef-font-display);
-  font-size: 1.7rem;
-  font-weight: 800;
-  letter-spacing: 0.42em;
-  text-indent: 0.42em;
-  color: var(--dojo-motto-ink);
-  text-shadow: var(--dojo-motto-shadow);
-  white-space: nowrap;
-}
-
 /* ==========================================================================
-   5. FAR RECESSED FOCAL WALL (Z = -380px)
+   5. FAR RECESSED FOCAL WALL CONTENT
    ========================================================================== */
-.dojo-backwall {
-  position: absolute;
-  inset: 0;
-  transform: translateZ(var(--dojo-z-back));
-  display: flex;
-  flex-direction: column;
-  background:
-    radial-gradient(ellipse 74% 66% at 50% 48%, var(--dojo-wall-bg) 0%, var(--dojo-wall-edge) 96%);
-  border-inline: 14px solid var(--dojo-tang-red);
-  box-shadow: inset 0 0 80px rgba(32, 24, 18, 0.2);
-  pointer-events: auto;
-  overflow: hidden;
-}
-
 .dojo-backwall__contour {
   --contour-color: color-mix(in srgb, var(--ef-ink) 8%, transparent);
   --contour-size: 46rem;
@@ -1569,105 +1366,6 @@ onBeforeUnmount(() => {
 }
 
 /* ==========================================================================
-   6. MID-ROOM GOLDEN DAYLIGHT BEAMS & FLOATING 3D DUST MOTES
-   ========================================================================== */
-.dojo-atmosphere {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.dojo-sunbeam {
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.dojo-sunbeam--a {
-  left: 6%;
-  width: 26%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--dojo-sun-strong) 42%,
-    var(--dojo-sun-soft) 72%,
-    transparent 100%
-  );
-  transform: translateZ(-160px) skewX(-28deg);
-  animation: dojo-beam-drift-a 11s ease-in-out infinite;
-}
-
-.dojo-sunbeam--b {
-  left: 28%;
-  width: 18%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--dojo-sun-soft) 50%,
-    transparent 100%
-  );
-  transform: translateZ(-240px) skewX(-28deg);
-  animation: dojo-beam-drift-b 14s ease-in-out infinite;
-}
-
-.dojo-mote {
-  position: absolute;
-  left: var(--mote-x);
-  top: var(--mote-y);
-  width: var(--mote-size);
-  height: var(--mote-size);
-  border-radius: 50%;
-  background: rgba(255, 250, 236, 0.72);
-  transform: translateZ(var(--mote-z));
-  animation: dojo-mote-rise var(--mote-dur) ease-in-out var(--mote-delay) infinite;
-}
-
-.dojo-mote.is-accent {
-  background: var(--dojo-gold);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--dojo-gold) 70%, transparent);
-}
-
-/* --- Mobile fallback motto band (desktop displays the 3D floor inscription directly) --- */
-.dojo-stage__motto-mobile {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding: 0.75rem var(--mfcp-gutter) 1rem;
-  background: var(--dojo-wall-edge);
-
-  p {
-    margin: 0;
-    font-family: var(--ef-font-tech);
-    font-size: var(--ef-text-xs);
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    color: var(--dojo-motto-ink);
-    text-align: center;
-  }
-}
-
-.dojo-stage__motto-rule {
-  width: clamp(2.25rem, 6vw, 5rem);
-  height: 1px;
-  background: var(--dojo-motto-rule);
-}
-
-.dojo-stage__hatch {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 9px;
-  border-top: 1px solid color-mix(in srgb, var(--ef-line) 85%, transparent);
-  --hatch-color: color-mix(in srgb, var(--ef-ink) 8%, transparent);
-  z-index: 5;
-}
-
-/* ==========================================================================
    ANIMATIONS
    ========================================================================== */
 @keyframes dojo-sun-breathe {
@@ -1675,28 +1373,11 @@ onBeforeUnmount(() => {
   50% { opacity: 1; }
 }
 
-@keyframes dojo-beam-drift-a {
-  0%, 100% { transform: translate3d(-14px, 0, -160px) skewX(-28deg); opacity: 0.68; }
-  50% { transform: translate3d(20px, 0, -160px) skewX(-26deg); opacity: 0.96; }
-}
-
-@keyframes dojo-beam-drift-b {
-  0%, 100% { transform: translate3d(18px, 0, -240px) skewX(-28deg); opacity: 0.5; }
-  50% { transform: translate3d(-16px, 0, -240px) skewX(-30deg); opacity: 0.85; }
-}
-
 @keyframes dojo-floor-sweep {
   0% { top: 4%; opacity: 0; }
   12% { opacity: 0.65; }
   88% { opacity: 0.65; }
   100% { top: 96%; opacity: 0; }
-}
-
-@keyframes dojo-mote-rise {
-  0% { transform: translate3d(0, 14px, var(--mote-z)); opacity: 0; }
-  22% { opacity: 0.88; }
-  80% { opacity: 0.72; }
-  100% { transform: translate3d(16px, -82px, var(--mote-z)); opacity: 0; }
 }
 
 @keyframes dojo-scroll-sway {
@@ -1723,12 +1404,6 @@ onBeforeUnmount(() => {
    RESPONSIVE
    ========================================================================== */
 @media (max-width: 1120px) {
-  .dojo-stage {
-    --dojo-z-back: -220px;
-    --dojo-z-front: 80px;
-    --dojo-wall-depth: 300px;
-  }
-
   .dojo-bays {
     grid-template-columns: minmax(11rem, 1fr) 16px minmax(0, 3.4fr) 16px minmax(6.5rem, 0.72fr);
   }
@@ -1743,32 +1418,14 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 860px) {
-  .dojo-viewport {
-    height: auto;
-    perspective: none;
+  .dojo-stage :deep(.ef-perspective-stage__backwall) {
+    border-inline-width: 6px;
   }
 
-  .dojo-room {
-    position: relative;
-    transform: none;
-    transform-style: flat;
-  }
-
-  .dojo-ceiling,
-  .dojo-wall-left,
-  .dojo-wall-right,
-  .dojo-floor,
-  .dojo-atmosphere,
   .dojo-pillar,
   .dojo-bay--right,
   .dojo-ding {
     display: none;
-  }
-
-  .dojo-backwall {
-    position: relative;
-    transform: none;
-    border-inline-width: 6px;
   }
 
   .dojo-bays {
@@ -1840,10 +1497,6 @@ onBeforeUnmount(() => {
   .dojo-rank__code {
     font-size: 1.6rem;
   }
-
-  .dojo-stage__motto-mobile {
-    display: flex;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1855,8 +1508,6 @@ onBeforeUnmount(() => {
   .dojo-tang-window__glow,
   .dojo-floor__sunpool,
   .dojo-floor__scan,
-  .dojo-sunbeam,
-  .dojo-mote,
   .dojo-scroll,
   .dojo-plaque__scan,
   .dojo-palace-lamp__halo,

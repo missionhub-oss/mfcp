@@ -8,7 +8,7 @@ Usage:
 The task count comes from the layout; live changes stay in useTaskCount's shared state.
 -->
 <template>
-  <TopBar>
+  <TopBar surface="frosted">
     <!-- Brand area: industrial mark plus full MFCP wordmark, always linking back to the site root -->
     <template #brand>
       <NuxtLink to="/" class="app-brand" :aria-label="t('nav.home')">
