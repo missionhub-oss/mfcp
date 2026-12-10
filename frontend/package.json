@@ -1,0 +1,31 @@
+{
+  "name": "mfcp-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/prepare.mjs && nuxt dev",
+    "build": "node scripts/prepare.mjs && nuxt generate",
+    "preview": "nuxt preview",
+    "preview:static": "node scripts/preview-static.mjs",
+    "typecheck": "nuxt prepare && vue-tsc --noEmit -p .nuxt/tsconfig.json",
+    "check:output": "node scripts/check-output.mjs",
+    "check:interactive": "node scripts/check-interactive.mjs",
+    "check:endfield": "node scripts/check-endfield.mjs",
+    "check:gallery": "node scripts/check-gallery.mjs",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "endfield-ui": "^0.1.0",
+    "marked": "^17.0.0",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "playwright-core": "^1.65.2",
+    "sass": "^1.108.2",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.2.5"
+  }
+}
