@@ -55,7 +55,6 @@ Usage: <DojoStage :people="allParticipants" :selected-level="selectedLevel" @sel
             </div>
             <span class="dojo-tang-door__post dojo-tang-door__post--a"></span>
             <span class="dojo-tang-door__post dojo-tang-door__post--b"></span>
-            <span class="dojo-tang-door__boss"></span>
           </div>
           <div class="dojo-dado">
             <span class="dojo-dado__trim"></span>
@@ -693,19 +692,6 @@ onBeforeUnmount(() => {
 
 .dojo-tang-door__post--a { left: 34%; }
 .dojo-tang-door__post--b { left: 68%; }
-
-/* Geometric Tang bronze door boss (铺首衔环) */
-.dojo-tang-door__boss {
-  position: absolute;
-  top: 56%;
-  left: 31%;
-  width: 20px;
-  height: 20px;
-  border: 2.5px solid var(--dojo-gold);
-  background: var(--dojo-slate);
-  transform: rotate(45deg);
-  box-shadow: 0 0 0 3px var(--dojo-tang-red-lo);
-}
 
 .dojo-dado {
   position: relative;
