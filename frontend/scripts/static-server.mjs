@@ -9,7 +9,7 @@ Usage:
   server.close();
 */
 
-import {createReadStream, existsSync, statSync} from 'node:fs';
+import {createReadStream, existsSync, realpathSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {extname, join, normalize, resolve, sep} from 'node:path';
 
@@ -24,6 +24,7 @@ const MIME = {
 
 export function serveStatic(root, options = {}) {
   const base = options.baseURL ?? '/mfcp/';
+  const realRoot = realpathSync.native(root);
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
     let relative = decodeURIComponent(url.pathname);
@@ -35,7 +36,10 @@ export function serveStatic(root, options = {}) {
     if (relative === '' || relative.endsWith('/')) relative += 'index.html';
     const file = resolve(join(root, normalize(relative)));
     const insideRoot = file.startsWith(root + sep);
-    const missing = !insideRoot || !existsSync(file) || !statSync(file).isFile();
+    // Match GitHub Pages' case-sensitive routing even on case-insensitive macOS/Windows filesystems.
+    const exactCase = insideRoot && existsSync(file) && statSync(file).isFile()
+      && realpathSync.native(file) === realRoot + file.slice(root.length);
+    const missing = !exactCase;
     if (missing && options.fallback404 && !extname(url.pathname) && existsSync(join(root, '404.html'))) {
       response.writeHead(404, {'Content-Type': 'text/html; charset=utf-8'});
       createReadStream(join(root, '404.html')).pipe(response);

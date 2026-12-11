@@ -89,7 +89,9 @@ async function openPage(options = {}) {
     await route.abort();
   });
   await page.goto(`${base}${options.path ?? '/'}`, {waitUntil: 'domcontentloaded'});
-  await page.waitForFunction(() => Boolean(document.querySelector('#__nuxt')?.__vue_app__), null, {timeout: 15000});
+  if (options.waitForApp !== false) {
+    await page.waitForFunction(() => Boolean(document.querySelector('#__nuxt')?.__vue_app__), null, {timeout: 15000});
+  }
   return {context, page};
 }
 
@@ -192,7 +194,7 @@ await test('blog English anchor switches language and TOC', async () => {
 
 // --- Profile redirects and 404 ---
 await test('mixed-case profile redirects and unknown profile shows 404', async () => {
-  const {page} = await openPage({path: `/${encodeURIComponent(mixedCase.login.toUpperCase())}/`});
+  const {page} = await openPage({path: `/${encodeURIComponent(mixedCase.login.toUpperCase())}/`, waitForApp: false});
   await page.waitForURL(`**/mfcp/${mixedCase.login.toLowerCase()}/`, {waitUntil: 'domcontentloaded', timeout: 8000});
   await wait(page, () => document.querySelector('#profile-page-content') !== null);
   await page.goto(`${base}/definitely-not-a-user-zz/`, {waitUntil: 'domcontentloaded'});
