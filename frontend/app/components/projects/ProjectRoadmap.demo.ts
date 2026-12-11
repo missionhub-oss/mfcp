@@ -14,8 +14,8 @@ export const demo: Demo = {
   component: ProjectRoadmap,
   group: 'projects',
   summary: {
-    zh: '项目路线图详情：双语正文、相关博客列表和返回入口。用于 /projects/<id>/。',
-    en: 'Roadmap article with bilingual body, related blog links and back navigation. Use for /projects/<id>/.',
+    zh: '项目开源贡献指南详情：双语正文、相关博客列表和返回入口。用于 /projects/<id>/。',
+    en: 'Project contribution guide article with bilingual body, related blog links and back navigation. Use for /projects/<id>/.',
   },
   frame: 'mfcp-container mfcp-page',
   variants: [

@@ -9,14 +9,12 @@ Usage: <ProjectRoadmap :roadmap="roadmap" :blogs="blogs" />
 <template>
   <PageHeader
     class="roadmap-detail__header"
-    :meta="headerMeta"
-    :description="localized(roadmap.localizedSubtitle)"
     divider
   >
     <template #breadcrumb>
       <Breadcrumb :aria-label="t('projects.breadcrumb')" data-i18n-aria-label="projects.breadcrumb">
-        <BreadcrumbItem :as="NuxtLink" href="/">{{ t('projects.home') }}</BreadcrumbItem>
-        <BreadcrumbItem :as="NuxtLink" href="/projects/">{{ t('nav.projects') }}</BreadcrumbItem>
+        <BreadcrumbItem :as="NuxtLink" to="/">{{ t('projects.home') }}</BreadcrumbItem>
+        <BreadcrumbItem :as="NuxtLink" to="/projects/">{{ t('nav.projects') }}</BreadcrumbItem>
         <BreadcrumbItem current>{{ roadmap.name }}</BreadcrumbItem>
       </Breadcrumb>
     </template>
@@ -56,7 +54,7 @@ Usage: <ProjectRoadmap :roadmap="roadmap" :blogs="blogs" />
 
     <div class="roadmap-main">
       <Panel class="roadmap-detail__article">
-        <PanelHeader variant="band" :level="2" :extra="localized(roadmap.readingTime)">{{ localCopy.roadmap[locale] }}</PanelHeader>
+        <PanelHeader variant="band" :level="2" :extra="articleMeta">{{ localCopy.guide[locale] }}</PanelHeader>
         <PanelBody class="roadmap-prose">
           <!-- Body is generated and sanitized by the build script; both languages live in the DOM and are shown by current language -->
           <ProseBody
@@ -182,10 +180,10 @@ useAnchorLanguage(() => Boolean(props.roadmap.en));   // direct #en-section-* li
 
 // --- Local microcopy: section names and next-step guidance missing from the existing i18n table ---
 const localCopy = {
-  roadmap: {zh: '路线图', en: 'Roadmap'},
+  guide: {zh: '贡献指南', en: 'Contribution guide'},
   nextSteps: {zh: '接下来', en: 'Next steps'},
-  step1Title: {zh: '读完路线图', en: 'Read the roadmap'},
-  step1Body: {zh: '了解方向、上游流程与 AI 使用规范。', en: 'Understand the direction, upstream workflow and AI rules.'},
+  step1Title: {zh: '读完贡献指南', en: 'Read the guide'},
+  step1Body: {zh: '了解上游提交流程、代码规范与协作要求。', en: 'Understand upstream workflows, code style and collaboration rules.'},
   step2Title: {zh: '挑一个开放任务', en: 'Pick an open task'},
   step2Body: {zh: '申领边界清晰的任务，并在 Issue 下介绍自己。', en: 'Claim a scoped task, then introduce yourself in the issue.'},
   step3Title: {zh: '向上游提交', en: 'Ship upstream'},
@@ -197,7 +195,7 @@ const stepStatusLabels = computed(() => locale.value === 'en'
   ? {done: 'Completed', current: 'Current step', invalid: 'Invalid'}
   : {done: '已完成', current: '当前步骤', invalid: '有误'});
 
-const headerMeta = computed(() => `// ${t('projects.updated')} ${formatDate(props.roadmap.updated_at)} · ${localized(props.roadmap.readingTime)}`);
+const articleMeta = computed(() => `${formatDate(props.roadmap.updated_at)} · ${localized(props.roadmap.readingTime)}`);
 
 // Show English when an English version exists and English is active; without English, always show Chinese
 const showEn = computed(() => Boolean(props.roadmap.en) && locale.value === 'en');
@@ -221,6 +219,16 @@ const relatedBlogs = computed(() => props.roadmap.related_blogs
 <style scoped lang="scss">
 .roadmap-detail__header {
   margin-bottom: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+
+.roadmap-detail__header :deep(.ef-breadcrumb__link) {
+  cursor: pointer;
+}
+
+.roadmap-detail__header :deep(.ef-breadcrumb__link:hover) {
+  color: var(--ef-accent-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ef-action);
 }
 
 .roadmap-layout {

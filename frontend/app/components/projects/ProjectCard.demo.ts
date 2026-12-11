@@ -16,8 +16,8 @@ export const demo: Demo = {
   shared: true,   // roadmap index card: reuses real project data
   canvasOrder: 38,   // after the job cards, before the event cards
   summary: {
-    zh: '单张项目路线图索引卡：项目名、跳转箭头和赛道说明，整卡点进对应路线图。',
-    en: 'A single roadmap index card: project name, arrow and track description linking to the roadmap.',
+    zh: '单张开源贡献指南索引卡：项目名、跳转箭头和方向说明，整卡点进对应项目贡献指南。',
+    en: 'A single contribution guide index card: project name, arrow and track description linking to the project guide.',
   },
   frame: 'mfcp-container mfcp-page',
   variants: [
