@@ -12,8 +12,8 @@ Usage:
       <Panel :bordered="false" class="app-footer__panel">
         <PanelBody class="app-footer__body">
           <div class="app-footer__identity">
-            <p class="app-footer__mark">MFCP // MISSION FORGE</p>
-            <p class="app-footer__copy">© {{ year }} Process Mission</p>
+            <p class="app-footer__mark">MFCP // MISSION FORGE CONTRIBUTOR PROGRAM</p>
+            <p class="app-footer__copy">© {{ year }} MissionHub</p>
           </div>
 
           <nav class="app-footer__links" :aria-label="navLabel">
