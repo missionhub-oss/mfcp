@@ -24,7 +24,7 @@ export default defineNuxtPlugin(async () => {
     if (!match) return;
     const slug = encodeURIComponent(match.login.toLowerCase());
     const target = `${base}${slug}/`;
-    if (window.location.pathname !== target) await navigateTo(`/${slug}/`, {replace: true});
+    if (window.location.pathname !== target) window.location.replace(target);
   } catch {
     // If legacy link resolution fails, keep the current 404 page instead of blocking the user.
   }
