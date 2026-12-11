@@ -3,7 +3,7 @@
   "github_login": "asymecat",
   "schema_version": 1,
   "level": 2,
-  "experience": 130,
+  "experience": 140,
   "contributions": [
     {
       "id": "task-154",
@@ -300,6 +300,22 @@
       "issue": 159,
       "participant_id": 191454483,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 159,
+              "comment": 6704937625
+            },
+            "actor": 62325246,
+            "at": "2026-11-07T09:15:08Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 2,
       "policy": {
         "id": "2026.v8",
@@ -332,7 +348,6 @@
             "digest": "755b958563327af7581f6760b75a5c19e348adaa50fa34241c3bccddfe26dea0",
             "details": "{\"pull_requests\":[\"https://github.com/processmission/qemu/pull/55\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "processmission/qemu",
@@ -352,22 +367,79 @@
               "url": "https://github.com/processmission/qemu/pull/55"
             }
           ],
-          "points": 30
+          "points": 30,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-276",
+      "issue": 276,
+      "participant_id": 191454483,
+      "mentor_id": 81150281,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 276,
+          "comment": 6998310337
+        },
+        "actor": 62325246,
+        "at": "2026-11-19T02:58:45Z",
+        "digest": "f42ce6aa1eafae1f60f6ac1da8e632bc4029bf43ea425e1a225f8fc35f76cc75",
+        "details": "{\"mentor\":\"@hongquan-prog\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7617912476",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 276,
+              "comment": 7617912476
+            },
+            "actor": 62325246,
+            "at": "2026-12-11T10:45:26Z",
+            "digest": "8fe9b87cf480b1449b3e55f1525005efe710a43900d251a2046fa0b4fc93c3b6",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/126279\"]}"
+          },
+          "mentor_id": 81150281,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 126279,
+              "author": 191454483,
+              "merge_commit": "53b994c8e5695cf50c8566e17a662f4e1180faac",
+              "merged_at": "2026-12-11T09:49:52Z",
+              "commits": [
+                "3d80834a5c90dcdd3af8715aa27464e0423f947e",
+                "16702c7e0d9e30f961bd0eae6a57d79fb131b628"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/126279"
+            }
+          ],
+          "points": 10
         }
       ],
       "mentors": [
         {
-          "mentor_id": 62325246,
+          "mentor_id": 81150281,
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 159,
-              "comment": 6704937625
+              "issue": 276,
+              "comment": 6998310337
             },
             "actor": 62325246,
-            "at": "2026-11-07T09:15:08Z",
-            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
-            "details": "{\"mentor\":\"@zevorn\"}"
+            "at": "2026-11-19T02:58:45Z",
+            "digest": "f42ce6aa1eafae1f60f6ac1da8e632bc4029bf43ea425e1a225f8fc35f76cc75",
+            "details": "{\"mentor\":\"@hongquan-prog\"}"
           }
         }
       ]
@@ -424,8 +496,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 159,
-    "comment": 7365666313
+    "issue": 276,
+    "comment": 7617912476
   },
-  "updated_at": "2026-12-03T02:37:00Z"
+  "updated_at": "2026-12-11T10:45:26Z"
 }
