@@ -7,8 +7,10 @@ import {
   MEETINGS_URL,
   REGIONAL_QQ_GROUPS,
   beijingWeekKey,
+  cleanupMeetingReminders,
   eligibleMeetingReminderTasks,
   formatMeetingReminder,
+  isMeetingReminderComment,
   meetingReminderMarker,
   runMeetingReminders,
 } from '../scripts/meeting-reminders.mjs';
@@ -35,11 +37,12 @@ test('weekly meeting reminder formats bilingual message with Chinese first, Engl
     weekKey,
   );
   assert.ok(body.startsWith(`${meetingReminderMarker(42, '2026-W50')}\n@alice @bob\n\n`));
-  const zhIndex = body.indexOf('欢迎大家参加本周的 MFCP 线上技术讨论会');
-  const enIndex = body.indexOf("Welcome to this week's MFCP online technical discussion!");
+  const zhIndex = body.indexOf('欢迎大家参加本周的 MFCP 进展答疑周会');
+  const enIndex = body.indexOf("Welcome to this week's MFCP Progress & Q&A Sync");
   const zhPsIndex = body.indexOf('PS：');
   const enPsIndex = body.indexOf('P.S.');
   assert.ok(zhIndex > 0 && enIndex > zhIndex && zhPsIndex > enIndex && enPsIndex > zhPsIndex);
+  assert.equal(MEETINGS_URL, 'https://missionhub-oss.github.io/website/meetings/mfcp/#office-hours');
   assert.ok(body.includes(MEETINGS_URL));
   assert.ok(body.includes(`[MFCP 飞书总群](${FEISHU_GROUP_URL})`));
   assert.ok(body.includes(`[MFCP Feishu Main Group](${FEISHU_GROUP_URL})`));
@@ -49,6 +52,9 @@ test('weekly meeting reminder formats bilingual message with Chinese first, Engl
   }
   assert.ok(!body.includes('https://missionhub-oss.github.io/website/#join'));
   assert.equal(body.match(/@alice @bob/g)?.length, 1);
+  const zhNoteIndex = body.indexOf('每周五 20:00（北京时间）自动清除');
+  const enNoteIndex = body.indexOf('Friday at 20:00 (UTC+8)');
+  assert.ok(zhNoteIndex > enPsIndex && enNoteIndex > zhNoteIndex);
 });
 
 test('weekly meeting reminder paces comments across issues and skips already-reminded tasks', async () => {
@@ -95,4 +101,74 @@ test('weekly meeting reminder paces comments across issues and skips already-rem
     [103, 'commented'],
   ]);
   assert.match(posted[1].body, /@carol @dave/);
+});
+
+test('weekly meeting reminder cleanup deletes only bot meeting reminder comments and paces requests', async () => {
+  const deleted = [];
+  const waits = [];
+  const comments = [
+    {
+      id: 302,
+      issue_url: 'https://api.github.com/repos/missionhub-oss/mfcp/issues/102',
+      created_at: '2026-12-10T06:30:10Z',
+      user: {login: 'mfcp-progress[bot]', type: 'Bot'},
+      body: `${meetingReminderMarker(102, '2026-W50')}\n@bob`,
+    },
+    {
+      id: 301,
+      issue_url: 'https://api.github.com/repos/missionhub-oss/mfcp/issues/101',
+      created_at: '2026-12-10T06:30:00Z',
+      user: {login: 'mfcp-progress[bot]', type: 'Bot'},
+      body: `${meetingReminderMarker(101, '2026-W50')}\n@alice`,
+    },
+    {
+      id: 303,
+      issue_url: 'https://api.github.com/repos/missionhub-oss/mfcp/issues/103',
+      created_at: '2026-12-10T06:30:20Z',
+      user: {login: 'alice', type: 'User'},
+      body: `${meetingReminderMarker(103, '2026-W50')}\nquoted by human`,
+    },
+    {
+      id: 304,
+      issue_url: 'https://api.github.com/repos/missionhub-oss/mfcp/issues/104',
+      created_at: '2026-12-10T06:30:30Z',
+      user: {login: 'mfcp-progress[bot]', type: 'Bot'},
+      body: '<!-- mfcp-task-reminder:104:1:2 -->\nprogress reminder stays untouched',
+    },
+  ];
+  assert.equal(isMeetingReminderComment(comments[0], 'mfcp-progress[bot]'), true);
+  assert.equal(isMeetingReminderComment(comments[2], 'mfcp-progress[bot]'), false);
+  assert.equal(isMeetingReminderComment(comments[3], 'mfcp-progress[bot]'), false);
+
+  const client = {
+    root: 'repos/missionhub-oss/mfcp',
+    async list(path) {
+      assert.equal(path, 'repos/missionhub-oss/mfcp/issues/comments');
+      return comments;
+    },
+    async request(path, method) {
+      assert.equal(method, 'DELETE');
+      deleted.push(path);
+      return null;
+    },
+  };
+
+  const dryRun = await cleanupMeetingReminders(client, {write: false, botLogin: 'mfcp-progress[bot]'});
+  assert.equal(dryRun.total, 2);
+  assert.equal(dryRun.deleted, 0);
+  assert.deepEqual(deleted, []);
+
+  const summary = await cleanupMeetingReminders(client, {
+    write: true,
+    botLogin: 'mfcp-progress[bot]',
+    delayMs: 1000,
+    wait: async ms => { waits.push(ms); },
+  });
+  assert.equal(summary.total, 2);
+  assert.equal(summary.deleted, 2);
+  assert.deepEqual(waits, [1000]);
+  assert.deepEqual(deleted, [
+    'repos/missionhub-oss/mfcp/issues/comments/301',
+    'repos/missionhub-oss/mfcp/issues/comments/302',
+  ]);
 });

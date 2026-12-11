@@ -45,8 +45,8 @@ export function notificationsFor(profile) {
         `**Experience earned: +${settlement.points} XP** · **Task difficulty: L${task.difficulty}**\n\n` +
         '开源贡献者的成长正是这样一步步积累起来的：一次次真实的贡献。继续前进，期待你的下一项成果！\n' +
         'This is how an open-source contributor grows: one real contribution at a time. Keep going — we look forward to what you build next!\n\n' +
-        `如需项目答疑或讨论下一个任务，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会，也可以直接加入 ${communityLinksMarkdownZh()}。\n` +
-        `Need project Q&A or want to discuss your next task? Visit [MissionHub Community Meetings](${MEETINGS_URL}) to join the MFCP community technical weekly meetings, or join the ${communityLinksMarkdownEn()}.`,
+        `如需项目答疑或讨论下一个任务，欢迎访问 [MFCP 会议页面](${MEETINGS_URL}) 参加每周五 MFCP 进展答疑周会与每周四 MFCP Meetup，也可以直接加入 ${communityLinksMarkdownZh()}。\n` +
+        `Need project Q&A or want to discuss your next task? Visit [MFCP Meetings](${MEETINGS_URL}) to join the Friday MFCP Progress & Q&A Sync and Thursday MFCP Meetup, or join the ${communityLinksMarkdownEn()}.`,
     });
   }
   for (const promotion of p.promotions) {
@@ -80,8 +80,8 @@ export function notificationsFor(profile) {
         `${welcome}\n\n` +
         '你的晋级记录已更新至个人贡献者档案。实至名归，继续探索、分享所学，与社区共同前进！\n' +
         'Your promotion is now recorded in your contributor profile. Well earned — keep exploring, sharing what you learn, and helping the community move forward!\n\n' +
-        `如需项目答疑或技术讨论，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会，也可以直接加入 ${communityLinksMarkdownZh()}。\n` +
-        `For project Q&A and technical discussion, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join the MFCP community technical weekly meetings, or join the ${communityLinksMarkdownEn()}.`,
+        `如需项目答疑或技术讨论，欢迎访问 [MFCP 会议页面](${MEETINGS_URL}) 参加每周五 MFCP 进展答疑周会与每周四 MFCP Meetup，也可以直接加入 ${communityLinksMarkdownZh()}。\n` +
+        `For project Q&A and technical discussion, visit [MFCP Meetings](${MEETINGS_URL}) to join the Friday MFCP Progress & Q&A Sync and Thursday MFCP Meetup, or join the ${communityLinksMarkdownEn()}.`,
     });
   }
   return messages;

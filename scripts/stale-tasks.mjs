@@ -1,19 +1,28 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 // SPDX-License-Identifier: MIT
 import {pathToFileURL} from 'node:url';
+import {setTimeout as sleep} from 'node:timers/promises';
 import {setOutput} from '@actions/core';
 import {marked} from 'marked';
 import {z} from 'zod';
 import {createClient, DEFAULT_REPOSITORY, apiUsage} from './lib/github.mjs';
-import {readProcessingState, saveProcessingState} from './lib/processing-state.mjs';
+import {isRateLimited, readProcessingState, saveProcessingState} from './lib/processing-state.mjs';
 import {parseCommand} from './lib/commands.mjs';
 
 export const PATROL_DAYS = 7;
 export const MAX_MISSED_CHECKINS = 2;
 export const STALE_DAYS = 30;
+export const REMINDER_TTL_HOURS = 24;
+export const REMINDER_TTL_MS = REMINDER_TTL_HOURS * 3_600_000;
+export const DEFAULT_CLEANUP_DELAY_MS = 1000;
 export const STALE_MARKER = '<!-- mfcp-stale-task -->';
+export const TASK_REMINDER_MARKER_RE = /<!-- mfcp-task-reminder:(\d+):(\d+):([^>\s]+) -->/;
 const DAY = 86_400_000;
-const stateSchema = z.object({version: z.literal(1).default(1), lastPatrolAt: z.iso.datetime().optional()});
+const stateSchema = z.object({
+  version: z.literal(1).default(1),
+  lastPatrolAt: z.iso.datetime().optional(),
+  reminders: z.record(z.string(), z.array(z.iso.datetime())).default({}),
+});
 const timestamp = value => Number.isFinite(Date.parse(value)) ? Date.parse(value) : null;
 const human = user => user && user.type !== 'Bot' && !user.login?.endsWith('[bot]');
 const age = (since, now) => Math.floor((now.getTime() - Date.parse(since)) / DAY);
@@ -37,25 +46,83 @@ export function claimActivity(issue, timeline, assignee) {
   return {assignment, lastActivity: newest([assignment.created_at, ...reports.flatMap(event => [event.created_at, event.updated_at])])};
 }
 
+export function reminderKey(issueNumber, assigneeId, assignmentId) {
+  return `${issueNumber}:${assigneeId}:${assignmentId}`;
+}
+
 export function reminderMarker(issue, assignee, assignment) {
-  return `<!-- mfcp-task-reminder:${issue.number}:${assignee.id}:${assignment.id} -->`;
+  return `<!-- mfcp-task-reminder:${reminderKey(issue.number, assignee.id, assignment.id)} -->`;
 }
 
-export function remindersSince(issue, timeline, assignee, assignment, since, botLogin) {
+export function parseReminderMarker(body) {
+  const match = TASK_REMINDER_MARKER_RE.exec(String(body ?? ''));
+  if (!match) return null;
+  return {
+    key: `${match[1]}:${match[2]}:${match[3]}`,
+    issueNumber: Number(match[1]),
+    assigneeId: Number(match[2]),
+    assignmentId: match[3],
+  };
+}
+
+export function isExpiredReminderComment(comment, now, botLogin) {
+  if (comment?.user?.login !== botLogin) return false;
+  if (!parseReminderMarker(comment.body)) return false;
+  const created = timestamp(comment.created_at);
+  return created !== null && now.getTime() - created >= REMINDER_TTL_MS;
+}
+
+export function recordReminderTimestamp(state, key, createdAt) {
+  const ms = timestamp(createdAt);
+  if (ms === null) return false;
+  const iso = new Date(ms).toISOString();
+  state.reminders ??= {};
+  const existing = state.reminders[key] ?? [];
+  if (existing.some(value => timestamp(value) === ms)) return false;
+  state.reminders[key] = [...existing, iso].sort((a, b) => timestamp(a) - timestamp(b));
+  return true;
+}
+
+export function pruneReminderHistory(state, openIssueNumbers) {
+  if (!state.reminders) return false;
+  let removed = false;
+  for (const key of Object.keys(state.reminders)) {
+    const issueNumber = Number(key.split(':')[0]);
+    if (!openIssueNumbers.has(issueNumber)) {
+      delete state.reminders[key];
+      removed = true;
+    }
+  }
+  return removed;
+}
+
+export function remindersSince(issue, timeline, assignee, assignment, since, botLogin, recordedReminders = {}) {
   const marker = reminderMarker(issue, assignee, assignment);
+  const key = reminderKey(issue.number, assignee.id, assignment.id);
   const cutoff = timestamp(since);
-  return timeline.filter(event => event.event === 'commented' && event.user?.login === botLogin &&
-    String(event.body ?? '').includes(marker) && (cutoff === null || timestamp(event.created_at) >= cutoff));
+  const seen = new Map();
+  for (const event of timeline) {
+    if (event.event !== 'commented' || event.user?.login !== botLogin || !String(event.body ?? '').includes(marker)) continue;
+    const ms = timestamp(event.created_at);
+    if (ms !== null && (cutoff === null || ms >= cutoff)) seen.set(ms, event);
+  }
+  for (const value of recordedReminders[key] ?? []) {
+    const ms = timestamp(value);
+    if (ms !== null && (cutoff === null || ms >= cutoff) && !seen.has(ms)) {
+      seen.set(ms, {created_at: new Date(ms).toISOString()});
+    }
+  }
+  return [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([, entry]) => entry);
 }
 
-export function reminderDue(issue, timeline, assignee, activity, now, botLogin) {
-  const notices = remindersSince(issue, timeline, assignee, activity.assignment, activity.assignment.created_at, botLogin);
+export function reminderDue(issue, timeline, assignee, activity, now, botLogin, recordedReminders = {}) {
+  const notices = remindersSince(issue, timeline, assignee, activity.assignment, activity.assignment.created_at, botLogin, recordedReminders);
   return age(newest([activity.lastActivity, ...notices.map(event => event.created_at)]), now) >= PATROL_DAYS;
 }
 
-export function releaseDue(issue, timeline, assignee, activity, last, now, botLogin) {
+export function releaseDue(issue, timeline, assignee, activity, last, now, botLogin, recordedReminders = {}) {
   if (age(last, now) >= STALE_DAYS) return true;
-  const unanswered = remindersSince(issue, timeline, assignee, activity.assignment, last, botLogin);
+  const unanswered = remindersSince(issue, timeline, assignee, activity.assignment, last, botLogin, recordedReminders);
   return unanswered.length >= MAX_MISSED_CHECKINS && age(newest(unanswered.map(event => event.created_at)), now) >= PATROL_DAYS;
 }
 
@@ -74,7 +141,9 @@ export function reminderNotice(issue, assignee, assignment) {
     `@${assignee.login}，本任务目前进展如何？过程中是否遇到需要导师协助的阻碍？请在本 Issue 下同步已完成的工作、验证结果或上游补丁链接。\n` +
     `@${assignee.login}, how is this task progressing, and have you run into any blockers where a mentor can help? Please post an update in this issue with your completed work, verification results, or upstream patch links.\n\n` +
     `机器人每 ${PATROL_DAYS} 天巡检一次。若连续 ${MAX_MISSED_CHECKINS} 次巡检均未记录到负责人评论或可验证的上游进展，系统将释放当前分配并重新开放任务认领。\n` +
-    `The bot checks in every ${PATROL_DAYS} days. If there is no assignee comment or verifiable upstream activity after ${MAX_MISSED_CHECKINS} consecutive check-ins, the assignment will be released and the task reopened for claiming.`;
+    `The bot checks in every ${PATROL_DAYS} days. If there is no assignee comment or verifiable upstream activity after ${MAX_MISSED_CHECKINS} consecutive check-ins, the assignment will be released and the task reopened for claiming.\n\n` +
+    `注：为避免评论区堆积，本回复将在发布 ${REMINDER_TTL_HOURS} 小时后自动清除。\n` +
+    `Note: To keep this issue thread tidy, this reply will be automatically deleted ${REMINDER_TTL_HOURS} hours after posting.`;
 }
 
 export function releaseNotice(issue, inactive, allReleased, now = new Date()) {
@@ -153,14 +222,52 @@ async function settlementInProgress(client, timeline, botLogin) {
   return false;
 }
 
-async function inspectTask(client, issue, now, write, botLogin, cache) {
+export async function cleanupExpiredReminders(client, {
+  write = false,
+  now = new Date(),
+  botLogin = `${process.env.MFCP_APP_SLUG || 'mfcp-progress'}[bot]`,
+  state = {version: 1, reminders: {}},
+  delayMs = DEFAULT_CLEANUP_DELAY_MS,
+  wait = sleep,
+} = {}) {
+  const comments = await client.list(`${client.root}/issues/comments`);
+  const targets = comments
+    .filter(comment => isExpiredReminderComment(comment, now, botLogin))
+    .sort((a, b) => a.id - b.id);
+  const results = [];
+  let deleted = 0;
+  let stateChanged = false;
+
+  for (const comment of targets) {
+    const parsed = parseReminderMarker(comment.body);
+    if (!write) {
+      results.push({comment: comment.id, key: parsed.key, created_at: comment.created_at, status: 'would-delete'});
+      continue;
+    }
+    if (recordReminderTimestamp(state, parsed.key, comment.created_at)) stateChanged = true;
+    try {
+      if (deleted > 0 && delayMs > 0) await wait(delayMs);
+      await client.request(`${client.root}/issues/comments/${comment.id}`, 'DELETE');
+      deleted += 1;
+      results.push({comment: comment.id, key: parsed.key, created_at: comment.created_at, status: 'deleted'});
+    } catch (error) {
+      results.push({comment: comment.id, key: parsed.key, created_at: comment.created_at, status: 'failed', reason: error.message});
+      if (isRateLimited(error)) break;
+    }
+  }
+
+  return {total: targets.length, deleted, stateChanged, results};
+}
+
+async function inspectTask(client, issue, now, write, botLogin, cache, state) {
   const timeline = await client.list(`${client.root}/issues/${issue.number}/timeline`);
   const assignees = issue.assignees ?? [];
+  let stateChanged = false;
   if (!assignees.length) {
     const since = unassignedSince(issue, timeline);
-    if (age(since, now) < STALE_DAYS) return;
+    if (age(since, now) < STALE_DAYS) return stateChanged;
     if (write) {
-      if (!await currentTask(client, issue)) return;
+      if (!await currentTask(client, issue)) return stateChanged;
       const marker = `<!-- mfcp-task-expiry:${issue.number}:${since} -->`;
       if (!timeline.some(event => event.user?.login === botLogin && String(event.body ?? '').includes(marker))) {
         await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body: `${marker}\n${staleNotice(issue, now, since)}`});
@@ -168,7 +275,7 @@ async function inspectTask(client, issue, now, write, botLogin, cache) {
       await client.request(`${client.root}/issues/${issue.number}`, 'PATCH', {state: 'closed', state_reason: 'not_planned'});
     }
     console.log(`${write ? 'closed' : 'would close'} #${issue.number}: unassigned since ${since}.`);
-    return;
+    return stateChanged;
   }
   const inactive = [];
   const reminders = [];
@@ -176,56 +283,94 @@ async function inspectTask(client, issue, now, write, botLogin, cache) {
     const activity = claimActivity(issue, timeline, assignee);
     if (!activity) {console.log(`Skipped #${issue.number} @${assignee.login}: assignment history is unavailable.`); continue;}
     let last = activity.lastActivity;
-    if (releaseDue(issue, timeline, assignee, activity, last, now, botLogin)) {
+    if (releaseDue(issue, timeline, assignee, activity, last, now, botLogin, state.reminders)) {
       last = newest([last, ...await upstreamActivity(client, linkedPullRequests(issue, timeline), assignee, cache)]);
     }
-    if (releaseDue(issue, timeline, assignee, activity, last, now, botLogin)) inactive.push(assignee);
-    else if (reminderDue(issue, timeline, assignee, {...activity, lastActivity: last}, now, botLogin)) reminders.push({assignee, activity});
+    if (releaseDue(issue, timeline, assignee, activity, last, now, botLogin, state.reminders)) inactive.push(assignee);
+    else if (reminderDue(issue, timeline, assignee, {...activity, lastActivity: last}, now, botLogin, state.reminders)) reminders.push({assignee, activity});
   }
   if (inactive.length) {
     if (await settlementInProgress(client, timeline, botLogin)) {
       console.log(`Skipped #${issue.number}: settlement is being processed or task completion is pending.`);
-      return;
+      return stateChanged;
     }
     if (write) {
-      if (!await currentTask(client, issue)) return;
+      if (!await currentTask(client, issue)) return stateChanged;
       await client.request(`${client.root}/issues/${issue.number}/assignees`, 'DELETE', {assignees: inactive.map(user => user.login)});
       await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body:
         releaseNotice(issue, inactive, inactive.length === assignees.length, now)});
     }
     console.log(`${write ? 'released' : 'would release'} #${issue.number}: ${inactive.map(user => user.login).join(', ')}.`);
-    return;
+    return stateChanged;
   }
-  if (reminders.length && write && !await currentTask(client, issue)) return;
+  if (reminders.length && write && !await currentTask(client, issue)) return stateChanged;
   for (const {assignee, activity} of reminders) {
-    if (write) await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body:
-      reminderNotice(issue, assignee, activity.assignment)});
+    if (write) {
+      const posted = await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {body:
+        reminderNotice(issue, assignee, activity.assignment)});
+      const key = reminderKey(issue.number, assignee.id, activity.assignment.id);
+      if (recordReminderTimestamp(state, key, posted?.created_at ?? now.toISOString())) stateChanged = true;
+    }
     console.log(`${write ? 'reminded' : 'would remind'} #${issue.number} @${assignee.login}.`);
   }
+  return stateChanged;
 }
 
 export async function main(argv = process.argv.slice(2), now = new Date()) {
   const write = argv.includes('--write');
+  const cleanupOnly = argv.includes('--cleanup-only');
   const statePath = process.env.MFCP_TASK_PATROL_STATE;
   const state = await readProcessingState(statePath, stateSchema);
-  const due = argv.includes('--force') || patrolDue(state, now);
+  const due = !cleanupOnly && (argv.includes('--force') || patrolDue(state, now));
   if (argv.includes('--check-due')) {setOutput('due', String(due)); return 0;}
-  if (!due) {console.log('Task patrol is not due; no GitHub API requests made.'); return 0;}
+  const parsedDelay = process.env.MFCP_REMINDER_CLEANUP_DELAY_MS;
+  const delayMs = parsedDelay !== undefined ? Number(parsedDelay) : DEFAULT_CLEANUP_DELAY_MS;
+  if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error('Invalid MFCP_REMINDER_CLEANUP_DELAY_MS value.');
   const client = createClient(process.env.GITHUB_TOKEN, process.env.GITHUB_REPOSITORY || DEFAULT_REPOSITORY);
-  const issues = await client.list(`${client.root}/issues?state=open&type=Task&sort=created&direction=asc`);
-  const tasks = issues.filter(issue => !issue.pull_request && issue.type?.name === 'Task');
   const botLogin = `${process.env.MFCP_APP_SLUG || 'mfcp-progress'}[bot]`;
-  const cache = new Map();
+  let stateChanged = false;
+  let cleanup;
+  let tasksCount = 0;
   let failures = 0;
-  for (const issue of tasks) {
-    if (!(issue.assignees ?? []).length && age(issue.created_at, now) < STALE_DAYS) continue;
-    try {await inspectTask(client, issue, now, write, botLogin, cache);}
-    catch (error) {failures++; console.error(`#${issue.number}: ${error.message}`);}
+
+  try {
+    cleanup = await cleanupExpiredReminders(client, {write, now, botLogin, state, delayMs});
+    if (cleanup.stateChanged) stateChanged = true;
+    if (due) {
+      const issues = await client.list(`${client.root}/issues?state=open&type=Task&sort=created&direction=asc`);
+      const tasks = issues.filter(issue => !issue.pull_request && issue.type?.name === 'Task');
+      tasksCount = tasks.length;
+      const cache = new Map();
+      for (const issue of tasks) {
+        if (!(issue.assignees ?? []).length && age(issue.created_at, now) < STALE_DAYS) continue;
+        try {
+          if (await inspectTask(client, issue, now, write, botLogin, cache, state)) stateChanged = true;
+        } catch (error) {failures++; console.error(`#${issue.number}: ${error.message}`);}
+      }
+      if (!failures && write) {
+        pruneReminderHistory(state, new Set(tasks.map(issue => issue.number)));
+        state.lastPatrolAt = now.toISOString();
+        stateChanged = true;
+      }
+    } else {
+      console.log('Task patrol is not due; skipped weekly task inspection.');
+    }
+  } finally {
+    if (write && stateChanged) await saveProcessingState(statePath, state, stateSchema);
+    if (process.env.GITHUB_OUTPUT) setOutput('state_changed', String(Boolean(write && stateChanged)));
   }
-  console.log(JSON.stringify({tasks: tasks.length, failures, api: apiUsage()}));
+
+  const cleanupFailures = cleanup.results.filter(item => item.status === 'failed').length;
+  console.log(JSON.stringify({
+    patrolDue: due,
+    tasks: tasksCount,
+    failures,
+    cleanup: {total: cleanup.total, deleted: cleanup.deleted, failures: cleanupFailures},
+    api: apiUsage(),
+  }));
+  if (cleanupFailures) throw new Error(`Task patrol could not delete ${cleanupFailures} expired reminder comment(s).`);
   if (failures) throw new Error(`Task patrol could not verify ${failures} task(s); receipt was not advanced.`);
-  if (write) await saveProcessingState(statePath, {version: 1, lastPatrolAt: now.toISOString()}, stateSchema);
-  return tasks.length;
+  return tasksCount;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
