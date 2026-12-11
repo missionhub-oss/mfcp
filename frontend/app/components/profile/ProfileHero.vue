@@ -82,31 +82,6 @@
             </div>
           </div>
         </section>
-
-        <div v-if="person" class="dossier-hero__stats">
-          <Stat
-            v-for="item in stats"
-            :key="item.label"
-            class="dossier-hero__stat"
-            :label="item.label"
-            :value="item.value"
-            :unit="item.unit"
-            size="md"
-          />
-        </div>
-
-        <div class="dossier-hero__actions">
-          <Button variant="action" size="sm" data-action="copy-link" @click="copyLink">
-            {{ copyLinkLabel || t('account.copyLink') }}
-          </Button>
-          <template v-if="isOwn">
-            <Button variant="control" size="sm" data-action="switch" @click="openDialog">{{ t('account.switch') }}</Button>
-            <Button variant="control" size="sm" data-action="refresh" :loading="refreshing" :disabled="refreshing" @click="emit('refresh')">
-              {{ refreshing ? text.refreshing : t('account.refresh') }}
-            </Button>
-            <Button variant="danger" size="sm" data-action="signout" @click="emit('sign-out')">{{ t('account.signOut') }}</Button>
-          </template>
-        </div>
       </div>
 
       <aside class="dossier-hero__side" :aria-label="t('ghfind.title')">
@@ -115,40 +90,66 @@
             <span class="dossier-hero__ghfind-word">ghfind <span aria-hidden="true">↗</span></span>
           </PanelHeader>
           <div class="dossier-hero__ghfind-body">
-            <MediaCard
+            <a
               class="dossier-hero__ghfind-card"
-              ratio="16/9"
               :href="ghfindProfileUrl"
               target="_blank"
               rel="noopener noreferrer"
-              :title="t('ghfind.title')"
-              :tag="'ghfind'"
-              :alt="t('ghfind.cardAlt')"
+              :aria-label="t('ghfind.title')"
             >
-              <template #media>
-                <img
-                  ref="ghfindImg"
-                  v-show="!ghfindFailed"
-                  :src="ghfindCardUrl"
-                  :alt="t('ghfind.cardAlt')"
-                  decoding="async"
-                  data-profile-ghfind-img
-                  @load="ghfindFailed = false"
-                  @error="ghfindFailed = true"
-                >
-                <span v-show="ghfindFailed" class="dossier-hero__ghfind-fallback">
-                  <span class="dossier-hero__ghfind-fallback-word">ghfind</span>
-                  {{ t('ghfind.cardUnavailable') }}
-                </span>
-              </template>
-            </MediaCard>
+              <img
+                ref="ghfindImg"
+                v-show="!ghfindFailed"
+                :src="ghfindCardUrl"
+                :alt="t('ghfind.cardAlt')"
+                width="440"
+                height="200"
+                decoding="async"
+                data-profile-ghfind-img
+                @load="ghfindFailed = false"
+                @error="ghfindFailed = true"
+              >
+              <span v-show="ghfindFailed" class="dossier-hero__ghfind-fallback">
+                <span class="dossier-hero__ghfind-fallback-word">ghfind</span>
+                {{ t('ghfind.cardUnavailable') }}
+              </span>
+            </a>
             <p class="dossier-hero__ghfind-note">{{ t('ghfind.note') }}</p>
-            <Button variant="text" size="sm" :href="ghfindProfileUrl" target="_blank" rel="noopener noreferrer">
-              {{ t('ghfind.visit') }} ↗
-            </Button>
+            <div class="dossier-hero__ghfind-action">
+              <Button variant="text" size="sm" :href="ghfindProfileUrl" target="_blank" rel="noopener noreferrer">
+                {{ t('ghfind.visit') }}
+              </Button>
+            </div>
           </div>
         </Panel>
       </aside>
+    </div>
+
+    <div class="dossier-hero__footer">
+      <div v-if="person" class="dossier-hero__stats">
+        <Stat
+          v-for="item in stats"
+          :key="item.label"
+          class="dossier-hero__stat"
+          :label="item.label"
+          :value="item.value"
+          :unit="item.unit"
+          size="md"
+        />
+      </div>
+
+      <div class="dossier-hero__actions">
+        <Button variant="action" size="sm" data-action="copy-link" @click="copyLink">
+          {{ copyLinkLabel || t('account.copyLink') }}
+        </Button>
+        <template v-if="isOwn">
+          <Button variant="control" size="sm" data-action="switch" @click="openDialog">{{ t('account.switch') }}</Button>
+          <Button variant="control" size="sm" data-action="refresh" :loading="refreshing" :disabled="refreshing" @click="emit('refresh')">
+            {{ refreshing ? text.refreshing : t('account.refresh') }}
+          </Button>
+          <Button variant="danger" size="sm" data-action="signout" @click="emit('sign-out')">{{ t('account.signOut') }}</Button>
+        </template>
+      </div>
     </div>
   </Panel>
 </template>
@@ -161,7 +162,7 @@ Usage example:
     :mentored-total="12" :mentored-completed="3" :is-own="true" share-path="zevorn/"
     :refreshing="false" @refresh="refreshProfile" @sign-out="signOut" />
 */
-import {Avatar, Button, MediaCard, Panel, PanelHeader, Progress, ProgressRing, Stat, Tag} from 'endfield-ui';
+import {Avatar, Button, Panel, PanelHeader, Progress, ProgressRing, Stat, Tag} from 'endfield-ui';
 import type {TagVariant} from 'endfield-ui';
 import type {Participant} from '~~/shared/types';
 import type {LevelBar} from './useProfile';
@@ -299,7 +300,8 @@ const copyLink = async () => {
 
 .dossier-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+  align-items: stretch;
 }
 
 .dossier-hero__main {
@@ -393,6 +395,10 @@ const copyLink = async () => {
 }
 
 .dossier-hero__level {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
   padding: 1rem;
   border: 1px solid var(--ef-line);
   background: var(--ef-surface-sunken);
@@ -465,23 +471,27 @@ const copyLink = async () => {
   color: var(--ef-ink);
 }
 
+.dossier-hero__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+  border-top: 1px solid var(--ef-line);
+}
+
 .dossier-hero__stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--ef-line);
 }
 
 .dossier-hero__stat {
   min-width: 0;
 }
 
-/* 981–1090px: the main column is only 560px, so auto-fit drops to 4 columns and pushes the fifth item onto the next row */
-@media (min-width: 981px) and (max-width: 1090px) {
+@media (max-width: 780px) {
   .dossier-hero__stats {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
   }
 }
 
@@ -496,15 +506,20 @@ const copyLink = async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding-top: 0.25rem;
 }
 
 .dossier-hero__side {
+  display: flex;
+  flex-direction: column;
   padding: clamp(1rem, 2.4vw, 1.5rem);
   background: var(--ef-surface-sunken);
 }
 
 .dossier-hero__ghfind {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
   border-color: var(--ef-line-strong);
 }
 
@@ -515,16 +530,30 @@ const copyLink = async () => {
 }
 
 .dossier-hero__ghfind-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 1rem;
 }
 
+.dossier-hero__ghfind-action {
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
 /* Match the 440x200 ghfind mini card ratio so light and dark themes show no letterbox strips */
-.dossier-hero__ghfind-card :deep(.ef-media-card__media) {
+.dossier-hero__ghfind-card {
+  display: block;
+  overflow: hidden;
   aspect-ratio: 11 / 5;
+  border: 1px solid var(--ef-line);
   background: var(--ef-surface-sunken);
 }
 
-.dossier-hero__ghfind-card :deep(img) {
+.dossier-hero__ghfind-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   background: var(--ef-surface-sunken);
 }
