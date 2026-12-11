@@ -71,13 +71,23 @@ async function openPage(options = {}) {
   }
   contexts.push(context);   // register first so goto failures still close it in finally
   const page = await context.newPage();
-  if (options.api) {
-    await page.route('https://api.github.com/**', async route => {
-      const result = await options.api(route.request());
+  const localOrigin = `http://127.0.0.1:${port}`;
+  await page.route('**/*', async route => {
+    const request = route.request();
+    const url = request.url();
+    if (url.startsWith(`${localOrigin}/`) || url === localOrigin || url.startsWith('data:') || url.startsWith('blob:')) {
+      await route.continue();
+      return;
+    }
+    if (options.api && url.startsWith('https://api.github.com/')) {
+      const result = await options.api(request);
       if (result) await route.fulfill({headers: {'access-control-allow-origin': '*'}, ...result});
       else await route.abort();
-    });
-  }
+      return;
+    }
+    // Block external third-party hosts (fonts, avatars, ghfind cards) so offline/slow third parties never stall CI.
+    await route.abort();
+  });
   await page.goto(`${base}${options.path ?? '/'}`, {waitUntil: 'domcontentloaded'});
   await page.waitForFunction(() => Boolean(document.querySelector('#__nuxt')?.__vue_app__), null, {timeout: 15000});
   return {context, page};
@@ -183,16 +193,16 @@ await test('blog English anchor switches language and TOC', async () => {
 // --- Profile redirects and 404 ---
 await test('mixed-case profile redirects and unknown profile shows 404', async () => {
   const {page} = await openPage({path: `/${encodeURIComponent(mixedCase.login.toUpperCase())}/`});
-  await page.waitForURL(`**/mfcp/${mixedCase.login.toLowerCase()}/`, {timeout: 8000});
+  await page.waitForURL(`**/mfcp/${mixedCase.login.toLowerCase()}/`, {waitUntil: 'domcontentloaded', timeout: 8000});
   await wait(page, () => document.querySelector('#profile-page-content') !== null);
-  await page.goto(`${base}/definitely-not-a-user-zz/`);
+  await page.goto(`${base}/definitely-not-a-user-zz/`, {waitUntil: 'domcontentloaded'});
   await wait(page, () => document.querySelector('#not-found-box')?.hidden === false);
   assert.equal(await page.locator('#link-home').count(), 1);
   assert.equal(await page.locator('.mfcp-skip-link').count(), 1);   // the error page must also allow skipping to content
 
   // after returning home from a 404, the header task count must not stay pinned to 0 by the error page
   await page.locator('#link-home').click();
-  await page.waitForURL(`${base}/`, {timeout: 8000});
+  await page.waitForURL(`${base}/`, {waitUntil: 'domcontentloaded', timeout: 8000});
   await wait(page, () => {
     const badge = document.querySelector('.app-header__tasks .ef-tag');
     return badge !== null && badge.textContent?.trim() !== '0';
@@ -204,7 +214,7 @@ await test('tasks ignores page query and opens task hashes', async () => {
   const {page} = await openPage({path: '/tasks/?page=2'});
   await wait(page, () => document.querySelectorAll('#tasks-grid .task-entry, #tasks-grid .ef-panel').length > 0);
   await wait(page, () => !new URL(location.href).searchParams.has('page'));
-  await page.goto(`${base}/tasks/#task-${openTask.number}`);
+  await page.goto(`${base}/tasks/#task-${openTask.number}`, {waitUntil: 'domcontentloaded'});
   await wait(page, number => document.querySelector('#task-detail-badges')?.textContent?.includes(`#${number}`), openTask.number);
   assert.ok(await page.locator('#task-detail-title').textContent(), 'task dialog title should not be empty');
 });
