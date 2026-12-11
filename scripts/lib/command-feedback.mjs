@@ -48,8 +48,8 @@ export function formatCommandFeedback(comment, outcome, repository) {
       const prefix = mentions.length ? `${mentions.join(' ')} ` : '';
       detail = `负责人：\`${inline(outcome.assignee)}\`。\n` +
         `Assignee: \`${inline(outcome.assignee)}\`.\n\n` +
-        `${prefix}欢迎认领任务！推进过程中如需集中答疑或技术讨论，欢迎访问 [MissionHub 社区会议页面](${MEETINGS_URL}) 参加 MFCP 社区技术周会，也可以直接加入 ${communityLinksMarkdownZh()}。\n` +
-        `${prefix}Welcome aboard! For technical discussion and Q&A, visit [MissionHub Community Meetings](${MEETINGS_URL}) to join our weekly meetings, or join the ${communityLinksMarkdownEn()}.`;
+        `${prefix}欢迎认领任务！推进过程中如需集中答疑或技术讨论，欢迎访问 [MFCP 会议页面](${MEETINGS_URL}) 参加每周五 MFCP 进展答疑周会与每周四 MFCP Meetup，也可以直接加入 ${communityLinksMarkdownZh()}。\n` +
+        `${prefix}Welcome aboard! For technical discussion and Q&A, visit [MFCP Meetings](${MEETINGS_URL}) to join the Friday MFCP Progress & Q&A Sync and Thursday MFCP Meetup, or join the ${communityLinksMarkdownEn()}.`;
       break;
     }
     case 'published': {

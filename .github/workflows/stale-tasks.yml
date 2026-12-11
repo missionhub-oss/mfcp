@@ -1,8 +1,15 @@
 name: Inspect task progress
 on:
   schedule:
-    - cron: '23 0 * * *'
+    # Run every 6 hours to clean up expired (>24h) progress reminders and run weekly patrol when due
+    - cron: '23 */6 * * *'
   workflow_dispatch:
+    inputs:
+      cleanup_only:
+        description: 'Only delete expired (>24h) progress reminders without forcing a weekly patrol'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -12,7 +19,7 @@ jobs:
   inspect:
     if: github.repository_id == '1428030862' && vars.MFCP_APP_ID != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,33 +32,33 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Restore task patrol receipt
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        continue-on-error: true
         with:
           path: .mfcp-runtime/task-patrol.json
           key: mfcp-task-patrol-v1-${{ github.repository_id }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: mfcp-task-patrol-v1-${{ github.repository_id }}-
-      - name: Check weekly patrol interval
-        id: due
-        run: node scripts/stale-tasks.mjs --check-due ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
-        env:
-          MFCP_TASK_PATROL_STATE: .mfcp-runtime/task-patrol.json
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         id: app
-        if: steps.due.outputs.due == 'true'
         with:
           app-id: ${{ vars.MFCP_APP_ID }}
           private-key: ${{ secrets.MFCP_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-issues: write
-      - run: node scripts/stale-tasks.mjs --write ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
-        if: steps.due.outputs.due == 'true'
+      - name: Clean up expired reminders and run weekly task patrol
+        id: patrol
+        run: >-
+          node scripts/stale-tasks.mjs --write
+          ${{ github.event_name == 'workflow_dispatch' && (inputs.cleanup_only && '--cleanup-only' || '--force') || '' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
           MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
           MFCP_TASK_PATROL_STATE: .mfcp-runtime/task-patrol.json
+          MFCP_REMINDER_CLEANUP_DELAY_MS: '1000'
       - name: Save task patrol receipt
-        if: success() && steps.due.outputs.due == 'true'
+        if: always() && steps.patrol.outputs.state_changed == 'true' && hashFiles('.mfcp-runtime/task-patrol.json') != ''
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        continue-on-error: true
         with:
           path: .mfcp-runtime/task-patrol.json
           key: mfcp-task-patrol-v1-${{ github.repository_id }}-${{ github.run_id }}-${{ github.run_attempt }}

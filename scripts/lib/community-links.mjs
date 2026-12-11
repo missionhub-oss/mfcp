@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 import {communityUrl, copy, qqGroups} from '../../site/content.mjs';
 
-export const MEETINGS_URL = 'https://missionhub-oss.github.io/website/meetings/';
+export const MEETINGS_URL = 'https://missionhub-oss.github.io/website/meetings/mfcp/';
+export const OFFICE_HOURS_URL = 'https://missionhub-oss.github.io/website/meetings/mfcp/#office-hours';
 export const FEISHU_GROUP_URL = communityUrl;
 export const REGIONAL_QQ_GROUPS = qqGroups.map(group => ({
   id: group.id,

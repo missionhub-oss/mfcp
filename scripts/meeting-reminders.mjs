@@ -8,14 +8,17 @@ import {isTaskIssue} from './lib/issue-types.mjs';
 import {isRateLimited} from './lib/processing-state.mjs';
 import {
   FEISHU_GROUP_URL,
-  MEETINGS_URL,
+  OFFICE_HOURS_URL,
   REGIONAL_QQ_GROUPS,
   communityLinksMarkdownEn,
   communityLinksMarkdownZh,
 } from './lib/community-links.mjs';
 
-export {FEISHU_GROUP_URL, MEETINGS_URL, REGIONAL_QQ_GROUPS};
+export const MEETINGS_URL = OFFICE_HOURS_URL;
+export {FEISHU_GROUP_URL, OFFICE_HOURS_URL, REGIONAL_QQ_GROUPS};
 export const DEFAULT_DELAY_MS = 4000;
+export const DEFAULT_CLEANUP_DELAY_MS = 1000;
+export const MEETING_REMINDER_MARKER_RE = /<!-- mfcp-meeting-reminder:\d+:\d{4}-W\d{2} -->/;
 
 const human = user => user && user.type !== 'Bot' && !user.login?.endsWith('[bot]');
 
@@ -65,20 +68,68 @@ export function formatMeetingReminder(issue, assignees, weekKey) {
   const mentions = assignees.map(user => `@${user.login}`).join(' ');
   return `${meetingReminderMarker(issue.number, weekKey)}\n` +
     `${mentions}\n\n` +
-    '欢迎大家参加本周的 MFCP 线上技术讨论会！如果你在推进当前任务的过程中遇到了任何阻碍、环境或设计问题，' +
-    '或者在 Issue 中暂时还没有得到回复，欢迎来到线上技术讨论会进行分享和提问，现场会有对应的 Mentor 为大家集中答疑解惑。' +
-    `会议日程与入口请查看 [MissionHub 社区会议页面](${MEETINGS_URL})。\n` +
-    "Welcome to this week's MFCP online technical discussion! If you have run into any blockers, setup issues, or design questions " +
-    'while working on this task—or if your questions in this issue have not received a reply yet—please join our online technical meeting ' +
-    'to share your progress and ask questions. Mentors will be there for dedicated Q&A. ' +
-    `Find the meeting schedule and links on the [MissionHub Community Meetings](${MEETINGS_URL}) page.\n\n` +
+    '欢迎大家参加本周的 MFCP 进展答疑周会（每周五 14:00 - 15:00，北京时间）！如果你在推进当前任务的过程中遇到了任何阻碍、环境或设计问题，' +
+    '或者在 Issue 中暂时还没有得到回复，欢迎来到线上进展答疑周会同步进度和提问，现场会有对应的 Mentor 为大家集中答疑解惑。' +
+    `会议日程与入口请查看 [MFCP 进展答疑周会页面](${MEETINGS_URL})。\n` +
+    "Welcome to this week's MFCP Progress & Q&A Sync (Fridays 14:00 - 15:00, GMT+8)! If you have run into any blockers, setup issues, or design questions " +
+    'while working on this task—or if your questions in this issue have not received a reply yet—please join our weekly progress and Q&A session ' +
+    'to share updates and ask questions. Mentors will be there for dedicated Q&A. ' +
+    `Find the schedule and links on the [MFCP Progress & Q&A Sync](${MEETINGS_URL}) page.\n\n` +
     `PS：也可以直接加入 ${communityLinksMarkdownZh()}，随时同步进度与交流问题。\n` +
-    `P.S. You can also join the ${communityLinksMarkdownEn()} directly to share updates and discuss questions anytime.`;
+    `P.S. You can also join the ${communityLinksMarkdownEn()} directly to share updates and discuss questions anytime.\n\n` +
+    '注：为避免评论区堆积，本提醒回复将在每周五 20:00（北京时间）自动清除。\n' +
+    'Note: To keep this issue thread tidy, this reminder will be automatically deleted on Friday at 20:00 (UTC+8).';
+}
+
+export function isMeetingReminderComment(comment, botLogin) {
+  return comment?.user?.login === botLogin && MEETING_REMINDER_MARKER_RE.test(String(comment.body ?? ''));
 }
 
 export function alreadyReminded(comments, marker, botLogin) {
   return comments.some(comment =>
     comment.user?.login === botLogin && String(comment.body ?? '').includes(marker));
+}
+
+export async function cleanupMeetingReminders(client, {
+  write = false,
+  botLogin = `${process.env.MFCP_APP_SLUG || 'mfcp-progress'}[bot]`,
+  delayMs = DEFAULT_CLEANUP_DELAY_MS,
+  wait = sleep,
+} = {}) {
+  const comments = await client.list(`${client.root}/issues/comments`);
+  const targets = comments
+    .filter(comment => isMeetingReminderComment(comment, botLogin))
+    .sort((a, b) => a.id - b.id);
+  const results = [];
+  let deletedCount = 0;
+
+  for (const comment of targets) {
+    if (!write) {
+      results.push({
+        comment: comment.id,
+        issue_url: comment.issue_url,
+        created_at: comment.created_at,
+        status: 'would-delete',
+      });
+      continue;
+    }
+    try {
+      if (deletedCount > 0 && delayMs > 0) await wait(delayMs);
+      await client.request(`${client.root}/issues/comments/${comment.id}`, 'DELETE');
+      deletedCount += 1;
+      results.push({
+        comment: comment.id,
+        issue_url: comment.issue_url,
+        created_at: comment.created_at,
+        status: 'deleted',
+      });
+    } catch (error) {
+      results.push({comment: comment.id, issue_url: comment.issue_url, status: 'failed', reason: error.message});
+      if (isRateLimited(error)) break;
+    }
+  }
+
+  return {total: targets.length, deleted: deletedCount, results};
 }
 
 export async function runMeetingReminders(client, {
@@ -140,14 +191,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const {values} = parseArgs({
     options: {
       write: {type: 'boolean', default: false},
+      cleanup: {type: 'boolean', default: false},
       'delay-ms': {type: 'string'},
     },
   });
-  const parsedDelay = values['delay-ms'] ?? process.env.MFCP_MEETING_REMINDER_DELAY_MS;
-  const delayMs = parsedDelay !== undefined ? Number(parsedDelay) : DEFAULT_DELAY_MS;
+  const envDelay = values.cleanup
+    ? process.env.MFCP_MEETING_REMINDER_CLEANUP_DELAY_MS
+    : process.env.MFCP_MEETING_REMINDER_DELAY_MS;
+  const parsedDelay = values['delay-ms'] ?? envDelay;
+  const fallbackDelay = values.cleanup ? DEFAULT_CLEANUP_DELAY_MS : DEFAULT_DELAY_MS;
+  const delayMs = parsedDelay !== undefined ? Number(parsedDelay) : fallbackDelay;
   if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error('Invalid delay-ms value.');
   const client = createClient(process.env.GITHUB_TOKEN, process.env.GITHUB_REPOSITORY || DEFAULT_REPOSITORY);
-  const summary = await runMeetingReminders(client, {write: values.write, delayMs});
+  const summary = values.cleanup
+    ? await cleanupMeetingReminders(client, {write: values.write, delayMs})
+    : await runMeetingReminders(client, {write: values.write, delayMs});
   console.log(JSON.stringify({...summary, api: apiUsage()}, null, 2));
   if (summary.results.some(item => item.status === 'failed')) process.exitCode = 1;
 }
