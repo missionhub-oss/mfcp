@@ -221,40 +221,25 @@ await test('tasks ignores page query and opens task hashes', async () => {
   assert.ok(await page.locator('#task-detail-title').textContent(), 'task dialog title should not be empty');
 });
 
-// --- Live sync success: the list and header count update together ---
-await test('live sync updates the task list and header badge', async () => {
-  const api = () => ({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify([{
-      number: 999,
-      title: 'Smoke task for live sync',
-      state: 'open',
-      state_reason: null,
-      assignees: [],
-      labels: [{name: 'project/zephyr'}, {name: 'difficulty/level1'}, {name: '2026'}],
-      html_url: 'https://github.com/missionhub-oss/mfcp/issues/999',
-      comments: 0,
-      created_at: '2026-01-01T00:00:00Z',
-      updated_at: '2026-01-01T00:00:00Z',
-      body: '## Summary\nSmoke task.',
-      user: {id: 1, login: 'tester', avatar_url: '', html_url: 'https://github.com/tester'},
-      type: {name: 'Task'},
-    }]),
-  });
-  const {page} = await openPage({path: '/tasks/', api});
-  await page.locator('#tasks-sync-button').click();
-  await wait(page, () => document.querySelector('.app-header__tasks .ef-tag')?.textContent?.trim() === '1');
-  assert.equal(await text(page, '#tasks-visible-count'), '1');
-});
+// --- Contribution guide entry in Task Plaza & breadcrumb back-navigation on project guides ---
+await test('task plaza links to contribution guides and project breadcrumb navigates back to overview', async () => {
+  const {page} = await openPage({path: '/tasks/'});
+  await wait(page, () => document.querySelector('#tasks-guide-overview-link') !== null);
+  assert.equal(await page.locator('#tasks-sync-status').count(), 0);
+  assert.ok(await page.locator('#tasks-guide-entry [data-guide-project]').count() >= siteData.roadmaps.length);
 
-// --- Live sync failure: the snapshot is kept ---
-await test('live sync failure keeps the snapshot list', async () => {
-  const {page} = await openPage({path: '/tasks/', api: () => ({status: 500, contentType: 'application/json', body: '{}'})});
-  const before = await text(page, '#tasks-visible-count');
-  await page.locator('#tasks-sync-button').click();
-  await wait(page, () => document.querySelector('#tasks-sync-status')?.classList.contains('is-error') === true);
-  assert.equal(await text(page, '#tasks-visible-count'), before);
+  // Navigate to the overall Open Source Contribution Guide from Task Plaza
+  await page.locator('#tasks-guide-overview-link').click();
+  await page.waitForURL(`${base}/projects/`, {waitUntil: 'domcontentloaded', timeout: 8000});
+  await wait(page, () => document.querySelector('.projects-grid .project-card') !== null);
+
+  // Open a project contribution guide, then click the parent breadcrumb path to return to /projects/
+  const firstId = siteData.roadmaps[0].id;
+  await page.goto(`${base}/projects/${encodeURIComponent(firstId)}/`, {waitUntil: 'domcontentloaded'});
+  await wait(page, () => document.querySelector('.roadmap-detail__header .ef-breadcrumb__link[href$="/projects/"]') !== null);
+  await page.locator('.roadmap-detail__header .ef-breadcrumb__link[href$="/projects/"]').click();
+  await page.waitForURL(`${base}/projects/`, {waitUntil: 'domcontentloaded', timeout: 8000});
+  await wait(page, () => document.querySelector('.projects-grid .project-card') !== null);
 });
 
 // --- Gallery: bare component canvas, no card frames ---

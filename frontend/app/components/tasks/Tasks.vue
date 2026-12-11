@@ -6,13 +6,11 @@ Usage:
 -->
 <template>
   <div class="mfcp-container mfcp-stack">
-    <!-- Page header and sync bar -->
-    <TaskHero
-      :syncing="syncing"
-      :sync-mode="syncMode"
-      :sync-time-iso="syncTimeIso"
-      @sync="syncLiveFromGitHub"
-    />
+    <!-- Page header -->
+    <TaskHero />
+
+    <!-- Prominent Open Source Contribution Guide entry + per-project guides -->
+    <TaskGuideEntry :projects="projects" />
 
     <!-- Status stats; click a number to filter by it -->
     <TaskKpis :stats="stats" :status="filters.status" @select="selectStatus" />
@@ -78,8 +76,8 @@ Usage:
 <script setup lang="ts">
 import type {TasksPayload} from './useTasksPage';
 import {useTasksPage} from './useTasksPage';
-import {useTaskSync} from './useTaskSync';
 import TaskHero from './TaskHero.vue';
+import TaskGuideEntry from './TaskGuideEntry.vue';
 import TaskKpis from './TaskKpis.vue';
 import TaskAccountBanner from './TaskAccountBanner.vue';
 import TaskFilters from './TaskFilters.vue';
@@ -129,13 +127,6 @@ const {
   openTaskDetail,
   closeTaskDetail,
 } = page;
-
-const {syncing, syncMode, syncTimeIso, syncLiveFromGitHub} = useTaskSync({
-  builtAt: props.payload.builtAt,
-  rulesPoints: props.payload.rulesPoints,
-  knownUsers: page.knownUsers,
-  replaceTasks: page.replaceTasks,
-});
 
 const {openDialog} = useAccount();
 </script>

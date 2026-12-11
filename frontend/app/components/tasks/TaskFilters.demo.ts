@@ -35,8 +35,8 @@ export const demo: Demo = {
   component: TaskFilters,
   group: 'tasks',
   summary: {
-    zh: '任务筛选区：搜索、年份、排序、状态、项目、难度、标签和结果计数；选中项目时追加路线图横幅。',
-    en: 'Task filters: search, year, sort, status, project, level, tag and result count, plus a roadmap banner when a project is selected.',
+    zh: '任务筛选区：搜索、年份、排序、状态、项目、难度、标签和结果计数；选中项目时追加开源贡献指南提示。',
+    en: 'Task filters: search, year, sort, status, project, level, tag and result count, plus a contribution guide banner when a project is selected.',
   },
   frame: 'mfcp-container',
   variants: [

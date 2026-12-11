@@ -14,8 +14,8 @@ export const demo: Demo = {
   component: ProjectsIndex,
   group: 'projects',
   summary: {
-    zh: '项目列表：按固定顺序展示各项目赛道卡片，点进对应路线图。用于 /projects/。',
-    en: 'Project index with the ordered track cards linking to each roadmap. Use for /projects/.',
+    zh: '开源贡献指南总览：按固定顺序展示各项目指南卡片，点进对应项目指南。用于 /projects/。',
+    en: 'Open Source Contribution Guide index with ordered project cards linking to each project guide. Use for /projects/.',
   },
   frame: 'mfcp-container mfcp-page',
   variants: [

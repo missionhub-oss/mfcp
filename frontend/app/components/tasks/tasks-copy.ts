@@ -12,10 +12,6 @@ Usage example:
 import type {Localized} from '~~/shared/types';
 
 export const taskCopy = {
-  meta: {zh: '// TASK PLAZA · MFCP', en: '// TASK PLAZA · MFCP'},
-  syncSnapshotTime: {zh: '快照时间', en: 'Snapshot time'},
-  syncLiveTime: {zh: '同步时间', en: 'Synced at'},
-  syncErrorTime: {zh: '最近快照', en: 'Last snapshot'},
   statGroup: {zh: '按任务状态筛选', en: 'Filter tasks by status'},
   statSelect: {zh: '筛选', en: 'Filter'},
   filtersTitle: {zh: '筛选条件', en: 'Filters'},

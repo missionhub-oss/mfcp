@@ -9,11 +9,14 @@ Usage: <ProjectsIndex />
 <template>
   <PageHeader
     class="projects-header"
-    :meta="headerMeta"
     :title="t('projects.title')"
     :description="t('projects.description')"
     divider
   >
+    <template #actions>
+      <Button variant="control" :as="NuxtLink" to="/tasks/">{{ t('projects.browseAllTasks') }}</Button>
+    </template>
+
     <div class="projects-stats">
       <Stat :label="localCopy.tracks[locale]" :value="roadmaps.length" />
       <Stat :label="localCopy.openTasks[locale]" :value="totals.available" />
@@ -28,7 +31,7 @@ Usage: <ProjectsIndex />
   <EmptyState
     v-else
     class="projects-empty"
-    :title="locale === 'en' ? 'No roadmaps yet' : '暂无路线图'"
+    :title="localCopy.emptyTitle[locale]"
     :description="localCopy.empty[locale]"
     :level="2"
   >
@@ -55,11 +58,11 @@ const projectOrder = ['zephyr', 'linux', 'yocto', 'humanize', 'qemu'];
 
 // --- Local microcopy: words the stats block and empty state need but the i18n table lacks ---
 const localCopy = {
-  tracks: {zh: '路线图', en: 'Roadmaps'},
-  tracksUnit: {zh: '条路线图', en: 'roadmaps'},
+  tracks: {zh: '项目指南', en: 'Project guides'},
   openTasks: {zh: '待申领任务', en: 'Open tasks'},
   completed: {zh: '已完成任务', en: 'Completed tasks'},
-  empty: {zh: '当前没有可展示的项目路线图。', en: 'No project roadmaps to show right now.'},
+  emptyTitle: {zh: '暂无贡献指南', en: 'No contribution guides yet'},
+  empty: {zh: '当前没有可展示的开源贡献指南。', en: 'No contribution guides to show right now.'},
 };
 
 const {t, locale} = useI18n();
@@ -84,8 +87,6 @@ const totals = computed(() => roadmaps.value.reduce((sum, item) => {
     completed: sum.completed + (stats?.completed ?? 0),
   };
 }, {total: 0, available: 0, completed: 0}));
-
-const headerMeta = computed(() => `// MFCP · ${roadmaps.value.length} ${localCopy.tracksUnit[locale.value]}`);
 </script>
 
 <style scoped lang="scss">
