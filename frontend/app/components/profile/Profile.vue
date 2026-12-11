@@ -2,9 +2,7 @@
   <div class="dossier-page">
     <!-- Page header: shared by every mode; the status tag follows the current session -->
     <PageHeader
-      :meta="text.meta"
       :title="t('account.profileTitle')"
-      :description="t('account.profilePageDesc')"
       divider
     >
       <template #actions>
@@ -172,8 +170,8 @@ const lookupText = computed(() => {
 
 // Page-level microcopy: describes the public state only; site/content.mjs stays untouched.
 const text = computed(() => locale.value === 'zh'
-  ? {meta: 'MissionHub / MFCP · 贡献者档案', linked: '实时档案', public: '公开档案'}
-  : {meta: 'MISSIONHUB / MFCP · CONTRIBUTOR DOSSIER', linked: 'LIVE RECORD', public: 'PUBLIC RECORD'});
+  ? {linked: '实时档案', public: '公开档案'}
+  : {linked: 'LIVE RECORD', public: 'PUBLIC RECORD'});
 </script>
 
 <style scoped>
