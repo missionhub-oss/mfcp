@@ -52,8 +52,8 @@ test('weekly meeting reminder formats bilingual message with Chinese first, Engl
   }
   assert.ok(!body.includes('https://missionhub-oss.github.io/website/#join'));
   assert.equal(body.match(/@alice @bob/g)?.length, 1);
-  const zhNoteIndex = body.indexOf('每周五 20:00（北京时间）自动清除');
-  const enNoteIndex = body.indexOf('Friday at 20:00 (UTC+8)');
+  const zhNoteIndex = body.indexOf('每周六自动清除');
+  const enNoteIndex = body.indexOf('automatically deleted on Saturday');
   assert.ok(zhNoteIndex > enPsIndex && enNoteIndex > zhNoteIndex);
 });
 

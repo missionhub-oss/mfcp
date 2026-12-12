@@ -1,12 +1,23 @@
 name: Inspect task progress
 on:
   schedule:
-    # Run every 6 hours to clean up expired (>24h) progress reminders and run weekly patrol when due
-    - cron: '23 */6 * * *'
+    # Every Tuesday at 10:17 Beijing time (UTC+8): post weekly progress check-in reminders
+    - cron: '17 2 * * 2'
+    # Every Saturday at 10:17 Beijing time (UTC+8): clean up old reminder comments, release overdue tasks, and close 30-day unassigned tasks
+    - cron: '17 2 * * 6'
   workflow_dispatch:
     inputs:
-      cleanup_only:
-        description: 'Only delete expired (>24h) progress reminders without forcing a weekly patrol'
+      mode:
+        description: 'Action to run (remind = Tuesday reminders, enforce = Saturday cleanup + release/close, cleanup = delete reminders only)'
+        required: false
+        type: choice
+        default: enforce
+        options:
+          - remind
+          - enforce
+          - cleanup
+      dry_run:
+        description: 'Preview actions without modifying issues or deleting comments'
         required: false
         type: boolean
         default: false
@@ -19,7 +30,7 @@ jobs:
   inspect:
     if: github.repository_id == '1428030862' && vars.MFCP_APP_ID != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -45,18 +56,31 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-issues: write
-      - name: Clean up expired reminders and run weekly task patrol
-        id: patrol
+      - name: Run Tuesday progress reminders
+        id: patrol_remind
+        if: github.event.schedule == '17 2 * * 2' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'remind')
         run: >-
-          node scripts/stale-tasks.mjs --write
-          ${{ github.event_name == 'workflow_dispatch' && (inputs.cleanup_only && '--cleanup-only' || '--force') || '' }}
+          node scripts/stale-tasks.mjs --mode remind
+          ${{ inputs.dry_run && '' || '--write' }}
+          ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+          MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
+          MFCP_TASK_PATROL_STATE: .mfcp-runtime/task-patrol.json
+      - name: Run Saturday cleanup and overdue enforcement
+        id: patrol_enforce
+        if: github.event.schedule == '17 2 * * 6' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'remind')
+        run: >-
+          node scripts/stale-tasks.mjs
+          --mode ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'enforce' }}
+          ${{ inputs.dry_run && '' || '--write' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
           MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
           MFCP_TASK_PATROL_STATE: .mfcp-runtime/task-patrol.json
           MFCP_REMINDER_CLEANUP_DELAY_MS: '1000'
       - name: Save task patrol receipt
-        if: always() && steps.patrol.outputs.state_changed == 'true' && hashFiles('.mfcp-runtime/task-patrol.json') != ''
+        if: always() && (steps.patrol_remind.outputs.state_changed == 'true' || steps.patrol_enforce.outputs.state_changed == 'true') && hashFiles('.mfcp-runtime/task-patrol.json') != ''
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
         continue-on-error: true
         with:

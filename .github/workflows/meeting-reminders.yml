@@ -1,10 +1,8 @@
 name: Weekly meeting reminders
 on:
   schedule:
-    # Every Thursday at 14:30 Beijing time (UTC+8): post weekly meeting reminders
-    - cron: '30 6 * * 4'
-    # Every Friday at 20:00 Beijing time (UTC+8): delete weekly meeting reminder comments
-    - cron: '0 12 * * 5'
+    # Every Thursday at 14:37 Beijing time (UTC+8): post weekly meeting reminders
+    - cron: '37 6 * * 4'
   workflow_dispatch:
     inputs:
       mode:
@@ -49,14 +47,14 @@ jobs:
           repositories: ${{ github.event.repository.name }}
           permission-issues: write
       - name: Post weekly meeting reminders on active tasks
-        if: github.event.schedule != '0 12 * * 5' && !(github.event_name == 'workflow_dispatch' && inputs.mode == 'cleanup')
+        if: !(github.event_name == 'workflow_dispatch' && inputs.mode == 'cleanup')
         run: node scripts/meeting-reminders.mjs ${{ inputs.dry_run && '' || '--write' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
           MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
           MFCP_MEETING_REMINDER_DELAY_MS: '4000'
       - name: Clean up weekly meeting reminder comments
-        if: github.event.schedule == '0 12 * * 5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'cleanup')
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'cleanup'
         run: node scripts/meeting-reminders.mjs --cleanup ${{ inputs.dry_run && '' || '--write' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
