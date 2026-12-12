@@ -159,20 +159,30 @@ Signed-off-by: Your Real Full Name <your-email@example.com>
 
 目录组织参考 [CNCF Mentoring](https://github.com/cncf/mentoring)，在主仓库内维护培养机制与历年记录。
 
-## 加入贡献者交流群
+## 加入社区交流群
 
 <div align="center">
 
-<p>
-  <strong>飞书总群</strong><br>
-  使用飞书扫描二维码加入 MFCP 飞书总群<br>
-  交流入门问题、讨论任务、分享实践进展
-</p>
+<p>使用飞书扫码或直接点击下方链接加入交流群，交流入门问题、讨论任务与分享实践进展。</p>
 
-<p>
-  <a href="images/mfcp-feishu-group.png"><img src="images/mfcp-feishu-group.png" width="360" alt="MFCP 飞书总群入群二维码"></a><br>
-  <sub>点击图片可以查看原图</sub>
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=d5cqd95c-407b-4c87-8bb0-fd7293fa0193">
+        <img src="images/missionhub-feishu-group.png" width="220" alt="MissionHub 开源社区飞书总群入群二维码">
+      </a><br>
+      <strong><a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=d5cqd95c-407b-4c87-8bb0-fd7293fa0193">MissionHub 开源社区飞书总群 ↗</a></strong><br>
+      <sub>开源社区综合交流与上游技术讨论</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f">
+        <img src="images/mfcp-feishu-group.png" width="220" alt="MFCP 开源人才培养计划飞书总群入群二维码">
+      </a><br>
+      <strong><a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f">MFCP 开源人才培养计划飞书总群 ↗</a></strong><br>
+      <sub>实践任务认领、导师答疑与进展同步</sub>
+    </td>
+  </tr>
+</table>
 
 <p>
   <strong>QQ 区域交流群</strong><br>

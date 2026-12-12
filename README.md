@@ -153,20 +153,30 @@ tasks, and incentives will be published in the [annual program](programs/2026/RE
 The repository organization draws on [CNCF Mentoring](https://github.com/cncf/mentoring),
 keeping program guidance and historical records together in one repository.
 
-## Join the contributor groups
+## Join the community groups
 
 <div align="center">
 
-<p>
-  <strong>Feishu Main Group</strong><br>
-  Scan with Feishu to join the MFCP main contributor group.<br>
-  Ask questions and share your progress.
-</p>
+<p>Scan with Feishu or click a link below to join the community groups, ask questions, and share your progress.</p>
 
-<p>
-  <a href="images/mfcp-feishu-group.png"><img src="images/mfcp-feishu-group.png" width="360" alt="QR code for joining the MFCP Feishu main group"></a><br>
-  <sub>Click the image to view it at full size.</sub>
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=d5cqd95c-407b-4c87-8bb0-fd7293fa0193">
+        <img src="images/missionhub-feishu-group.png" width="220" alt="QR code for joining the MissionHub Community Feishu Main Group">
+      </a><br>
+      <strong><a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=d5cqd95c-407b-4c87-8bb0-fd7293fa0193">MissionHub Community Feishu Group ↗</a></strong><br>
+      <sub>MissionHub open-source community discussions</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f">
+        <img src="images/mfcp-feishu-group.png" width="220" alt="QR code for joining the MFCP Feishu Main Group">
+      </a><br>
+      <strong><a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f">MFCP Feishu Main Group ↗</a></strong><br>
+      <sub>MFCP tasks, mentorship, and contributor Q&amp;A</sub>
+    </td>
+  </tr>
+</table>
 
 <p>
   <strong>Regional QQ Groups</strong><br>
@@ -176,7 +186,7 @@ keeping program guidance and historical records together in one repository.
 </p>
 
 <details>
-  <summary>Explore resources in the group</summary>
+  <summary>Explore resources in the groups</summary>
   <p>
     Past community discussions<br>
     Meeting and event recordings<br>
