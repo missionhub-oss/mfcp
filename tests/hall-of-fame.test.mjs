@@ -6,7 +6,14 @@ import {loadHallOfFame, validateHallOfFame} from '../scripts/lib/hall-of-fame.mj
 
 test('hall of fame Markdown loads tagged ambassadors', async () => {
   const {entries} = await loadHallOfFame();
-  assert.equal(entries.length, 5);
+  assert.equal(entries.length, 6);
+  const yiqiao = entries.find(person => person.name.zh === '王奕桥');
+  assert.equal(yiqiao.name.en, 'Yiqiao Wang');
+  assert.deepEqual(yiqiao.tags, ['open-source']);
+  assert.equal(yiqiao.avatar, 'assets/ambassadors/yiqiao-wang.jpg');
+  assert.equal(yiqiao.github, undefined);
+  assert.equal(yiqiao.zhihu, undefined);
+  assert.throws(() => validateHallOfFame({entries: [{...yiqiao, avatar: undefined}]}), /local portrait/);
   assert.equal(entries[0].github, 'hongquan-prog');
   assert.equal(entries[0].name.zh, '李洪全');
   assert.equal(entries[0].name.en, 'Hongquan Li');

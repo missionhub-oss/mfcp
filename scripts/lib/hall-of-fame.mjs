@@ -9,13 +9,13 @@ export const HALL_TAGS = ['open-source', 'advocacy'];
 const login = z.string().regex(/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i);
 const entry = z.strictObject({
   name: z.strictObject({zh: z.string().min(1), en: z.string().min(1)}),
-  github: login,
+  github: login.optional(),
   bio: z.strictObject({zh: z.string().min(1), en: z.string().min(1)}),
   tags: z.array(z.enum(HALL_TAGS)).nonempty(),
   since: z.string().min(1),
   avatar: z.string().regex(/^assets\/ambassadors\/[A-Za-z0-9._-]+$/).optional(),
   zhihu: z.url().optional(),
-});
+}).refine(person => person.github || person.avatar, 'Provide a local portrait or a GitHub username.');
 export const hallOfFameSchema = z.strictObject({entries: z.array(entry)});
 
 const tagLabels = new Map([
@@ -26,7 +26,7 @@ const headerNames = ['姓名', 'GitHub', '介绍', '标签', '入选时间'];
 
 export function validateHallOfFame(value) {
   const record = hallOfFameSchema.parse(value);
-  const logins = record.entries.map(person => person.github.toLowerCase());
+  const logins = record.entries.filter(person => person.github).map(person => person.github.toLowerCase());
   if (logins.length !== new Set(logins).size) throw new Error('Duplicate hall of fame GitHub logins.');
   return record;
 }
@@ -55,13 +55,14 @@ export async function loadHallOfFame() {
       return id;
     }))];
     if (!tags.length) throw new Error('hall of fame entries need at least one tag.');
+    const github = row[column('GitHub')]?.text.trim();
     const avatarCell = avatar >= 0 ? row[avatar]?.text.trim() : '';
     const avatarPath = avatarCell && avatarCell !== '-' ? avatarCell : '';
     const zhihuCell = zhihu >= 0 ? row[zhihu]?.text.trim() : '';
     const zhihuUrl = zhihuCell && zhihuCell !== '-' ? zhihuCell : '';
     return {
       name: {zh: zhName, en: englishName >= 0 ? (row[englishName]?.text.trim() || zhName) : zhName},
-      github: row[column('GitHub')]?.text.trim().replace(/^@/, '') ?? '',
+      ...(github && github !== '-' ? {github: github.replace(/^@/, '')} : {}),
       bio: {
         zh,
         en: englishBio >= 0 ? (row[englishBio]?.text.trim() || zh) : zh,

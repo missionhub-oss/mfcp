@@ -15,10 +15,10 @@ Usage: <LeaderboardHall :active="activeTab === 'hall'" />
     >
       <div class="lb-hall-track">
         <div class="lb-hall-group">
-          <AmbassadorCard v-for="person in entries" :key="person.github" :person="person" class="lb-hall-card" />
+          <AmbassadorCard v-for="person in entries" :key="person.github ?? person.avatar" :person="person" class="lb-hall-card" />
         </div>
         <div v-if="entries.length > 1" class="lb-hall-group" aria-hidden="true">
-          <AmbassadorCard v-for="person in entries" :key="`dup-${person.github}`" :person="person" decorative class="lb-hall-card" />
+          <AmbassadorCard v-for="person in entries" :key="person.github ?? person.avatar" :person="person" decorative class="lb-hall-card" />
         </div>
       </div>
     </div>
