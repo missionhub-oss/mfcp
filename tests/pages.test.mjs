@@ -78,14 +78,15 @@ test('trusted site rendering publishes real records from a separate data directo
     assert.equal(leaderboardPage('#hall-of-fame').hasClass('is-active'), false);
     assert.equal(leaderboardPage('#leaderboard').hasClass('is-active'), true);
     assert.equal(leaderboardPage('.hall-tab[aria-selected="true"]').text().trim(), '排行榜');
-    assert.equal(leaderboardPage('.ambassador-card').length, 5);
+    assert.equal(leaderboardPage('.ambassador-card').length, 6);
+    assert.equal(leaderboardPage('.ambassador-card').eq(1).find('a, .ambassador-handle').length, 0);
     assert.deepEqual(leaderboardPage('.ambassador-photo').map((_, element) => leaderboardPage(element).attr('src')).get(),
-      ['../assets/ambassadors/hongquan-prog.jpg', '../assets/ambassadors/luojia65.jpg', '../assets/ambassadors/kunyuanxu-star.jpg', '../assets/ambassadors/lianux-mm.jpg',
+      ['../assets/ambassadors/hongquan-prog.jpg', '../assets/ambassadors/yiqiao-wang.jpg', '../assets/ambassadors/luojia65.jpg', '../assets/ambassadors/kunyuanxu-star.jpg', '../assets/ambassadors/lianux-mm.jpg',
         '../assets/ambassadors/IxaKylin.jpg']);
     assert.deepEqual(leaderboardPage('.ambassador-body h2').map((_, element) => leaderboardPage(element).text().trim()).get(),
-      ['李洪全', '蒋周奇（洛佳）', '徐堃元', '王炼', '杨伟鹏']);
+      ['李洪全', '王奕桥', '蒋周奇（洛佳）', '徐堃元', '王炼', '杨伟鹏']);
     assert.deepEqual(leaderboardPage('.ambassador-tag').map((_, element) => leaderboardPage(element).text().trim()).get(),
-      ['开源大使', '开源大使', '宣传大使', '开源大使', '宣传大使']);
+      ['开源大使', '开源大使', '开源大使', '宣传大使', '开源大使', '宣传大使']);
     assert.deepEqual(leaderboardPage('.ambassador-media').map((_, element) => leaderboardPage(element).attr('href')).get(),
       ['https://github.com/hongquan-prog', 'https://github.com/luojia65', 'https://www.zhihu.com/people/luojia-14-40', 'https://github.com/kunyuanxu-star',
         'https://github.com/lianux-mm', 'https://github.com/IxaKylin']);

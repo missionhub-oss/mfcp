@@ -250,7 +250,7 @@ export interface EventReplay {
 // Hall of fame entry: avatar is optional and falls back to the GitHub avatar
 export interface HallOfFameEntry {
   name: Localized;
-  github: string;
+  github?: string;
   bio: Localized;
   tags: string[];
   since: string;

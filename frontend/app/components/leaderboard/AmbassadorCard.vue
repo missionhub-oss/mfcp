@@ -16,8 +16,11 @@ Usage: <AmbassadorCard :person="person" />
 
     <PanelBody class="lb-hall-body">
       <div class="lb-hall-id">
-        <h2><a :href="`https://github.com/${person.github}`" target="_blank" rel="noopener noreferrer" :tabindex="linkTabIndex">{{ localized(person.name) }}</a></h2>
-        <p class="lb-handle">@{{ person.github }}</p>
+        <h2>
+          <a v-if="githubUrl" :href="githubUrl" target="_blank" rel="noopener noreferrer" :tabindex="linkTabIndex">{{ localized(person.name) }}</a>
+          <template v-else>{{ localized(person.name) }}</template>
+        </h2>
+        <p v-if="person.github" class="lb-handle">@{{ person.github }}</p>
         <div class="lb-tags">
           <Tag v-for="tag in person.tags" :key="tag" variant="accent" size="sm">{{ t(`hall.tag.${tag}`) }}</Tag>
         </div>
@@ -30,8 +33,8 @@ Usage: <AmbassadorCard :person="person" />
           <span aria-hidden="true">// </span>{{ t('hall.since') }}
           <Tag variant="outline" numeric size="sm">{{ person.since }}</Tag>
         </span>
-        <div class="lb-social">
-          <Button variant="text" size="sm" :href="`https://github.com/${person.github}`" target="_blank" rel="noopener noreferrer" :tabindex="linkTabIndex">GitHub</Button>
+        <div v-if="githubUrl || person.zhihu" class="lb-social">
+          <Button v-if="githubUrl" variant="text" size="sm" :href="githubUrl" target="_blank" rel="noopener noreferrer" :tabindex="linkTabIndex">GitHub</Button>
           <Button v-if="person.zhihu" variant="text" size="sm" :href="person.zhihu" target="_blank" rel="noopener noreferrer" :tabindex="linkTabIndex">{{ t('hall.zhihu') }}</Button>
         </div>
       </div>
@@ -51,11 +54,12 @@ const props = defineProps<{
 const {t, localized} = useI18n();
 const asset = useAsset();   // Prefix local portraits with /mfcp/
 const linkTabIndex = computed(() => props.decorative ? -1 : undefined);
+const githubUrl = computed(() => props.person.github ? `https://github.com/${props.person.github}` : undefined);
 
 // Use the local portrait when present, otherwise fall back to the GitHub avatar endpoint
 const portrait = computed(() => props.person.avatar
   ? asset(props.person.avatar)
-  : `https://github.com/${props.person.github}.png?size=640`);
+  : `${githubUrl.value}.png?size=640`);
 </script>
 
 <style scoped lang="scss">
