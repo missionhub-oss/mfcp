@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {
-  claimActivity, cleanupExpiredReminders, isExpiredReminderComment, linkedPullRequests, patrolDue,
+  claimActivity, cleanupReminderComments, isCleanupTargetComment, linkedPullRequests, patrolDue,
   pruneReminderHistory, releaseDue, releaseNotice, reminderDue, reminderKey, reminderMarker,
-  reminderNotice, staleNotice, unassignedSince,
+  reminderNotice, resolveMode, staleNotice, unassignedSince,
 } from '../scripts/stale-tasks.mjs';
+import {meetingReminderMarker} from '../scripts/meeting-reminders.mjs';
 
 const evidence = JSON.parse(await readFile(new URL('./fixtures/task-patrol-evidence.json', import.meta.url), 'utf8'));
 
@@ -25,7 +26,7 @@ test('an actual reopening supersedes creation for the next unclaimed period', ()
   assert.match(staleNotice(issue, new Date('2026-12-29T11:56:14Z'), unassignedSince(issue, timeline)), /30 days/);
 });
 
-test('weekly boundaries use elapsed time and release after more than two missed check-ins', () => {
+test('Tuesday reminders tolerate cron jitter and Saturday releases after two missed check-ins', () => {
   const {issue, timeline} = evidence.i2c;
   const assignee = issue.assignees[0];
   const baseTimeline = timeline.filter(event => event.event === 'assigned');
@@ -34,29 +35,39 @@ test('weekly boundaries use elapsed time and release after more than two missed 
   const due = new Date('2026-11-15T14:52:28Z');
   assert.equal(reminderDue(issue, baseTimeline, assignee, activity, before, 'mfcp-progress[bot]'), false);
   assert.equal(reminderDue(issue, baseTimeline, assignee, activity, due, 'mfcp-progress[bot]'), true);
-  const receipt = {lastPatrolAt: activity.assignment.created_at};
-  assert.equal(patrolDue(receipt, before), false);
-  assert.equal(patrolDue(receipt, due), true);
-  assert.throws(() => patrolDue(receipt, new Date(issue.created_at)), /future/);
 
+  // Patrol receipt deduplicates by Beijing ISO week so a delayed Tuesday run never skips next Tuesday.
+  const tuesdayLate = {lastPatrolAt: '2026-11-17T06:00:00Z'};
+  assert.equal(patrolDue(tuesdayLate, new Date('2026-11-18T02:17:00Z')), false);
+  assert.equal(patrolDue(tuesdayLate, new Date('2026-11-24T02:17:00Z')), true);
+  assert.throws(() => patrolDue(tuesdayLate, new Date('2026-11-16T00:00:00Z')), /future/);
+
+  // First reminder posted on Week 1 Tuesday (delayed 4 hours); Week 2 Tuesday on time still reminds.
   const marker = reminderMarker(issue, assignee, activity.assignment);
   const oneReminder = [
     ...baseTimeline,
-    {id: 1, event: 'commented', created_at: '2026-11-15T15:00:00Z', user: {login: 'mfcp-progress[bot]', type: 'Bot'}, body: marker},
+    {id: 1, event: 'commented', created_at: '2026-11-17T06:17:00Z', user: {login: 'mfcp-progress[bot]', type: 'Bot'}, body: marker},
   ];
-  assert.equal(releaseDue(issue, oneReminder, assignee, activity, activity.lastActivity, new Date('2026-11-22T15:00:00Z'), 'mfcp-progress[bot]'), false);
-  assert.equal(reminderDue(issue, oneReminder, assignee, activity, new Date('2026-11-22T15:00:00Z'), 'mfcp-progress[bot]'), true);
+  assert.equal(releaseDue(issue, oneReminder, assignee, activity, activity.lastActivity, new Date('2026-11-21T02:17:00Z'), 'mfcp-progress[bot]'), false);
+  assert.equal(reminderDue(issue, oneReminder, assignee, activity, new Date('2026-11-24T02:17:00Z'), 'mfcp-progress[bot]'), true);
 
+  // After the second Tuesday reminder, Tuesday stops reminding and Saturday (4 days later) triggers release.
   const twoReminders = [
     ...oneReminder,
-    {id: 2, event: 'commented', created_at: '2026-11-22T15:00:00Z', user: {login: 'mfcp-progress[bot]', type: 'Bot'}, body: marker},
+    {id: 2, event: 'commented', created_at: '2026-11-24T02:17:00Z', user: {login: 'mfcp-progress[bot]', type: 'Bot'}, body: marker},
   ];
-  assert.equal(releaseDue(issue, twoReminders, assignee, activity, activity.lastActivity, new Date('2026-11-29T14:59:59Z'), 'mfcp-progress[bot]'), false);
-  assert.equal(releaseDue(issue, twoReminders, assignee, activity, activity.lastActivity, new Date('2026-11-29T15:00:00Z'), 'mfcp-progress[bot]'), true);
+  assert.equal(reminderDue(issue, twoReminders, assignee, activity, new Date('2026-12-01T02:17:00Z'), 'mfcp-progress[bot]'), false);
+  assert.equal(releaseDue(issue, twoReminders, assignee, activity, activity.lastActivity, new Date('2026-11-26T02:17:00Z'), 'mfcp-progress[bot]'), false);
+  assert.equal(releaseDue(issue, twoReminders, assignee, activity, activity.lastActivity, new Date('2026-11-28T02:17:00Z'), 'mfcp-progress[bot]'), true);
 
   // A follow-up comment after the second reminder resets the missed check-in count.
-  assert.equal(releaseDue(issue, twoReminders, assignee, activity, '2026-11-25T10:00:00Z', new Date('2026-11-29T15:00:00Z'), 'mfcp-progress[bot]'), false);
-  assert.equal(reminderDue(issue, twoReminders, assignee, {...activity, lastActivity: '2026-11-25T10:00:00Z'}, new Date('2026-11-29T15:00:00Z'), 'mfcp-progress[bot]'), false);
+  assert.equal(releaseDue(issue, twoReminders, assignee, activity, '2026-11-26T10:00:00Z', new Date('2026-11-28T02:17:00Z'), 'mfcp-progress[bot]'), false);
+  assert.equal(reminderDue(issue, twoReminders, assignee, {...activity, lastActivity: '2026-11-26T10:00:00Z'}, new Date('2026-12-01T02:17:00Z'), 'mfcp-progress[bot]'), false);
+
+  assert.equal(resolveMode(['--mode', 'remind', '--write']), 'remind');
+  assert.equal(resolveMode(['--mode=enforce']), 'enforce');
+  assert.equal(resolveMode(['--cleanup-only']), 'cleanup');
+  assert.throws(() => resolveMode(['--mode', 'unknown']), /Invalid mode/);
 });
 
 test('patrol reminder and release comments use bilingual Chinese-first text and preserve tracking markers', () => {
@@ -65,12 +76,12 @@ test('patrol reminder and release comments use bilingual Chinese-first text and 
   const activity = claimActivity(issue, timeline, assignee);
   const reminder = reminderNotice(issue, assignee, activity.assignment);
   assert.ok(reminder.startsWith(`${reminderMarker(issue, assignee, activity.assignment)}\n@${assignee.login}，`));
-  assert.match(reminder, /每 7 天巡检一次/);
-  assert.match(reminder, /every 7 days/);
-  assert.match(reminder, /2 consecutive check-ins/);
-  assert.ok(reminder.indexOf('每 7 天巡检一次') < reminder.indexOf('every 7 days'));
-  const zhAutoDelete = reminder.indexOf('24 小时后自动清除');
-  const enAutoDelete = reminder.indexOf('automatically deleted 24 hours after posting');
+  assert.match(reminder, /每周二巡检进展、每周六执行超期释放/);
+  assert.match(reminder, /checks in on Tuesdays and handles overdue releases on Saturdays/);
+  assert.match(reminder, /2 consecutive weekly check-ins/);
+  assert.ok(reminder.indexOf('每周二巡检进展') < reminder.indexOf('checks in on Tuesdays'));
+  const zhAutoDelete = reminder.indexOf('每周六自动清除');
+  const enAutoDelete = reminder.indexOf('automatically deleted on Saturday');
   assert.ok(zhAutoDelete > 0 && enAutoDelete > zhAutoDelete);
 
   const releasedAll = releaseNotice(issue, [assignee], true, new Date('2026-12-03T02:00:00Z'));
@@ -85,7 +96,7 @@ test('patrol reminder and release comments use bilingual Chinese-first text and 
   assert.match(releasedPartial, /Other assignments on this task remain active/);
 });
 
-test('expired progress reminders are deleted after 24 hours while preserving missed check-in counts', async () => {
+test('Saturday cleanup deletes both progress and meeting reminders while preserving missed check-in counts', async () => {
   const {issue, timeline} = evidence.i2c;
   const assignee = issue.assignees[0];
   const baseTimeline = timeline.filter(event => event.event === 'assigned');
@@ -98,21 +109,21 @@ test('expired progress reminders are deleted after 24 hours while preserving mis
   const comments = [
     {
       id: 501,
-      created_at: '2026-11-15T15:00:00Z',
+      created_at: '2026-11-17T02:17:00Z',
       user: {login: 'mfcp-progress[bot]', type: 'Bot'},
       body: `${marker}\nfirst check-in`,
     },
     {
       id: 502,
-      created_at: '2026-11-22T15:00:00Z',
+      created_at: '2026-11-24T02:17:00Z',
       user: {login: 'mfcp-progress[bot]', type: 'Bot'},
       body: `${marker}\nsecond check-in`,
     },
     {
       id: 503,
-      created_at: '2026-11-23T14:59:59Z',
+      created_at: '2026-11-26T06:37:00Z',
       user: {login: 'mfcp-progress[bot]', type: 'Bot'},
-      body: `${marker}\nwithin 24h window`,
+      body: `${meetingReminderMarker(issue.number, '2026-W48')}\nmeeting reminder`,
     },
     {
       id: 504,
@@ -127,12 +138,11 @@ test('expired progress reminders are deleted after 24 hours while preserving mis
       body: `${marker}\nhuman quote stays`,
     },
   ];
-  const cleanupNow = new Date('2026-11-23T15:00:00Z');
-  assert.equal(isExpiredReminderComment(comments[0], cleanupNow, 'mfcp-progress[bot]'), true);
-  assert.equal(isExpiredReminderComment(comments[1], cleanupNow, 'mfcp-progress[bot]'), true);
-  assert.equal(isExpiredReminderComment(comments[2], cleanupNow, 'mfcp-progress[bot]'), false);
-  assert.equal(isExpiredReminderComment(comments[3], cleanupNow, 'mfcp-progress[bot]'), false);
-  assert.equal(isExpiredReminderComment(comments[4], cleanupNow, 'mfcp-progress[bot]'), false);
+  assert.equal(isCleanupTargetComment(comments[0], 'mfcp-progress[bot]'), true);
+  assert.equal(isCleanupTargetComment(comments[1], 'mfcp-progress[bot]'), true);
+  assert.equal(isCleanupTargetComment(comments[2], 'mfcp-progress[bot]'), true);
+  assert.equal(isCleanupTargetComment(comments[3], 'mfcp-progress[bot]'), false);
+  assert.equal(isCleanupTargetComment(comments[4], 'mfcp-progress[bot]'), false);
 
   const client = {
     root: 'repos/missionhub-oss/mfcp',
@@ -148,29 +158,28 @@ test('expired progress reminders are deleted after 24 hours while preserving mis
   };
 
   const state = {version: 1, reminders: {}};
-  const summary = await cleanupExpiredReminders(client, {
+  const summary = await cleanupReminderComments(client, {
     write: true,
-    now: cleanupNow,
     botLogin: 'mfcp-progress[bot]',
     state,
     delayMs: 500,
     wait: async ms => { waits.push(ms); },
   });
-  assert.equal(summary.total, 2);
-  assert.equal(summary.deleted, 2);
+  assert.equal(summary.total, 3);
+  assert.equal(summary.deleted, 3);
   assert.equal(summary.stateChanged, true);
-  assert.deepEqual(waits, [500]);
+  assert.deepEqual(waits, [500, 500]);
   assert.deepEqual(deleted, [
     'repos/missionhub-oss/mfcp/issues/comments/501',
     'repos/missionhub-oss/mfcp/issues/comments/502',
+    'repos/missionhub-oss/mfcp/issues/comments/503',
   ]);
-  assert.deepEqual(state.reminders[key], ['2026-11-15T15:00:00.000Z', '2026-11-22T15:00:00.000Z']);
+  assert.deepEqual(state.reminders[key], ['2026-11-17T02:17:00.000Z', '2026-11-24T02:17:00.000Z']);
 
-  // Even with both reminder comments absent from the timeline, persisted state preserves release timing.
-  assert.equal(releaseDue(issue, baseTimeline, assignee, activity, activity.lastActivity, new Date('2026-11-29T14:59:59Z'), 'mfcp-progress[bot]', state.reminders), false);
-  assert.equal(releaseDue(issue, baseTimeline, assignee, activity, activity.lastActivity, new Date('2026-11-29T15:00:00Z'), 'mfcp-progress[bot]', state.reminders), true);
-  assert.equal(releaseDue(issue, baseTimeline, assignee, activity, '2026-11-25T10:00:00Z', new Date('2026-11-29T15:00:00Z'), 'mfcp-progress[bot]', state.reminders), false);
-  assert.equal(reminderDue(issue, baseTimeline, assignee, {...activity, lastActivity: '2026-11-25T10:00:00Z'}, new Date('2026-11-29T15:00:00Z'), 'mfcp-progress[bot]', state.reminders), false);
+  // Even with both reminder comments deleted before Saturday enforcement, persisted state triggers Saturday release.
+  assert.equal(releaseDue(issue, baseTimeline, assignee, activity, activity.lastActivity, new Date('2026-11-26T02:17:00Z'), 'mfcp-progress[bot]', state.reminders), false);
+  assert.equal(releaseDue(issue, baseTimeline, assignee, activity, activity.lastActivity, new Date('2026-11-28T02:17:00Z'), 'mfcp-progress[bot]', state.reminders), true);
+  assert.equal(releaseDue(issue, baseTimeline, assignee, activity, '2026-11-26T10:00:00Z', new Date('2026-11-28T02:17:00Z'), 'mfcp-progress[bot]', state.reminders), false);
 
   assert.equal(pruneReminderHistory(state, new Set([999999])), true);
   assert.deepEqual(state.reminders, {});

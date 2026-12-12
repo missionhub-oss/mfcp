@@ -77,8 +77,8 @@ export function formatMeetingReminder(issue, assignees, weekKey) {
     `Find the schedule and links on the [MFCP Progress & Q&A Sync](${MEETINGS_URL}) page.\n\n` +
     `PS：也可以直接加入 ${communityLinksMarkdownZh()}，随时同步进度与交流问题。\n` +
     `P.S. You can also join the ${communityLinksMarkdownEn()} directly to share updates and discuss questions anytime.\n\n` +
-    '注：为避免评论区堆积，本提醒回复将在每周五 20:00（北京时间）自动清除。\n' +
-    'Note: To keep this issue thread tidy, this reminder will be automatically deleted on Friday at 20:00 (UTC+8).';
+    '注：为避免评论区堆积，本提醒回复将在每周六自动清除。\n' +
+    'Note: To keep this issue thread tidy, this reminder will be automatically deleted on Saturday.';
 }
 
 export function isMeetingReminderComment(comment, botLogin) {
