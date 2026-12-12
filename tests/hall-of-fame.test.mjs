@@ -11,9 +11,11 @@ test('hall of fame Markdown loads tagged ambassadors', async () => {
   assert.equal(yiqiao.name.en, 'Yiqiao Wang');
   assert.deepEqual(yiqiao.tags, ['open-source']);
   assert.equal(yiqiao.avatar, 'assets/ambassadors/yiqiao-wang.jpg');
-  assert.equal(yiqiao.github, undefined);
+  assert.equal(yiqiao.github, 'eusteuc');
   assert.equal(yiqiao.zhihu, undefined);
-  assert.throws(() => validateHallOfFame({entries: [{...yiqiao, avatar: undefined}]}), /local portrait/);
+  const portraitOnly = {...yiqiao, github: undefined};
+  assert.doesNotThrow(() => validateHallOfFame({entries: [portraitOnly]}));
+  assert.throws(() => validateHallOfFame({entries: [{...portraitOnly, avatar: undefined}]}), /local portrait/);
   assert.equal(entries[0].github, 'hongquan-prog');
   assert.equal(entries[0].name.zh, '李洪全');
   assert.equal(entries[0].name.en, 'Hongquan Li');

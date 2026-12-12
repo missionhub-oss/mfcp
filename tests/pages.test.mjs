@@ -79,7 +79,9 @@ test('trusted site rendering publishes real records from a separate data directo
     assert.equal(leaderboardPage('#leaderboard').hasClass('is-active'), true);
     assert.equal(leaderboardPage('.hall-tab[aria-selected="true"]').text().trim(), '排行榜');
     assert.equal(leaderboardPage('.ambassador-card').length, 6);
-    assert.equal(leaderboardPage('.ambassador-card').eq(1).find('a, .ambassador-handle').length, 0);
+    const yiqiao = leaderboardPage('.ambassador-card').eq(1);
+    assert.equal(yiqiao.find('.ambassador-handle').text(), '@eusteuc');
+    assert.equal(yiqiao.find('h2 a').attr('href'), 'https://github.com/eusteuc');
     assert.deepEqual(leaderboardPage('.ambassador-photo').map((_, element) => leaderboardPage(element).attr('src')).get(),
       ['../assets/ambassadors/hongquan-prog.jpg', '../assets/ambassadors/yiqiao-wang.jpg', '../assets/ambassadors/luojia65.jpg', '../assets/ambassadors/kunyuanxu-star.jpg', '../assets/ambassadors/lianux-mm.jpg',
         '../assets/ambassadors/IxaKylin.jpg']);
@@ -88,7 +90,7 @@ test('trusted site rendering publishes real records from a separate data directo
     assert.deepEqual(leaderboardPage('.ambassador-tag').map((_, element) => leaderboardPage(element).text().trim()).get(),
       ['开源大使', '开源大使', '开源大使', '宣传大使', '开源大使', '宣传大使']);
     assert.deepEqual(leaderboardPage('.ambassador-media').map((_, element) => leaderboardPage(element).attr('href')).get(),
-      ['https://github.com/hongquan-prog', 'https://github.com/luojia65', 'https://www.zhihu.com/people/luojia-14-40', 'https://github.com/kunyuanxu-star',
+      ['https://github.com/hongquan-prog', 'https://github.com/eusteuc', 'https://github.com/luojia65', 'https://www.zhihu.com/people/luojia-14-40', 'https://github.com/kunyuanxu-star',
         'https://github.com/lianux-mm', 'https://github.com/IxaKylin']);
     assert.equal(leaderboardPage('.hall-empty').length, 0);
     assert.equal(leaderboardPage('.hall-apply').text().trim(), '申请成为大使 ↗');
