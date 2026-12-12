@@ -47,7 +47,7 @@ jobs:
           repositories: ${{ github.event.repository.name }}
           permission-issues: write
       - name: Post weekly meeting reminders on active tasks
-        if: !(github.event_name == 'workflow_dispatch' && inputs.mode == 'cleanup')
+        if: github.event_name != 'workflow_dispatch' || inputs.mode != 'cleanup'
         run: node scripts/meeting-reminders.mjs ${{ inputs.dry_run && '' || '--write' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
