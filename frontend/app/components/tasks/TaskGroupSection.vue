@@ -22,7 +22,7 @@ Usage:
             target="_blank"
             rel="noopener noreferrer"
             @click="onOpenGroup"
-          >{{ group.displayTitle }}</a>
+          >{{ group.titleI18n ? localized(group.titleI18n) : group.displayTitle }}</a>
         </h3>
 
         <p v-if="group.summary" class="task-group__summary">{{ group.summary }}</p>

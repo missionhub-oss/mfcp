@@ -108,7 +108,7 @@ Usage: <ProjectRoadmap :roadmap="roadmap" :blogs="blogs" />
           <ul class="roadmap-groups__list">
             <li v-for="group in activeGroups" :key="group.number" class="roadmap-groups__item">
               <NuxtLink :to="`/tasks/?group=${group.number}`" class="roadmap-groups__link">
-                <span class="roadmap-groups__title">#{{ group.number }} {{ group.displayTitle }}</span>
+                <span class="roadmap-groups__title">#{{ group.number }} {{ group.titleI18n ? localized(group.titleI18n) : group.displayTitle }}</span>
                 <span class="roadmap-groups__meta">
                   <Tag variant="outline" size="sm" numeric>{{ group.stats.completed }}/{{ group.stats.total }}</Tag>
                   <Tag v-if="group.stats.ready > 0" variant="accent" size="sm" numeric>

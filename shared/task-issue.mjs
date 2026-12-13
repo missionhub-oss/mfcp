@@ -299,6 +299,19 @@ export function cleanTaskTitle(title, number) {
   return title.replace(/^\[task\]\s*/i, '').trim() || title;
 }
 
+// Extract optional Chinese title from "### Chinese title" section in a Group Issue body.
+export function extractGroupChineseTitle(body) {
+  if (!body) return '';
+  const section = extractSection(body, /^chinese\s+title\b|中文标题/i);
+  if (!section) return '';
+  const firstLine = section
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .split('\n')
+    .map(line => stripMarkdown(line).trim())
+    .find(line => line && line !== '_No response_' && line !== 'TBD');
+  return firstLine ? firstLine.replace(/^\[group\]\s*/i, '').trim() : '';
+}
+
 // 去掉 Group Issue 标题上的 [group] 前缀
 export function cleanGroupTitle(title, number) {
   if (!title) return `Group #${number}`;
@@ -379,6 +392,7 @@ export function parseTaskIssue(issue, {
     objectives: extractObjectives(issue.body ?? ''),
     groupNumber: typeof issue.parent_number === 'number' ? issue.parent_number : null,
     groupTitle: null,
+    groupTitleI18n: null,
     groupOrder: null,
     blockedBy: [],
     blocking: [],
@@ -419,10 +433,14 @@ export function parseGroupIssue(issue, {
     url: issue.user.html_url || (issue.user.login ? `https://github.com/${issue.user.login}` : repositoryUrl),
   } : null;
 
+  const displayTitle = cleanGroupTitle(issue.title, issue.number);
+  const titleZh = extractGroupChineseTitle(issue.body ?? '') || displayTitle;
+
   return {
     number: issue.number,
     title: issue.title ?? `Group #${issue.number}`,
-    displayTitle: cleanGroupTitle(issue.title, issue.number),
+    displayTitle,
+    titleI18n: {zh: titleZh, en: displayTitle},
     url,
     state: issue.state,
     year,

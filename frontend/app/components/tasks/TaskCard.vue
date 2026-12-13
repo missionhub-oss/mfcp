@@ -43,7 +43,7 @@ Usage:
           size="sm"
           :data-quick-group="task.groupNumber"
           :selected="groupFilter === String(task.groupNumber)"
-        >#{{ task.groupNumber }} {{ task.groupTitle }}</FilterChip>
+        >#{{ task.groupNumber }} {{ task.groupTitleI18n ? localized(task.groupTitleI18n) : task.groupTitle }}</FilterChip>
         <FilterChip
           v-for="project in task.projects"
           :key="project"

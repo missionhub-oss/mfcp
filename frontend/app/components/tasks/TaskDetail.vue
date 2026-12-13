@@ -32,7 +32,7 @@ Usage:
         <PanelRows id="task-detail-meta">
           <PanelRow v-if="activeTask.groupNumber" :label="localized(taskCopy.groupLabel)">
             <button type="button" class="task-detail__rel-link" @click="emit('openGroup', activeTask.groupNumber)">
-              #{{ activeTask.groupNumber }} {{ activeTask.groupTitle }}
+              #{{ activeTask.groupNumber }} {{ activeTask.groupTitleI18n ? localized(activeTask.groupTitleI18n) : activeTask.groupTitle }}
             </button>
           </PanelRow>
           <PanelRow v-if="activeTask.blockedBy?.length" :label="localized(taskCopy.blockedByLabel)">

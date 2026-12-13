@@ -10,11 +10,11 @@ Usage:
     id="task-group-detail-dialog"
     size="md"
     :open="Boolean(activeGroup)"
-    :title="activeGroup?.displayTitle || ''"
+    :title="activeGroupTitle"
     :close-label="t('tasks.detail.close')"
     @update:open="onOpenChange"
   >
-    <template #title><span id="task-group-detail-title">{{ activeGroup?.displayTitle }}</span></template>
+    <template #title><span id="task-group-detail-title">{{ activeGroupTitle }}</span></template>
 
     <template v-if="activeGroup">
       <div class="group-detail__badges">
@@ -122,6 +122,11 @@ const emit = defineEmits<{
 }>();
 
 const {t, localized, formatDate, locale} = useI18n();
+
+const activeGroupTitle = computed(() => {
+  if (!props.activeGroup) return '';
+  return props.activeGroup.titleI18n ? localized(props.activeGroup.titleI18n) : props.activeGroup.displayTitle;
+});
 
 const levelRangeLabel = computed(() => {
   const range = props.activeGroup?.levelRange;

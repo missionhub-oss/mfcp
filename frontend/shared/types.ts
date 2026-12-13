@@ -87,6 +87,7 @@ export interface TaskGroupItem {
   number: number;
   title: string;
   displayTitle: string;
+  titleI18n?: Localized;
   url: string;
   state: 'open' | 'closed';
   year: number | null;
@@ -142,6 +143,7 @@ export interface TaskItem {
   bodyHtml: string;
   groupNumber?: number | null;
   groupTitle?: string | null;
+  groupTitleI18n?: Localized | null;
   groupOrder?: number | null;
   blockedBy?: TaskDependencyRef[];
   blocking?: TaskDependencyRef[];

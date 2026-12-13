@@ -114,7 +114,7 @@ test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and re
     title: '[Group] ROCK 5B platform enablement',
     type: {name: 'Group'},
     labels: [{name: '2026'}],
-    body: '### Background and milestone goal / 背景与专题总目标\n\nPair QEMU modeling with Zephyr drivers.\n\n### Mentor / 导师\n\n@zevorn',
+    body: '### Chinese title\n\nROCK 5B 平台支持\n\n### Background and milestone goal\n\nPair QEMU modeling with Zephyr drivers.\n\n### Mentor\n\n@zevorn',
     sub_issue_numbers: [601, 602],
   };
   const crossQemu = {
@@ -136,7 +136,11 @@ test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and re
   };
   const crossCatalog = buildTaskCatalog([crossGroup, crossQemu, crossZephyr]);
   assert.deepEqual(crossCatalog.groups[0].projects, ['zephyr', 'qemu']);
+  assert.deepEqual(crossCatalog.groups[0].titleI18n, {zh: 'ROCK 5B 平台支持', en: 'ROCK 5B platform enablement'});
+  assert.doesNotMatch(crossCatalog.groups[0].bodyHtml, /Chinese title/);
+  assert.deepEqual(crossCatalog.items.find(item => item.number === 602).groupTitleI18n, {zh: 'ROCK 5B 平台支持', en: 'ROCK 5B platform enablement'});
   assert.equal(crossCatalog.items.find(item => item.number === 602).isBlocked, true);
+  assert.deepEqual(group.titleI18n, {zh: 'QEMU: MusePi Pro platform support', en: 'QEMU: MusePi Pro platform support'});
 
   // Circular dependencies must fail validation cleanly.
   const cyclicA = {...task2, blocked_by: [{number: 503, state: 'open', state_reason: null}]};

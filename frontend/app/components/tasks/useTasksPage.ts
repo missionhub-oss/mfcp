@@ -53,6 +53,7 @@ export interface ProjectFacet {
 export interface GroupFacet {
   number: number;
   title: string;
+  titleI18n?: Localized;
   projects: string[];
   state: 'open' | 'closed';
   count: number;
@@ -100,6 +101,8 @@ function hydrateSearchIndex(items: TaskItem[], projectMap: Map<string, string>):
       item.summary,
       item.groupNumber ? `#${item.groupNumber} ${item.groupNumber}` : '',
       item.groupTitle ?? '',
+      item.groupTitleI18n?.zh ?? '',
+      item.groupTitleI18n?.en ?? '',
       ...(item.projects ?? []).map(id => `${id} ${projectMap.get(id) ?? ''}`),
       ...(item.labels ?? []),
       ...(item.tagDetails ?? []).map(tag => `${tag.id} ${tag.label?.zh ?? ''} ${tag.label?.en ?? ''}`),
@@ -259,6 +262,7 @@ export function useTasksPage(payload: TasksPayload) {
         return {
           number: group.number,
           title: group.displayTitle,
+          titleI18n: group.titleI18n,
           projects: group.projects,
           state: group.state,
           count: list.length,

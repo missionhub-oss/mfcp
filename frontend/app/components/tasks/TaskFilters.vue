@@ -111,7 +111,7 @@ Usage:
               :data-group="String(group.number)"
               :selected="filters.group === String(group.number)"
               @selected-change="emit('selectGroup', String(group.number))"
-            >#{{ group.number }} {{ group.title }} <span class="task-filter-row__count">{{ group.count }}</span></FilterChip>
+            >#{{ group.number }} {{ group.titleI18n ? localized(group.titleI18n) : group.title }} <span class="task-filter-row__count">{{ group.count }}</span></FilterChip>
             <FilterChip
               v-if="(standaloneCount ?? 0) > 0"
               size="sm"
