@@ -24,7 +24,6 @@ Usage:
         <Tag v-else variant="muted">{{ t('tasks.filter.pendingLevel') }}</Tag>
         <Tag v-if="activeTask.year" variant="muted" numeric>{{ activeTask.year }}</Tag>
         <Tag v-for="project in activeTask.projects" :key="project" variant="outline">{{ projectName(project) }}</Tag>
-        <Tag v-for="tag in activeTask.tagDetails" :key="tag.id" variant="muted">{{ localized(tag.label) }}</Tag>
       </div>
 
       <!-- Meta: assignee, mentor, author, dates, discussion count -->

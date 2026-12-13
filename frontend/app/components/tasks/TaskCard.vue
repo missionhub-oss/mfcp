@@ -36,7 +36,7 @@ Usage:
         <a :href="task.url" target="_blank" rel="noopener noreferrer" :data-open-task="task.number">{{ task.displayTitle }}</a>
       </h4>
 
-      <!-- Projects, parent group, and tags: one click returns to the filter bar -->
+      <!-- Projects and parent group: one click returns to the filter bar -->
       <div class="task-entry__chips">
         <FilterChip
           v-if="task.groupNumber && !hideGroupChip"
@@ -51,13 +51,6 @@ Usage:
           :data-quick-project="project"
           :selected="projectFilter === project"
         >{{ projectName(project) }}</FilterChip>
-        <FilterChip
-          v-for="tag in task.tagDetails"
-          :key="tag.id"
-          size="sm"
-          :data-quick-tag="tag.id"
-          :selected="tagFilter === tag.id"
-        >{{ localized(tag.label) }}</FilterChip>
       </div>
 
       <!-- People and dates -->
@@ -213,8 +206,18 @@ const openBlockerLabel = computed(() => {
 
 .task-entry__chips {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   gap: 0.375rem;
+}
+
+.task-entry__chips :deep(.ef-chip) {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+  padding-block: 0.25rem;
 }
 
 .task-entry__meta {
