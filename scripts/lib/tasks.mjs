@@ -2,21 +2,18 @@
 // SPDX-License-Identifier: MIT
 
 /*
-服务端任务目录：把 GitHub Task Issue 解析成任务字段，并把正文渲染成安全的 HTML。
-解析规则在 shared/task-issue.mjs，浏览器实时同步复用同一份，避免两边规则漂移。
-调用示例：
-  import {buildTaskCatalog} from './tasks.mjs'
-  const catalog = buildTaskCatalog(issues, {rules, repositoryUrl, knownUsers})
-  // catalog.items / catalog.stats / catalog.projectStats / catalog.facets
+Server-side task catalog: parses GitHub Task and Group issues into structured records,
+links parent groups and prerequisite dependencies, detects dependency cycles, and sanitizes body HTML.
 */
 
 import {Marked} from 'marked';
 import sanitizeHtml from 'sanitize-html';
-import {isTaskIssue} from './issue-types.mjs';
+import {isGroupIssue, isTaskIssue} from './issue-types.mjs';
 import {projects as knownProjects} from '../../site/content.mjs';
 import {
   TASK_TOPIC_TAGS,
   classifyTaskStatus,
+  cleanGroupTitle,
   cleanTaskTitle,
   extractLevel,
   extractMentors,
@@ -26,12 +23,14 @@ import {
   extractTaskTags,
   extractYear,
   knownProjectIds,
+  parseGroupIssue as parseGroupFields,
   parseTaskIssue as parseTaskFields,
 } from '../../shared/task-issue.mjs';
 
 export {
   TASK_TOPIC_TAGS,
   classifyTaskStatus,
+  cleanGroupTitle,
   cleanTaskTitle,
   extractLevel,
   extractMentors,
@@ -87,15 +86,210 @@ export function parseTaskIssue(issue, {rules, repositoryUrl = 'https://github.co
   return {...fields, bodyHtml: renderTaskBody(issue.body ?? '')};
 }
 
-export function buildTaskCatalog(issues, options = {}) {
-  const seen = new Map();
-  for (const issue of issues) {
-    if (!isTaskIssue(issue)) continue;
-    seen.set(issue.number, issue);
+export function parseGroupIssue(issue, {repositoryUrl = 'https://github.com/missionhub-oss/mfcp', knownUsers = new Map()} = {}) {
+  const fields = parseGroupFields(issue, {repositoryUrl, knownUsers});
+  return {...fields, bodyHtml: renderTaskBody(issue.body ?? '')};
+}
+
+function dependencyStatus(dep, taskByNumber) {
+  const target = taskByNumber.get(dep.number);
+  if (target) return target.status;
+  if (dep.state === 'closed') return dep.state_reason === 'completed' ? 'completed' : 'closed';
+  return 'available';
+}
+
+function dependencyTitle(dep, taskByNumber) {
+  const target = taskByNumber.get(dep.number);
+  if (target) return target.displayTitle;
+  return cleanTaskTitle(dep.title, dep.number);
+}
+
+export function detectDependencyCycle(items) {
+  const blockedMap = new Map(items.map(item => [item.number, (item.blockedBy ?? []).map(dep => dep.number)]));
+  const visitState = new Map(); // 0/undefined = unvisited, 1 = visiting, 2 = done
+  const trail = [];
+
+  function dfs(num) {
+    visitState.set(num, 1);
+    trail.push(num);
+    for (const dep of blockedMap.get(num) ?? []) {
+      if (!blockedMap.has(dep)) continue;
+      const state = visitState.get(dep) ?? 0;
+      if (state === 1) {
+        const start = trail.indexOf(dep);
+        return [...trail.slice(start), dep];
+      }
+      if (state === 0) {
+        const cycle = dfs(dep);
+        if (cycle) return cycle;
+      }
+    }
+    trail.pop();
+    visitState.set(num, 2);
+    return null;
   }
-  const items = [...seen.values()]
-    .map(issue => parseTaskIssue(issue, options))
+
+  for (const item of items) {
+    if ((visitState.get(item.number) ?? 0) === 0) {
+      const cycle = dfs(item.number);
+      if (cycle) return cycle;
+    }
+  }
+  return null;
+}
+
+export function buildTaskCatalog(issues, options = {}) {
+  const seenTasks = new Map();
+  const seenGroups = new Map();
+  for (const issue of issues) {
+    if (isTaskIssue(issue)) seenTasks.set(issue.number, issue);
+    else if (isGroupIssue(issue)) seenGroups.set(issue.number, issue);
+  }
+
+  const rawGroupEntries = [...seenGroups.values()]
+    .map(issue => ({raw: issue, parsed: parseGroupIssue(issue, options)}));
+  const groupByNumber = new Map(rawGroupEntries.map(entry => [entry.parsed.number, entry.parsed]));
+
+  // Map sub-issue membership from parent Groups' ordered subIssueNumbers.
+  const subOrderByTask = new Map();
+  for (const {parsed: group} of rawGroupEntries) {
+    group.subIssueNumbers.forEach((taskNumber, index) => {
+      if (!subOrderByTask.has(taskNumber)) {
+        subOrderByTask.set(taskNumber, {groupNumber: group.number, order: index});
+      }
+    });
+  }
+
+  const rawTaskEntries = [...seenTasks.values()].map(issue => ({
+    raw: issue,
+    parsed: parseTaskIssue(issue, options),
+  }));
+  const taskByNumber = new Map(rawTaskEntries.map(entry => [entry.parsed.number, entry.parsed]));
+
+  // Attach parent Group membership and inherit project tags when a child task omits them.
+  for (const {raw, parsed: task} of rawTaskEntries) {
+    const subPlacement = subOrderByTask.get(task.number);
+    const parentNum = typeof raw.parent_number === 'number' && groupByNumber.has(raw.parent_number)
+      ? raw.parent_number
+      : (subPlacement?.groupNumber ?? null);
+    if (parentNum !== null && groupByNumber.has(parentNum)) {
+      const group = groupByNumber.get(parentNum);
+      task.groupNumber = group.number;
+      task.groupTitle = group.displayTitle;
+      const explicitIdx = group.subIssueNumbers.indexOf(task.number);
+      task.groupOrder = explicitIdx >= 0 ? explicitIdx : null;
+      if (!task.projects.length && group.projects.length) {
+        task.projects = [...group.projects];
+      }
+    } else {
+      task.groupNumber = null;
+      task.groupTitle = null;
+      task.groupOrder = null;
+    }
+  }
+
+  // Merge forward blocked_by and reverse blocking edges so relations stay symmetric.
+  const blockedBySets = new Map(rawTaskEntries.map(({parsed}) => [parsed.number, new Map()]));
+  const blockingSets = new Map(rawTaskEntries.map(({parsed}) => [parsed.number, new Map()]));
+
+  for (const {raw, parsed: task} of rawTaskEntries) {
+    for (const dep of raw.blocked_by ?? []) {
+      if (!dep || typeof dep.number !== 'number' || dep.number === task.number) continue;
+      blockedBySets.get(task.number).set(dep.number, dep);
+      if (blockingSets.has(dep.number)) {
+        blockingSets.get(dep.number).set(task.number, {
+          number: task.number,
+          title: task.displayTitle,
+          state: task.state,
+          state_reason: task.stateReason,
+        });
+      }
+    }
+    for (const target of raw.blocking ?? []) {
+      if (!target || typeof target.number !== 'number' || target.number === task.number) continue;
+      blockingSets.get(task.number).set(target.number, target);
+      if (blockedBySets.has(target.number)) {
+        blockedBySets.get(target.number).set(task.number, {
+          number: task.number,
+          title: task.displayTitle,
+          state: task.state,
+          state_reason: task.stateReason,
+        });
+      }
+    }
+  }
+
+  for (const {parsed: task} of rawTaskEntries) {
+    const blockedBy = [...blockedBySets.get(task.number).values()]
+      .map(dep => ({
+        number: dep.number,
+        title: dependencyTitle(dep, taskByNumber),
+        status: dependencyStatus(dep, taskByNumber),
+      }))
+      .sort((a, b) => a.number - b.number);
+
+    const blocking = [...blockingSets.get(task.number).values()]
+      .map(target => ({
+        number: target.number,
+        title: dependencyTitle(target, taskByNumber),
+        status: dependencyStatus(target, taskByNumber),
+      }))
+      .sort((a, b) => a.number - b.number);
+
+    task.blockedBy = blockedBy;
+    task.blocking = blocking;
+    task.isBlocked = task.status === 'available' && blockedBy.some(dep => dep.status !== 'completed');
+  }
+
+  const items = rawTaskEntries
+    .map(entry => entry.parsed)
     .sort((a, b) => b.number - a.number);
+
+  const cycle = detectDependencyCycle(items);
+  if (cycle) {
+    throw new Error(`Circular task dependency detected: ${cycle.map(n => `#${n}`).join(' -> ')}`);
+  }
+
+  // Finalize Group summaries with ordered child taskNumbers, level ranges, and progress stats.
+  const groups = rawGroupEntries
+    .map(({parsed: group}) => {
+      const childTasks = items.filter(task => task.groupNumber === group.number);
+      const orderIndex = new Map(group.subIssueNumbers.map((num, idx) => [num, idx]));
+      childTasks.sort((a, b) => {
+        const ai = orderIndex.has(a.number) ? orderIndex.get(a.number) : Number.MAX_SAFE_INTEGER;
+        const bi = orderIndex.has(b.number) ? orderIndex.get(b.number) : Number.MAX_SAFE_INTEGER;
+        return ai - bi || a.number - b.number;
+      });
+
+      const taskNumbers = childTasks.map(task => task.number);
+      const childLevels = childTasks.map(task => task.level).filter(level => level !== null);
+      const levelRange = childLevels.length ? [Math.min(...childLevels), Math.max(...childLevels)] : null;
+      const derivedProjects = group.projects.length
+        ? group.projects
+        : knownProjectIds.filter(id => childTasks.some(task => task.projects.includes(id)));
+
+      const groupStats = {
+        total: childTasks.length,
+        ready: childTasks.filter(task => task.status === 'available' && !task.isBlocked).length,
+        blocked: childTasks.filter(task => task.status === 'available' && task.isBlocked).length,
+        claimed: childTasks.filter(task => task.status === 'claimed').length,
+        completed: childTasks.filter(task => task.status === 'completed').length,
+        closed: childTasks.filter(task => task.status === 'closed').length,
+      };
+
+      const {subIssueNumbers: _drop, ...rest} = group;
+      return {
+        ...rest,
+        projects: derivedProjects,
+        taskNumbers,
+        levelRange,
+        stats: groupStats,
+      };
+    })
+    .sort((a, b) => {
+      if (a.state !== b.state) return a.state === 'open' ? -1 : 1;
+      return b.number - a.number;
+    });
 
   const stats = {
     total: items.length,
@@ -131,6 +325,7 @@ export function buildTaskCatalog(issues, options = {}) {
 
   return {
     items,
+    groups,
     stats,
     projectStats,
     facets: {

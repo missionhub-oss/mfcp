@@ -1,0 +1,62 @@
+name: Task group / 任务专题大单
+description: Group related multi-stage tasks and dependencies under a project / 在项目下组织多阶段关联任务与前置依赖
+title: "[Group] "
+labels: ["2026"]
+type: Group
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A Group issue organizes a multi-stage or L3/L4 topic under a project. Attach executable child tasks via GitHub Sub-issues and record prerequisites via Issue Dependencies (Blocked by / Blocking).
+        Group 专题大单用于在项目下统筹多阶段或 L3/L4 复杂专题。请通过 GitHub Sub-issues 挂载可执行子任务（type: Task），并通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖。
+        Group issues are not claimed or settled for XP directly; each child Task is claimed, reviewed and settled independently.
+        Group 本身不开放认领也不单独结算经验值；所有子任务均作为独立 Task 分别认领、验收与结算。
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project / 实践项目
+      description: Select the project(s) this group belongs to / 选择本专题所属的实践项目
+      multiple: true
+      options:
+        - Zephyr
+        - Linux
+        - Yocto Project
+        - Humanize
+        - QEMU
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: Background and milestone goal / 背景与专题总目标
+      description: Explain the end-to-end milestone, upstream context and why work is grouped here / 说明端到端目标、上游背景以及需要以专题统筹推进的原因
+    validations:
+      required: true
+  - type: textarea
+    id: architecture
+    attributes:
+      label: Architecture and scope boundaries / 整体架构与范围边界
+      description: Shared design constraints, interfaces, target hardware/platform and explicit non-goals / 共享设计约束、接口约定、目标平台以及明确不包含的范围
+    validations:
+      required: true
+  - type: textarea
+    id: breakdown
+    attributes:
+      label: Stage breakdown and dependencies / 阶段拆解与前置依赖说明
+      description: Outline stages and prerequisite ordering; link child Tasks via Sub-issues and Blocked by / 说明各阶段划分与先后依赖，后续通过 Sub-issues 和 Blocked by 关联具体子任务
+    validations:
+      required: true
+  - type: input
+    id: mentor
+    attributes:
+      label: Mentor / 导师
+      description: Lead mentor(s) coordinating this group (use @username) / 统筹本专题的主导导师（填写 @username）
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References / 参考资料
+      description: Upstream tracking issues, TRM, specs, design docs and community links / 上游追踪 Issue、技术参考手册、规范与社区会议链接
+      value: |
+        - 可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见 [MissionHub 社区会议页面](https://missionhub-oss.github.io/website/meetings/)。

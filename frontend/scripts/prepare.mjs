@@ -108,6 +108,7 @@ const tasksData = {
   rulesPoints: program.rules.points,
   stats: program.taskCatalog.stats,
   facets: program.taskCatalog.facets,
+  groups: program.taskCatalog.groups ?? [],
   items: program.taskCatalog.items,
 };
 // The static site has no runtime API; shared data is written as JSON and read directly by useSiteMeta

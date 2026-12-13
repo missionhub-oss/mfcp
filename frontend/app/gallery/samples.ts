@@ -10,7 +10,7 @@ Usage:
   props: {person: sampleParticipant, projects: sampleProjectItems}
 */
 
-import type {Participant, TaskItem, TaskTag} from '~~/shared/types';
+import type {Participant, TaskGroupItem, TaskItem, TaskTag} from '~~/shared/types';
 import type {MyTasks} from '~/composables/useAccount';
 import type {
   MyTaskCounts,
@@ -82,6 +82,14 @@ export const sampleTasks: TaskItem[] = [
       '建立可复现的性能剖析基线',
       '完成至少两项 OS 或算子层面的优化',
     ],
+    groupNumber: 500,
+    groupTitle: 'Zephyr: llm-on-zephyr on RK3588',
+    groupOrder: 1,
+    blockedBy: [
+      {number: 406, title: 'Zephyr: add RK3588 hardware CPU support to llm-on-zephyr', status: 'claimed'},
+    ],
+    blocking: [],
+    isBlocked: true,
     bodyHtml: '<h3>Project / 实践项目</h3><p>Zephyr</p><p>围绕 OS 运行时和模型算子两条主线做性能优化，并提交可复现的基准报告。</p>',
   },
   {
@@ -106,6 +114,14 @@ export const sampleTasks: TaskItem[] = [
     mentorDetails: [person(62325246, 'zevorn')],
     author: person(62325246, 'zevorn'),
     comments: 1,
+    groupNumber: 500,
+    groupTitle: 'Zephyr: llm-on-zephyr on RK3588',
+    groupOrder: 0,
+    blockedBy: [],
+    blocking: [
+      {number: 410, title: 'Zephyr: optimize OS runtime and model operator performance', status: 'available'},
+    ],
+    isBlocked: false,
     summary: '在真实 RK3588 硬件上让 Qwen3-0.6B 推理引擎稳定运行。',
     bodyHtml: '<h3>Project / 实践项目</h3><p>Zephyr</p><p>新增 RK3588 板级配置、内存布局和异构八核调度，完成真机基准验证。</p>',
   },
@@ -236,15 +252,43 @@ export const sampleTagFacets: TagFacet[] = [
   {id: 'web-remote', label: {zh: '界面与远程', en: 'Web & Remote'}, count: 1},
 ];
 
+export const sampleTaskGroups: TaskGroupItem[] = [
+  {
+    number: 500,
+    title: '[Group] Zephyr: llm-on-zephyr on RK3588',
+    displayTitle: 'Zephyr: llm-on-zephyr on RK3588',
+    url: 'https://github.com/missionhub-oss/mfcp/issues/500',
+    state: 'open',
+    year: 2026,
+    projects: ['zephyr'],
+    labels: ['project/zephyr', '2026'],
+    mentors: ['zevorn'],
+    mentorDetails: [person(62325246, 'zevorn')],
+    author: person(62325246, 'zevorn'),
+    comments: 2,
+    createdAt: '2026-11-18T08:00:00Z',
+    updatedAt: '2026-11-28T10:00:00Z',
+    closedAt: null,
+    summary: '分阶段推进 llm-on-zephyr 在 RK3588 真机上的板级支持与性能优化。',
+    bodyHtml: '<h3>背景与专题总目标</h3><p>串联 RK3588 硬件支持与推理算子性能优化两个阶段。</p>',
+    taskNumbers: [406, 410],
+    levelRange: [3, 3],
+    stats: {total: 2, ready: 0, blocked: 1, claimed: 1, completed: 0, closed: 0},
+  },
+];
+
 export const sampleFilters: TaskFilterState = {
   status: 'all',
   project: 'all',
+  group: 'all',
   level: 'all',
   tag: 'all',
   label: '',
   year: 'all',
   sort: 'newest',
   mine: 'all',
+  readyOnly: false,
+  view: 'auto',
   q: '',
   page: 1,
 };   // default filters: all tasks, newest task number first
@@ -259,6 +303,7 @@ export const sampleTasksPayload: TasksPayload = {
     projects: sampleProjects,
     tags: sampleTagFacets.map(({id, label, count}) => ({id, label, count})),
   },
+  groups: sampleTaskGroups,
   items: sampleTasks,
 };
 

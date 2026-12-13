@@ -63,6 +63,13 @@ Usage:
               :selected="filters.status === option.key"
               @selected-change="emit('selectStatus', option.key)"
             >{{ option.label }} <span class="task-filter-row__count">{{ option.count }}</span></FilterChip>
+            <FilterChip
+              v-if="hasBlockedTasks || filters.readyOnly"
+              size="sm"
+              data-ready-only="true"
+              :selected="filters.readyOnly"
+              @selected-change="emit('toggleReadyOnly')"
+            >{{ localized(taskCopy.readyOnly) }}</FilterChip>
           </div>
         </div>
 
@@ -84,6 +91,34 @@ Usage:
               :selected="filters.project === project.id"
               @selected-change="emit('selectProject', project.id)"
             >{{ project.name }} <span class="task-filter-row__count" :data-project-count="project.id">{{ projectCounts[project.id] ?? 0 }}</span></FilterChip>
+          </div>
+        </div>
+
+        <!-- Groups: shown whenever the active scope contains Group issues -->
+        <div v-if="groupFacets?.length" class="task-filter-row">
+          <span id="group-filter-label" class="task-filter-row__label">{{ localized(taskCopy.groupLabel) }}</span>
+          <div id="group-filter-group" class="task-filter-row__chips" role="group" :aria-labelledby="'group-filter-label'">
+            <FilterChip
+              size="sm"
+              data-group="all"
+              :selected="filters.group === 'all'"
+              @selected-change="emit('selectGroup', 'all')"
+            >{{ localized(taskCopy.allGroups) }}</FilterChip>
+            <FilterChip
+              v-for="group in groupFacets"
+              :key="group.number"
+              size="sm"
+              :data-group="String(group.number)"
+              :selected="filters.group === String(group.number)"
+              @selected-change="emit('selectGroup', String(group.number))"
+            >#{{ group.number }} {{ group.title }} <span class="task-filter-row__count">{{ group.count }}</span></FilterChip>
+            <FilterChip
+              v-if="(standaloneCount ?? 0) > 0"
+              size="sm"
+              data-group="standalone"
+              :selected="filters.group === 'standalone'"
+              @selected-change="emit('selectGroup', 'standalone')"
+            >{{ localized(taskCopy.standaloneGroup) }} <span class="task-filter-row__count">{{ standaloneCount }}</span></FilterChip>
           </div>
         </div>
 
@@ -136,7 +171,7 @@ Usage:
           </div>
         </div>
 
-        <!-- Result count and reset entry -->
+        <!-- Result count, view toggle and reset entry -->
         <div class="task-filter-meta">
           <p role="status" aria-live="polite">
             {{ t('tasks.filter.showing') }}
@@ -145,13 +180,29 @@ Usage:
             <span id="tasks-total-count">{{ totalCount }}</span>
             {{ t('tasks.filter.unit') }}
           </p>
-          <Button
-            v-if="hasFilters"
-            id="tasks-reset-filters"
-            variant="text"
-            size="sm"
-            @click="emit('reset')"
-          >{{ t('tasks.filter.reset') }}</Button>
+          <div class="task-filter-meta__actions">
+            <div v-if="hasGroups" class="task-filter-view" role="group" :aria-label="localized(taskCopy.groupLabel)">
+              <FilterChip
+                size="sm"
+                data-view-mode="groups"
+                :selected="effectiveView === 'groups'"
+                @selected-change="emit('setView', 'groups')"
+              >{{ localized(taskCopy.viewGroups) }}</FilterChip>
+              <FilterChip
+                size="sm"
+                data-view-mode="flat"
+                :selected="effectiveView === 'flat'"
+                @selected-change="emit('setView', 'flat')"
+              >{{ localized(taskCopy.viewFlat) }}</FilterChip>
+            </div>
+            <Button
+              v-if="hasFilters"
+              id="tasks-reset-filters"
+              variant="text"
+              size="sm"
+              @click="emit('reset')"
+            >{{ t('tasks.filter.reset') }}</Button>
+          </div>
         </div>
       </PanelBody>
     </Panel>
@@ -178,7 +229,7 @@ Usage:
 import {computed} from 'vue';
 import {NuxtLink} from '#components';
 import {Alert, Button, Field, FilterChip, Input, Panel, PanelBody, PanelHeader, Select, Tag, Crosshair, type SelectOption} from 'endfield-ui';
-import type {ProjectFacet, TagFacet, TaskFilterState} from './useTasksPage';
+import type {GroupFacet, ProjectFacet, TagFacet, TaskFilterState} from './useTasksPage';
 import {taskCopy} from './tasks-copy';
 
 const props = defineProps<{
@@ -188,6 +239,11 @@ const props = defineProps<{
   projects: ProjectFacet[];
   levels: number[];
   projectCounts: Record<string, number>;
+  groupFacets?: GroupFacet[];
+  standaloneCount?: number;
+  hasGroups?: boolean;
+  hasBlockedTasks?: boolean;
+  effectiveView?: 'groups' | 'flat';
   tagFacets: TagFacet[];
   filteredCount: number;
   totalCount: number;
@@ -198,6 +254,9 @@ const props = defineProps<{
 const emit = defineEmits<{
   selectStatus: [status: string];
   selectProject: [id: string];
+  selectGroup: [id: string];
+  toggleReadyOnly: [];
+  setView: [view: 'groups' | 'flat'];
   selectLevel: [level: string];
   selectTag: [id: string];
   clearLabel: [];
@@ -316,6 +375,19 @@ function onSortChange(value: string | string[] | null) {
     font-variant-numeric: tabular-nums;
     color: var(--ef-ink);
   }
+}
+
+.task-filter-meta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.task-filter-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
 }
 
 .task-roadmap {

@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {
-  claimActivity, cleanupReminderComments, isCleanupTargetComment, linkedPullRequests, patrolDue,
-  pruneReminderHistory, releaseDue, releaseNotice, reminderDue, reminderKey, reminderMarker,
+  claimActivity, cleanupReminderComments, isCleanupTargetComment, linkedPullRequests, openPrerequisiteBlockers,
+  patrolDue, pruneReminderHistory, releaseDue, releaseNotice, reminderDue, reminderKey, reminderMarker,
   reminderNotice, resolveMode, staleNotice, unassignedSince,
 } from '../scripts/stale-tasks.mjs';
 import {meetingReminderMarker} from '../scripts/meeting-reminders.mjs';
@@ -183,4 +183,25 @@ test('Saturday cleanup deletes both progress and meeting reminders while preserv
 
   assert.equal(pruneReminderHistory(state, new Set([999999])), true);
   assert.deepEqual(state.reminders, {});
+});
+
+test('openPrerequisiteBlockers exempts unassigned tasks waiting on incomplete prerequisites', async () => {
+  const client = {
+    root: 'repos/missionhub-oss/mfcp',
+    async list(path) {
+      if (path.endsWith('/issues/601/dependencies/blocked_by')) {
+        return [{number: 600, state: 'open', state_reason: null}];
+      }
+      if (path.endsWith('/issues/602/dependencies/blocked_by')) {
+        return [{number: 600, state: 'closed', state_reason: 'completed'}];
+      }
+      return [];
+    },
+  };
+  const blocked = await openPrerequisiteBlockers(client, {number: 601});
+  assert.equal(blocked.length, 1);
+  assert.equal(blocked[0].number, 600);
+
+  const unlocked = await openPrerequisiteBlockers(client, {number: 602});
+  assert.equal(unlocked.length, 0);
 });

@@ -27,6 +27,8 @@ Usage:
         <Tag v-if="task.level !== null" variant="outline" size="sm">L{{ task.level }}</Tag>
         <Tag v-else variant="muted" size="sm">{{ t('tasks.filter.pendingLevel') }}</Tag>
         <Tag v-if="task.year" variant="muted" size="sm" numeric>{{ task.year }}</Tag>
+        <Tag v-if="task.isBlocked" variant="muted" size="sm">{{ localized(taskCopy.blockedBadge) }} {{ openBlockerLabel }}</Tag>
+        <Tag v-else-if="task.blocking?.length" variant="muted" size="sm">{{ localized(taskCopy.unlocksBadge) }} {{ task.blocking.length }}</Tag>
       </div>
 
       <!-- Title: GitHub Issue link; a plain click is intercepted by the grid and opens the detail -->
@@ -34,8 +36,14 @@ Usage:
         <a :href="task.url" target="_blank" rel="noopener noreferrer" :data-open-task="task.number">{{ task.displayTitle }}</a>
       </h4>
 
-      <!-- Projects and tags: one click returns to the filter bar, matching the old site -->
+      <!-- Projects, parent group, and tags: one click returns to the filter bar -->
       <div class="task-entry__chips">
+        <FilterChip
+          v-if="task.groupNumber && !hideGroupChip"
+          size="sm"
+          :data-quick-group="task.groupNumber"
+          :selected="groupFilter === String(task.groupNumber)"
+        >#{{ task.groupNumber }} {{ task.groupTitle }}</FilterChip>
         <FilterChip
           v-for="project in task.projects"
           :key="project"
@@ -113,18 +121,28 @@ Usage:
 </template>
 
 <script setup lang="ts">
+import {computed} from 'vue';
 import {Avatar, Button, FilterChip, Panel, Tag} from 'endfield-ui';
 import type {SearchTask} from './useTasksPage';
 import {statusVariant} from './task-status';
+import {taskCopy} from './tasks-copy';
 
-defineProps<{
+const props = defineProps<{
   task: SearchTask;
   projectName: (id: string) => string;
   projectFilter: string;
   tagFilter: string;
+  groupFilter?: string;
+  hideGroupChip?: boolean;
 }>();
 
 const {t, localized, formatDate} = useI18n();
+
+const openBlockerLabel = computed(() => {
+  const openDeps = (props.task.blockedBy ?? []).filter(dep => dep.status !== 'completed');
+  if (openDeps.length === 1) return `#${openDeps[0]!.number}`;
+  return openDeps.length > 1 ? `${openDeps.length}` : '';
+});
 </script>
 
 <style scoped lang="scss">

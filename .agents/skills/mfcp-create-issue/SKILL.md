@@ -13,6 +13,7 @@ description: 为 missionhub-oss/mfcp 创建或起草 GitHub Issue，先确认任
 
 | 意图 | 模板 |
 | --- | --- |
+| 创建多阶段专题大单（Group） | `00-group.yml` |
 | 发布实践任务 | `01-task.yml` |
 | 报告 MFCP 资料或流程问题 | `02-bug.yml` |
 | 提出资料或培养流程改进 | `03-improvement.yml` |
@@ -100,6 +101,7 @@ ruby <skill-dir>/scripts/prepare.rb --template 01-task.yml --answers <draft-dir>
 - 创建或评论前，读取实际提交身份的 GitHub 用户名和数字 ID，检查默认分支 `participants/<小写用户名>.json` 中的登记，并核对文件内的 `github_login` 和 `github_id`。尚未登记或身份不匹配时保留草稿，指向 `participants/README.md` 的 Fork 与注册 PR 流程。使用连接工具与 CLI 时分别确认实际提交账号，避免混用身份。
 
 - 任务使用原生 Issue Type `Task`、用户确认的项目标签、唯一的 `difficulty/level0` 至 `difficulty/level4` 标签及唯一的四位数字年度标签。年度须为北京时间的当前年份或未来年份，且已有对应规则与标签，不增加年度前缀。问题报告、建议和求助保留对应模板的默认标签。
+- 专题大单使用原生 Issue Type `Group`（模板 `00-group.yml`），仅添加项目标签与年度标签，不添加难度标签、不分配 Assignee、不直接结算经验值；子任务仍作为独立 `Task` 创建，通过 GitHub Sub-issues（`addSubIssue`）挂载到对应 `Group` 下，存在前置条件时通过 GitHub Issue Dependencies（`addBlockedBy`）建立先后依赖。
 - 实践任务同时设置 GitHub 原生 Issue Type 为 `Task`。通过连接工具创建时传入原生类型；工具缺少该字段时，使用保留 `issue.json` 中 `type` 字段的 GitHub REST 请求。页面统计及任务事件触发的构建以原生类型为准。
 - 难度标签必须与正文中的难度选择一致，年度必须对应已发布规则。未确认时继续询问或保留草稿。发布前确认提交身份能够设置所选标签；权限不足时保留准备结果并说明需要维护者设置的内容。
 - 指定 Assignee 时确认用户明确授权、该成员已注册且 GitHub 接受该分配；不推断负责人、Mentor 授权、Milestone 或其他标签。

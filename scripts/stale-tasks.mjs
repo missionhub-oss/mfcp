@@ -263,6 +263,19 @@ export async function cleanupReminderComments(client, {
   return {total: targets.length, deleted, stateChanged, results};
 }
 
+export async function openPrerequisiteBlockers(client, issue) {
+  if (Array.isArray(issue.blocked_by)) {
+    return issue.blocked_by.filter(dep => !(dep.state === 'closed' && dep.state_reason === 'completed'));
+  }
+  try {
+    const blockers = await client.list(`${client.root}/issues/${issue.number}/dependencies/blocked_by`);
+    return blockers.filter(dep => !(dep.state === 'closed' && dep.state_reason === 'completed'));
+  } catch (error) {
+    if (error?.status === 404 || error?.status === 410) return [];
+    throw error;
+  }
+}
+
 async function inspectTask(client, issue, now, write, botLogin, cache, state, mode) {
   const timeline = await client.list(`${client.root}/issues/${issue.number}/timeline`);
   const assignees = issue.assignees ?? [];
@@ -272,6 +285,11 @@ async function inspectTask(client, issue, now, write, botLogin, cache, state, mo
     if (!assignees.length) {
       const since = unassignedSince(issue, timeline);
       if (age(since, now) < STALE_DAYS) return stateChanged;
+      const blockers = await openPrerequisiteBlockers(client, issue);
+      if (blockers.length) {
+        console.log(`Skipped #${issue.number}: blocked by open prerequisite(s) ${blockers.map(dep => `#${dep.number}`).join(', ')}.`);
+        return stateChanged;
+      }
       if (write) {
         if (!await currentTask(client, issue)) return stateChanged;
         const marker = `<!-- mfcp-task-expiry:${issue.number}:${since} -->`;
