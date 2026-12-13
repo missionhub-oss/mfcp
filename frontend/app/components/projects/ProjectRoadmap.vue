@@ -107,7 +107,7 @@ Usage: <ProjectRoadmap :roadmap="roadmap" :blogs="blogs" />
         <PanelBody>
           <ul class="roadmap-groups__list">
             <li v-for="group in activeGroups" :key="group.number" class="roadmap-groups__item">
-              <NuxtLink :to="`/tasks/?project=${encodeURIComponent(roadmap.id)}&group=${group.number}`" class="roadmap-groups__link">
+              <NuxtLink :to="`/tasks/?group=${group.number}`" class="roadmap-groups__link">
                 <span class="roadmap-groups__title">#{{ group.number }} {{ group.displayTitle }}</span>
                 <span class="roadmap-groups__meta">
                   <Tag variant="outline" size="sm" numeric>{{ group.stats.completed }}/{{ group.stats.total }}</Tag>

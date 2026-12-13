@@ -71,6 +71,11 @@ Usage:
                 <div class="group-detail__item-tags">
                   <Tag :variant="statusVariant(task.status)" size="sm">{{ t(`tasks.status.${task.status}`) }}</Tag>
                   <Tag v-if="task.level !== null" variant="outline" size="sm">L{{ task.level }}</Tag>
+                  <template v-if="activeGroup.projects.length > 1">
+                    <Tag v-for="project in task.projects" :key="project" variant="muted" size="sm">
+                      {{ projectName(project) }}
+                    </Tag>
+                  </template>
                   <Tag v-if="task.isBlocked" variant="muted" size="sm">
                     {{ localized(taskCopy.blockedBadge) }} {{ blockedRefText(task) }}
                   </Tag>

@@ -107,6 +107,37 @@ test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and re
   assert.deepEqual(byNum.get(503).blockedBy, [{number: 502, title: 'QEMU: add MusePi Pro SDHCI model', status: 'available'}]);
   assert.equal(byNum.get(504).groupNumber, null);
 
+  // Cross-project Group without explicit project labels derives projects from its sub-issues.
+  const crossGroup = {
+    ...base,
+    number: 600,
+    title: '[Group] ROCK 5B platform enablement',
+    type: {name: 'Group'},
+    labels: [{name: '2026'}],
+    body: '### Background and milestone goal / 背景与专题总目标\n\nPair QEMU modeling with Zephyr drivers.\n\n### Mentor / 导师\n\n@zevorn',
+    sub_issue_numbers: [601, 602],
+  };
+  const crossQemu = {
+    ...base,
+    number: 601,
+    title: '[Task] QEMU: model RK3588 I2C',
+    type: {name: 'Task'},
+    labels: [{name: 'project/qemu'}, {name: 'difficulty/level2'}, {name: '2026'}],
+    parent_number: 600,
+  };
+  const crossZephyr = {
+    ...base,
+    number: 602,
+    title: '[Task] Zephyr: implement RK3588 I2C driver',
+    type: {name: 'Task'},
+    labels: [{name: 'project/zephyr'}, {name: 'difficulty/level2'}, {name: '2026'}],
+    parent_number: 600,
+    blocked_by: [{number: 601, state: 'open', state_reason: null}],
+  };
+  const crossCatalog = buildTaskCatalog([crossGroup, crossQemu, crossZephyr]);
+  assert.deepEqual(crossCatalog.groups[0].projects, ['zephyr', 'qemu']);
+  assert.equal(crossCatalog.items.find(item => item.number === 602).isBlocked, true);
+
   // Circular dependencies must fail validation cleanly.
   const cyclicA = {...task2, blocked_by: [{number: 503, state: 'open', state_reason: null}]};
   assert.throws(
