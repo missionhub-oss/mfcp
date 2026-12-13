@@ -31,6 +31,7 @@ const baseProps = {
   groupFacets: sampleTaskGroups.map(group => ({
     number: group.number,
     title: group.displayTitle,
+    titleI18n: group.titleI18n,
     projects: group.projects,
     state: group.state,
     count: group.stats.total,

@@ -257,6 +257,7 @@ export const sampleTaskGroups: TaskGroupItem[] = [
     number: 500,
     title: '[Group] Zephyr: llm-on-zephyr on RK3588',
     displayTitle: 'Zephyr: llm-on-zephyr on RK3588',
+    titleI18n: {zh: 'LLM on Zephyr：RK3588 端侧大模型推理', en: 'Zephyr: llm-on-zephyr on RK3588'},
     url: 'https://github.com/missionhub-oss/mfcp/issues/500',
     state: 'open',
     year: 2026,

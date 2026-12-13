@@ -11,6 +11,13 @@ body:
         Group 专题大单用于统筹多阶段或 L3/L4 复杂专题，支持跨项目组织（例如 QEMU 建模与 Zephyr 驱动协同推进），无需单独绑定项目，系统会自动汇总子任务所属项目。请通过 GitHub Sub-issues 挂载可执行子任务（type: Task），并通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖。
         Group issues are not claimed or settled for XP directly; each child Task is claimed, reviewed and settled independently.
         Group 本身不开放认领也不单独结算经验值；所有子任务均作为独立 Task 分别认领、验收与结算。
+  - type: input
+    id: title_zh
+    attributes:
+      label: Chinese title
+      description: Optional Chinese title shown when viewing the Task Plaza in Chinese (falls back to the Issue title when omitted) / 可选中文专题名称，中文界面优先显示（留空时回退到 Issue 英文标题）
+    validations:
+      required: false
   - type: textarea
     id: background
     attributes:

@@ -86,9 +86,24 @@ export function parseTaskIssue(issue, {rules, repositoryUrl = 'https://github.co
   return {...fields, bodyHtml: renderTaskBody(issue.body ?? '')};
 }
 
+function stripChineseTitleSection(body) {
+  if (!body) return '';
+  const lines = body.replaceAll('\r\n', '\n').split('\n');
+  const kept = [];
+  let skipping = false;
+  for (const line of lines) {
+    const heading = /^#{2,4}\s+(.*)$/.exec(line.trim());
+    if (heading) {
+      skipping = /^(?:chinese\s+title\b|中文标题)/i.test(heading[1] ?? '');
+    }
+    if (!skipping) kept.push(line);
+  }
+  return kept.join('\n').trim();
+}
+
 export function parseGroupIssue(issue, {repositoryUrl = 'https://github.com/missionhub-oss/mfcp', knownUsers = new Map()} = {}) {
   const fields = parseGroupFields(issue, {repositoryUrl, knownUsers});
-  return {...fields, bodyHtml: renderTaskBody(issue.body ?? '')};
+  return {...fields, bodyHtml: renderTaskBody(stripChineseTitleSection(issue.body ?? ''))};
 }
 
 function dependencyStatus(dep, taskByNumber) {
@@ -176,6 +191,7 @@ export function buildTaskCatalog(issues, options = {}) {
       const group = groupByNumber.get(parentNum);
       task.groupNumber = group.number;
       task.groupTitle = group.displayTitle;
+      task.groupTitleI18n = group.titleI18n;
       const explicitIdx = group.subIssueNumbers.indexOf(task.number);
       task.groupOrder = explicitIdx >= 0 ? explicitIdx : null;
       if (!task.projects.length && group.projects.length) {
@@ -184,6 +200,7 @@ export function buildTaskCatalog(issues, options = {}) {
     } else {
       task.groupNumber = null;
       task.groupTitle = null;
+      task.groupTitleI18n = null;
       task.groupOrder = null;
     }
   }
