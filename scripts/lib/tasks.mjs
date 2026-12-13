@@ -264,9 +264,9 @@ export function buildTaskCatalog(issues, options = {}) {
       const taskNumbers = childTasks.map(task => task.number);
       const childLevels = childTasks.map(task => task.level).filter(level => level !== null);
       const levelRange = childLevels.length ? [Math.min(...childLevels), Math.max(...childLevels)] : null;
-      const derivedProjects = group.projects.length
-        ? group.projects
-        : knownProjectIds.filter(id => childTasks.some(task => task.projects.includes(id)));
+      const derivedProjects = knownProjectIds.filter(
+        id => group.projects.includes(id) || childTasks.some(task => task.projects.includes(id)),
+      );
 
       const groupStats = {
         total: childTasks.length,

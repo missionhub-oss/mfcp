@@ -1,5 +1,5 @@
 name: Task group / 任务专题大单
-description: Group related multi-stage tasks and dependencies under a project / 在项目下组织多阶段关联任务与前置依赖
+description: Group related multi-stage tasks and dependencies across one or more projects / 统筹多阶段关联任务与前置依赖（支持跨项目协作）
 title: "[Group] "
 labels: ["2026"]
 type: Group
@@ -7,24 +7,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        A Group issue organizes a multi-stage or L3/L4 topic under a project. Attach executable child tasks via GitHub Sub-issues and record prerequisites via Issue Dependencies (Blocked by / Blocking).
-        Group 专题大单用于在项目下统筹多阶段或 L3/L4 复杂专题。请通过 GitHub Sub-issues 挂载可执行子任务（type: Task），并通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖。
+        A Group issue organizes a multi-stage or L3/L4 topic and can span one or more projects (for example QEMU modeling paired with Zephyr drivers). Attach executable child tasks via GitHub Sub-issues and record prerequisites via Issue Dependencies (Blocked by / Blocking).
+        Group 专题大单用于统筹多阶段或 L3/L4 复杂专题，支持跨项目组织（例如 QEMU 建模与 Zephyr 驱动协同推进），无需单独绑定项目，系统会自动汇总子任务所属项目。请通过 GitHub Sub-issues 挂载可执行子任务（type: Task），并通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖。
         Group issues are not claimed or settled for XP directly; each child Task is claimed, reviewed and settled independently.
         Group 本身不开放认领也不单独结算经验值；所有子任务均作为独立 Task 分别认领、验收与结算。
-  - type: dropdown
-    id: project
-    attributes:
-      label: Project / 实践项目
-      description: Select the project(s) this group belongs to / 选择本专题所属的实践项目
-      multiple: true
-      options:
-        - Zephyr
-        - Linux
-        - Yocto Project
-        - Humanize
-        - QEMU
-    validations:
-      required: true
   - type: textarea
     id: background
     attributes:
