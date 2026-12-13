@@ -31,6 +31,41 @@ Usage:
       <Panel class="task-detail__record">
         <PanelHeader variant="line">{{ localized(taskCopy.recordTitle) }}</PanelHeader>
         <PanelRows id="task-detail-meta">
+          <PanelRow v-if="activeTask.groupNumber" :label="localized(taskCopy.groupLabel)">
+            <button type="button" class="task-detail__rel-link" @click="emit('openGroup', activeTask.groupNumber)">
+              #{{ activeTask.groupNumber }} {{ activeTask.groupTitle }}
+            </button>
+          </PanelRow>
+          <PanelRow v-if="activeTask.blockedBy?.length" :label="localized(taskCopy.blockedByLabel)">
+            <span class="task-detail__rels">
+              <button
+                v-for="dep in activeTask.blockedBy"
+                :key="`blocked-by-${dep.number}`"
+                type="button"
+                class="task-detail__rel-chip"
+                @click="emit('openTask', dep.number)"
+              >
+                <span class="task-detail__rel-num">#{{ dep.number }}</span>
+                <span>{{ dep.title }}</span>
+                <Tag :variant="statusVariant(dep.status)" size="sm">{{ t(`tasks.status.${dep.status}`) }}</Tag>
+              </button>
+            </span>
+          </PanelRow>
+          <PanelRow v-if="activeTask.blocking?.length" :label="localized(taskCopy.blockingLabel)">
+            <span class="task-detail__rels">
+              <button
+                v-for="dep in activeTask.blocking"
+                :key="`blocking-${dep.number}`"
+                type="button"
+                class="task-detail__rel-chip"
+                @click="emit('openTask', dep.number)"
+              >
+                <span class="task-detail__rel-num">#{{ dep.number }}</span>
+                <span>{{ dep.title }}</span>
+                <Tag :variant="statusVariant(dep.status)" size="sm">{{ t(`tasks.status.${dep.status}`) }}</Tag>
+              </button>
+            </span>
+          </PanelRow>
           <PanelRow v-if="activeTask.assignees.length" :label="t('tasks.card.assignee')">
             <span class="task-detail__people">
               <a v-for="person in activeTask.assignees" :key="person.login" :href="person.url" target="_blank" rel="noopener noreferrer">
@@ -61,6 +96,10 @@ Usage:
           </PanelRow>
         </PanelRows>
       </Panel>
+
+      <div v-if="activeTask.isBlocked" id="task-detail-blocked-hint" class="task-detail__claim">
+        <Alert tone="warning">{{ localized(taskCopy.blockedHint) }}</Alert>
+      </div>
 
       <div v-if="activeTask.status === 'available'" id="task-detail-claim-hint" class="task-detail__claim">
         <Alert tone="info">{{ t('tasks.detail.claimHint') }}</Alert>
@@ -97,7 +136,11 @@ const props = defineProps<{
   projectName: (id: string) => string;
 }>();
 
-const emit = defineEmits<{close: []}>();
+const emit = defineEmits<{
+  close: [];
+  openTask: [number: number];
+  openGroup: [number: number];
+}>();
 
 const {t, localized, formatDate, locale} = useI18n();
 
@@ -163,6 +206,55 @@ function onOpenChange(open: boolean) {
 
 .task-detail__claim {
   margin-bottom: 1rem;
+}
+
+.task-detail__rel-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ef-accent-ink);
+  cursor: pointer;
+  text-align: right;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.task-detail__rels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+}
+
+.task-detail__rel-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--ef-line);
+  background: var(--ef-surface-sunken);
+  font: inherit;
+  font-size: var(--ef-text-xs);
+  color: var(--ef-ink);
+  cursor: pointer;
+  text-align: right;
+
+  &:hover {
+    border-color: var(--ef-action);
+    color: var(--ef-accent-ink);
+  }
+}
+
+.task-detail__rel-num {
+  font-family: var(--ef-font-tech);
+  color: var(--ef-ink-secondary);
 }
 
 /* Body layout only; the reading rhythm lives in ProseBody */

@@ -154,6 +154,7 @@ export async function buildPages(directory = '.', {output = join(directory, 'sit
     rulesPoints: program.rules.points,
     stats: program.taskCatalog.stats,
     facets: program.taskCatalog.facets,
+    groups: program.taskCatalog.groups ?? [],
     items: program.taskCatalog.items,
   }));
   await rm(join(output, 'news'), {recursive: true, force: true});

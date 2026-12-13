@@ -77,6 +77,42 @@ export interface TaskTag {
   count?: number;
 }
 
+export interface TaskDependencyRef {
+  number: number;
+  title: string;
+  status: 'available' | 'claimed' | 'completed' | 'closed';
+}
+
+export interface TaskGroupItem {
+  number: number;
+  title: string;
+  displayTitle: string;
+  url: string;
+  state: 'open' | 'closed';
+  year: number | null;
+  projects: string[];
+  labels: string[];
+  mentors: string[];
+  mentorDetails: Array<{id: number | null; login: string; avatarUrl: string; url: string}>;
+  author: Record<string, any> | null;
+  comments: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+  closedAt: string | null;
+  summary: string;
+  bodyHtml: string;
+  taskNumbers: number[];
+  levelRange: [number, number] | null;
+  stats: {
+    total: number;
+    ready: number;
+    blocked: number;
+    claimed: number;
+    completed: number;
+    closed: number;
+  };
+}
+
 // A parsed GitHub Task Issue; field sources in shared/task-issue.mjs
 export interface TaskItem {
   number: number;
@@ -104,12 +140,19 @@ export interface TaskItem {
   summary: string;
   objectives: string[];
   bodyHtml: string;
+  groupNumber?: number | null;
+  groupTitle?: string | null;
+  groupOrder?: number | null;
+  blockedBy?: TaskDependencyRef[];
+  blocking?: TaskDependencyRef[];
+  isBlocked?: boolean;
   [key: string]: any;
 }
 
-// One-off snapshot of the task board: list, stats and facets all read from here
+// One-off snapshot of the task board: list, groups, stats and facets all read from here
 export interface TaskCatalog {
   items: TaskItem[];
+  groups: TaskGroupItem[];
   stats: {total: number; available: number; claimed: number; completed: number; closed: number};
   projectStats: Record<string, {total: number; available: number; claimed: number; completed: number}>;
   facets: {years: number[]; levels: number[]; projects: Array<Project & {count: number}>; tags: TaskTag[]};

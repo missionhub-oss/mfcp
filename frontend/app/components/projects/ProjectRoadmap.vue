@@ -102,6 +102,25 @@ Usage: <ProjectRoadmap :roadmap="roadmap" :blogs="blogs" />
         </PanelBody>
       </Panel>
 
+      <Panel v-if="activeGroups.length" class="roadmap-groups">
+        <PanelHeader variant="line">{{ localized(taskCopy.projectGroupsTitle) }}</PanelHeader>
+        <PanelBody>
+          <ul class="roadmap-groups__list">
+            <li v-for="group in activeGroups" :key="group.number" class="roadmap-groups__item">
+              <NuxtLink :to="`/tasks/?project=${encodeURIComponent(roadmap.id)}&group=${group.number}`" class="roadmap-groups__link">
+                <span class="roadmap-groups__title">#{{ group.number }} {{ group.displayTitle }}</span>
+                <span class="roadmap-groups__meta">
+                  <Tag variant="outline" size="sm" numeric>{{ group.stats.completed }}/{{ group.stats.total }}</Tag>
+                  <Tag v-if="group.stats.ready > 0" variant="accent" size="sm" numeric>
+                    {{ localized(taskCopy.groupReady) }} {{ group.stats.ready }}
+                  </Tag>
+                </span>
+              </NuxtLink>
+            </li>
+          </ul>
+        </PanelBody>
+      </Panel>
+
       <Panel v-if="taskTags.length" class="roadmap-filters">
         <PanelHeader variant="line">{{ t('projects.quickViews') }}</PanelHeader>
         <PanelBody>
@@ -170,10 +189,12 @@ Usage: <ProjectRoadmap :roadmap="roadmap" :blogs="blogs" />
 <script setup lang="ts">
 import {NuxtLink} from '#components';
 import {Accordion, AccordionItem, Breadcrumb, BreadcrumbItem, Button, MediaCard, PageHeader, Panel, PanelBody, PanelHeader, SectionTitle, Step, Steps, Tag, Toc, TocItem} from 'endfield-ui';
-import type {Roadmap, BlogPost} from '~~/shared/types';
+import type {Roadmap, BlogPost, TaskGroupItem} from '~~/shared/types';
 import ProseBody from '~/components/content/ProseBody.vue';
+import {taskCopy} from '~/components/tasks/tasks-copy';
 
-const props = defineProps<{roadmap: Roadmap; blogs: BlogPost[]}>();   // the parent page fetches the blog list once, avoiding a request per post
+const props = defineProps<{roadmap: Roadmap; blogs: BlogPost[]; groups?: TaskGroupItem[]}>();   // the parent page fetches the blog list once, avoiding a request per post
+const activeGroups = computed(() => (props.groups ?? []).filter(group => group.state === 'open' || group.stats.total > 0));
 const {t, localized, formatDate, locale} = useI18n();
 const asset = useAsset();   // related blog covers live under public/blogs/ and need the deploy prefix
 useAnchorLanguage(() => Boolean(props.roadmap.en));   // direct #en-section-* links switch to English and scroll
@@ -343,6 +364,51 @@ const relatedBlogs = computed(() => props.roadmap.related_blogs
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.roadmap-groups__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roadmap-groups__item {
+  border-bottom: 1px solid var(--ef-line);
+  padding-bottom: 0.625rem;
+
+  &:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+.roadmap-groups__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--ef-ink);
+  text-decoration: none;
+
+  &:hover .roadmap-groups__title {
+    color: var(--ef-accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.roadmap-groups__title {
+  font-weight: 600;
+}
+
+.roadmap-groups__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
 }
 
 .roadmap-filters__list a {

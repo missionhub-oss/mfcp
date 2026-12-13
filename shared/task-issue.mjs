@@ -299,6 +299,12 @@ export function cleanTaskTitle(title, number) {
   return title.replace(/^\[task\]\s*/i, '').trim() || title;
 }
 
+// 去掉 Group Issue 标题上的 [group] 前缀
+export function cleanGroupTitle(title, number) {
+  if (!title) return `Group #${number}`;
+  return title.replace(/^\[group\]\s*/i, '').trim() || title;
+}
+
 /**
  * 把一个 GitHub Task Issue 解析成任务字段；正文 HTML 由调用方渲染。
  * @param {any} issue GitHub Issue
@@ -371,6 +377,68 @@ export function parseTaskIssue(issue, {
     closedAt: issue.closed_at ?? null,
     summary: extractSummary(issue.body ?? ''),
     objectives: extractObjectives(issue.body ?? ''),
+    groupNumber: typeof issue.parent_number === 'number' ? issue.parent_number : null,
+    groupTitle: null,
+    groupOrder: null,
+    blockedBy: [],
+    blocking: [],
+    isBlocked: false,
+  };
+}
+
+/**
+ * Parse a GitHub Group Issue into base group metadata; child tasks and progress are attached by buildTaskCatalog.
+ * @param {any} issue GitHub Group Issue
+ * @param {{repositoryUrl?: string, knownUsers?: Map<string, {id: number|null, login: string}>}} [options]
+ * @returns {Record<string, any>}
+ */
+export function parseGroupIssue(issue, {
+  repositoryUrl = 'https://github.com/missionhub-oss/mfcp',
+  knownUsers = new Map(),
+} = {}) {
+  const year = extractYear(issue);
+  const projects = extractProjects(issue);
+  const labels = labelNames(issue);
+  const mentors = extractMentors(issue.body ?? '');
+  const mentorDetails = mentors.map(login => {
+    const known = knownUsers.get(login.toLowerCase());
+    const id = known?.id ?? null;
+    const resolvedLogin = known?.login ?? login;
+    return {
+      id,
+      login: resolvedLogin,
+      avatarUrl: id ? `https://avatars.githubusercontent.com/u/${id}?s=64` : `https://github.com/${encodeURIComponent(resolvedLogin)}.png?size=64`,
+      url: `https://github.com/${encodeURIComponent(resolvedLogin)}`,
+    };
+  });
+  const url = issue.html_url || `${repositoryUrl}/issues/${issue.number}`;
+  const author = issue.user?.id ? {
+    id: issue.user.id,
+    login: issue.user.login ?? `user-${issue.user.id}`,
+    avatarUrl: issue.user.avatar_url || `https://avatars.githubusercontent.com/u/${issue.user.id}?s=64`,
+    url: issue.user.html_url || (issue.user.login ? `https://github.com/${issue.user.login}` : repositoryUrl),
+  } : null;
+
+  return {
+    number: issue.number,
+    title: issue.title ?? `Group #${issue.number}`,
+    displayTitle: cleanGroupTitle(issue.title, issue.number),
+    url,
+    state: issue.state,
+    year,
+    projects,
+    labels,
+    mentors,
+    mentorDetails,
+    author,
+    comments: issue.comments ?? 0,
+    createdAt: issue.created_at ?? null,
+    updatedAt: issue.updated_at ?? null,
+    closedAt: issue.closed_at ?? null,
+    summary: extractSummary(issue.body ?? ''),
+    subIssueNumbers: Array.isArray(issue.sub_issue_numbers)
+      ? issue.sub_issue_numbers.filter(num => typeof num === 'number')
+      : [],
   };
 }
 

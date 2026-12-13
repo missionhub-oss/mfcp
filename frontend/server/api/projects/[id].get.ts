@@ -14,5 +14,6 @@ export default defineEventHandler(async event => {
   return {
     roadmap,
     blogs: site.blogs.filter(post => (roadmap.related_blogs ?? []).includes(post.slug)),
+    groups: (site.program.taskCatalog.groups ?? []).filter(group => group.projects.includes(id)),
   };
 });

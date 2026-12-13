@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {load} from 'cheerio';
 import {buildPages} from '../scripts/build-pages.mjs';
 import {loadTaskIssues} from '../scripts/lib/task-stats.mjs';
-import {classifyTaskStatus, extractProjects, extractMentors, renderTaskBody} from '../scripts/lib/tasks.mjs';
+import {buildTaskCatalog, classifyTaskStatus, extractProjects, extractMentors, renderTaskBody} from '../scripts/lib/tasks.mjs';
 
 test('task parser classifies status, resolves project and mentor fallbacks, and sanitizes issue HTML', () => {
   assert.equal(classifyTaskStatus({state: 'open', state_reason: null, assignees: []}), 'available');
@@ -28,6 +28,91 @@ test('task parser classifies status, resolves project and mentor fallbacks, and 
   assert.doesNotMatch(safe, /<script|onclick|javascript:/i);
   assert.match(safe, /target="_blank"/);
   assert.match(safe, /rel="noopener noreferrer"/);
+});
+
+test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and rejects dependency cycles', () => {
+  const base = {
+    state: 'open',
+    state_reason: null,
+    assignees: [],
+    labels: [{name: '2026'}],
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-02T00:00:00Z',
+    comments: 0,
+  };
+  const groupIssue = {
+    ...base,
+    number: 500,
+    title: '[Group] QEMU: MusePi Pro platform support',
+    type: {name: 'Group'},
+    labels: [{name: 'project/qemu'}, {name: '2026'}],
+    body: '### Background / 问题背景\n\nEnd-to-end QEMU machine bringup.\n\n### Mentor / 导师\n\n@zevorn',
+    sub_issue_numbers: [501, 502, 503],
+  };
+  const task1 = {
+    ...base,
+    number: 501,
+    title: '[Task] QEMU: add MusePi Pro machine core',
+    type: {name: 'Task'},
+    state: 'closed',
+    state_reason: 'completed',
+    labels: [{name: 'project/qemu'}, {name: 'difficulty/level2'}, {name: '2026'}],
+    parent_number: 500,
+  };
+  const task2 = {
+    ...base,
+    number: 502,
+    title: '[Task] QEMU: add MusePi Pro SDHCI model',
+    type: {name: 'Task'},
+    // Intentionally omit project label to verify inheritance from parent Group.
+    labels: [{name: 'difficulty/level2'}, {name: '2026'}],
+    parent_number: 500,
+    blocked_by: [{number: 501, state: 'closed', state_reason: 'completed'}],
+  };
+  const task3 = {
+    ...base,
+    number: 503,
+    title: '[Task] QEMU: add MusePi Pro Linux functional test',
+    type: {name: 'Task'},
+    labels: [{name: 'project/qemu'}, {name: 'difficulty/level3'}, {name: '2026'}],
+    parent_number: 500,
+    blocked_by: [{number: 502, state: 'open', state_reason: null}],
+  };
+  const standalone = {
+    ...base,
+    number: 504,
+    title: '[Task] Zephyr: fix board docs typo',
+    type: {name: 'Task'},
+    labels: [{name: 'project/zephyr'}, {name: 'difficulty/level1'}, {name: '2026'}],
+  };
+
+  const catalog = buildTaskCatalog([groupIssue, task1, task2, task3, standalone]);
+  assert.equal(catalog.items.length, 4);
+  assert.equal(catalog.groups.length, 1);
+
+  const [group] = catalog.groups;
+  assert.equal(group.displayTitle, 'QEMU: MusePi Pro platform support');
+  assert.deepEqual(group.taskNumbers, [501, 502, 503]);
+  assert.deepEqual(group.levelRange, [2, 3]);
+  assert.deepEqual(group.stats, {total: 3, ready: 1, blocked: 1, claimed: 0, completed: 1, closed: 0});
+
+  const byNum = new Map(catalog.items.map(item => [item.number, item]));
+  assert.deepEqual(byNum.get(502).projects, ['qemu']);
+  assert.equal(byNum.get(502).groupNumber, 500);
+  assert.equal(byNum.get(502).groupOrder, 1);
+  assert.equal(byNum.get(502).isBlocked, false);
+  assert.deepEqual(byNum.get(502).blocking.map(dep => dep.number), [503]);
+
+  assert.equal(byNum.get(503).isBlocked, true);
+  assert.deepEqual(byNum.get(503).blockedBy, [{number: 502, title: 'QEMU: add MusePi Pro SDHCI model', status: 'available'}]);
+  assert.equal(byNum.get(504).groupNumber, null);
+
+  // Circular dependencies must fail validation cleanly.
+  const cyclicA = {...task2, blocked_by: [{number: 503, state: 'open', state_reason: null}]};
+  assert.throws(
+    () => buildTaskCatalog([groupIssue, cyclicA, task3]),
+    /Circular task dependency detected: #502 -> #503 -> #502|#503 -> #502 -> #503/,
+  );
 });
 
 test('Task Plaza and profile index build from real GitHub Task issues and repository records', async () => {

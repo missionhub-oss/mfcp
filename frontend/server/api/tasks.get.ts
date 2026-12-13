@@ -8,6 +8,7 @@ export default defineEventHandler(async () => {
     stats: site.program.taskCatalog.stats,
     projectStats: site.program.taskCatalog.projectStats,
     facets: site.program.taskCatalog.facets,   // year/level/project/tag filter options
+    groups: site.program.taskCatalog.groups ?? [],
     items: site.program.taskCatalog.items,
   };
 });

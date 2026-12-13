@@ -1,6 +1,5 @@
 <!--
-Task plaza body: only wires page state, filter controls, task board and detail dialog together.
-Rendered after pages/tasks/index.vue passes the initial payload; data fetching, filtering and syncing live elsewhere.
+Task plaza body: wires page state, filter controls, grouped/flat task board, task detail dialog and group detail dialog.
 Usage:
   <Tasks :payload="payload" />
 -->
@@ -27,7 +26,7 @@ Usage:
       @select-mine="selectMine"
     />
 
-    <!-- Filters: search, status, project, level, tag, sort, plus the roadmap note when a project is selected -->
+    <!-- Filters: search, year, sort, status, ready-only, project, group, level, tag and view mode -->
     <TaskFilters
       :filters="filters"
       :status-counts="statusCounts"
@@ -35,6 +34,11 @@ Usage:
       :projects="projects"
       :levels="levels"
       :project-counts="projectCounts"
+      :group-facets="groupFacets"
+      :standalone-count="standaloneCount"
+      :has-groups="hasGroups"
+      :has-blocked-tasks="hasBlockedTasks"
+      :effective-view="effectiveView"
       :tag-facets="tagFacets"
       :filtered-count="filteredTasks.length"
       :total-count="tasks.length"
@@ -42,6 +46,9 @@ Usage:
       :active-project="activeProject"
       @select-status="selectStatus"
       @select-project="selectProject"
+      @select-group="selectGroup"
+      @toggle-ready-only="toggleReadyOnly"
+      @set-view="setView"
       @select-level="selectLevel"
       @select-tag="selectTag"
       @clear-label="clearLabel"
@@ -51,9 +58,11 @@ Usage:
       @reset="resetAllFilters"
     />
 
-    <!-- Task board: item grid, empty state, pagination -->
+    <!-- Task board: grouped sections or flat grid, empty state, pagination -->
     <TaskBoard
       :visible-tasks="visibleTasks"
+      :grouped-sections="groupedSections"
+      :effective-view="effectiveView"
       :filtered-count="filteredTasks.length"
       :page-count="pageCount"
       :current-page="currentPage"
@@ -61,16 +70,34 @@ Usage:
       :project-name="projectName"
       :project-filter="filters.project"
       :tag-filter="filters.tag"
+      :group-filter="filters.group"
       @open-task="openTaskDetail"
+      @open-group="openGroupDetail"
       @quick-tag="toggleTagPill"
       @quick-project="toggleProjectPill"
+      @quick-group="toggleGroupPill"
       @reset="resetAllFilters"
       @change-page="changePage"
     />
   </div>
 
-  <!-- Detail dialog: the #task-<n> deep link opens here too -->
-  <TaskDetail :active-task="activeTask" :project-name="projectName" @close="closeTaskDetail" />
+  <!-- Task detail dialog (#task-N) -->
+  <TaskDetail
+    :active-task="activeTask"
+    :project-name="projectName"
+    @close="closeTaskDetail"
+    @open-task="openTaskDetail"
+    @open-group="openGroupDetail"
+  />
+
+  <!-- Group detail dialog (#group-N) -->
+  <TaskGroupDetail
+    :active-group="activeGroup"
+    :subtasks="activeGroupTasks"
+    :project-name="projectName"
+    @close="closeGroupDetail"
+    @open-task="openTaskDetail"
+  />
 </template>
 
 <script setup lang="ts">
@@ -83,6 +110,7 @@ import TaskAccountBanner from './TaskAccountBanner.vue';
 import TaskFilters from './TaskFilters.vue';
 import TaskBoard from './TaskBoard.vue';
 import TaskDetail from './TaskDetail.vue';
+import TaskGroupDetail from './TaskGroupDetail.vue';
 
 const props = defineProps<{payload: TasksPayload}>();
 
@@ -92,14 +120,20 @@ const {
   filters,
   levels,
   stats,
+  hasGroups,
+  hasBlockedTasks,
   statusCounts,
   years,
   projects,
   projectCounts,
+  groupFacets,
+  standaloneCount,
   tagFacets,
   myTaskCounts,
   profileHref,
   filteredTasks,
+  groupedSections,
+  effectiveView,
   visibleTasks,
   pageCount,
   currentPage,
@@ -107,12 +141,17 @@ const {
   hasFilters,
   paginationStatus,
   activeTask,
+  activeGroup,
+  activeGroupTasks,
   signedIn,
   accountUser,
   accountProfile,
   projectName,
   selectStatus,
   selectProject,
+  selectGroup,
+  toggleReadyOnly,
+  setView,
   selectLevel,
   selectTag,
   clearLabel,
@@ -124,8 +163,11 @@ const {
   changePage,
   toggleTagPill,
   toggleProjectPill,
+  toggleGroupPill,
   openTaskDetail,
   closeTaskDetail,
+  openGroupDetail,
+  closeGroupDetail,
 } = page;
 
 const {openDialog} = useAccount();
