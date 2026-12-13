@@ -17,9 +17,11 @@ jobs:
       cancel-in-progress: true
     if: >-
       github.repository_id == '1428030862' && github.ref == 'refs/heads/main' &&
-      (github.event_name != 'issues' || github.event.issue.type.name == 'Task' ||
+      (github.event_name != 'issues' ||
+       github.event.issue.type.name == 'Task' ||
+       github.event.issue.type.name == 'Group' ||
        ((github.event.action == 'typed' || github.event.action == 'untyped') &&
-        github.event.type.name == 'Task'))
+        (github.event.type.name == 'Task' || github.event.type.name == 'Group')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

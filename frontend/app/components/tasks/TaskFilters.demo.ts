@@ -13,6 +13,7 @@ import {
   sampleFilters,
   sampleProjects,
   sampleTagFacets,
+  sampleTaskGroups,
   sampleTasksPayload,
 } from '../../gallery/samples';
 
@@ -27,6 +28,17 @@ const baseProps = {
   projects: sampleProjects,
   levels: sampleTasksPayload.facets.levels,
   projectCounts: Object.fromEntries(sampleProjects.map(project => [project.id, project.count])),   // counts come from the project facets only
+  groupFacets: sampleTaskGroups.map(group => ({
+    number: group.number,
+    title: group.displayTitle,
+    projects: group.projects,
+    state: group.state,
+    count: group.stats.total,
+    ready: group.stats.ready,
+  })),
+  standaloneCount: 4,
+  hasGroups: true,
+  effectiveView: 'groups' as const,
   tagFacets: sampleTagFacets,
   totalCount: sampleTasksPayload.items.length,
 };   // filter facets shared by the three variants
@@ -35,8 +47,8 @@ export const demo: Demo = {
   component: TaskFilters,
   group: 'tasks',
   summary: {
-    zh: '任务筛选区：搜索、年份、排序、状态、项目、难度、标签和结果计数；选中项目时追加开源贡献指南提示。',
-    en: 'Task filters: search, year, sort, status, project, level, tag and result count, plus a contribution guide banner when a project is selected.',
+    zh: '任务筛选区：搜索、年份、排序、状态、项目、专题、难度和结果计数；选中项目时追加开源贡献指南提示。',
+    en: 'Task filters: search, year, sort, status, project, group, level and result count, plus a contribution guide banner when a project is selected.',
   },
   frame: 'mfcp-container',
   variants: [

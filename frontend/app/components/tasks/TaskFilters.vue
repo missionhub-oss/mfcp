@@ -143,24 +143,17 @@ Usage:
           </div>
         </div>
 
-        <!-- Tags: counts follow the project filter, and a rare tag from the address bar can still be cleared -->
-        <div class="task-filter-row">
+        <!-- Legacy tag/label filter chip: shown only when opened via an existing ?tag= or ?label= URL -->
+        <div v-if="filters.tag !== 'all' || filters.label" class="task-filter-row">
           <span id="tag-filter-label" class="task-filter-row__label">{{ t('tasks.filter.tag') }}</span>
           <div id="tag-filter-group" class="task-filter-row__chips" role="group" aria-labelledby="tag-filter-label">
             <FilterChip
+              v-if="filters.tag !== 'all'"
               size="sm"
-              data-tag="all"
-              :selected="filters.tag === 'all' && !filters.label"
+              selected
+              :data-tag="filters.tag"
               @selected-change="emit('selectTag', 'all')"
-            >{{ t('tasks.filter.allTags') }}</FilterChip>
-            <FilterChip
-              v-for="tag in tagFacets"
-              :key="tag.id"
-              size="sm"
-              :data-tag="tag.id"
-              :selected="filters.tag === tag.id"
-              @selected-change="emit('selectTag', tag.id)"
-            >{{ localized(tag.label) }} <span class="task-filter-row__count">{{ tag.count }}</span></FilterChip>
+            >{{ activeTagLabel }} ×</FilterChip>
             <FilterChip
               v-if="filters.label"
               size="sm"
@@ -268,6 +261,11 @@ const emit = defineEmits<{
 
 const {t, localized} = useI18n();
 
+const activeTagLabel = computed(() => {
+  const matched = props.tagFacets.find(tag => tag.id === props.filters.tag);
+  return matched ? localized(matched.label) : props.filters.tag;
+});
+
 const statusOptions = computed(() => [
   {key: 'all', label: t('tasks.status.all'), count: props.statusCounts?.all ?? props.totalCount},
   {key: 'available', label: t('tasks.status.available'), count: props.statusCounts?.available ?? 0},
@@ -340,6 +338,15 @@ function onSortChange(value: string | string[] | null) {
   min-width: 0;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.task-filter-row__chips :deep(.ef-chip) {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+  padding-block: 0.25rem;
 }
 
 .task-filter-row__count {

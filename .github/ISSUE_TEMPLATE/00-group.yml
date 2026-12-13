@@ -14,35 +14,35 @@ body:
   - type: textarea
     id: background
     attributes:
-      label: Background and milestone goal / 背景与专题总目标
+      label: Background and milestone goal
       description: Explain the end-to-end milestone, upstream context and why work is grouped here / 说明端到端目标、上游背景以及需要以专题统筹推进的原因
     validations:
       required: true
   - type: textarea
     id: architecture
     attributes:
-      label: Architecture and scope boundaries / 整体架构与范围边界
+      label: Architecture and scope boundaries
       description: Shared design constraints, interfaces, target hardware/platform and explicit non-goals / 共享设计约束、接口约定、目标平台以及明确不包含的范围
     validations:
       required: true
   - type: textarea
     id: breakdown
     attributes:
-      label: Stage breakdown and dependencies / 阶段拆解与前置依赖说明
+      label: Stage breakdown and dependencies
       description: Outline stages and prerequisite ordering; link child Tasks via Sub-issues and Blocked by / 说明各阶段划分与先后依赖，后续通过 Sub-issues 和 Blocked by 关联具体子任务
     validations:
       required: true
   - type: input
     id: mentor
     attributes:
-      label: Mentor / 导师
+      label: Mentor
       description: Lead mentor(s) coordinating this group (use @username) / 统筹本专题的主导导师（填写 @username）
     validations:
       required: true
   - type: textarea
     id: references
     attributes:
-      label: References / 参考资料
+      label: References
       description: Upstream tracking issues, TRM, specs, design docs and community links / 上游追踪 Issue、技术参考手册、规范与社区会议链接
       value: |
         - 可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见 [MissionHub 社区会议页面](https://missionhub-oss.github.io/website/meetings/)。
