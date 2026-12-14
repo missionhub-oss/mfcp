@@ -89,6 +89,21 @@ Usage: <HomeJoin />
               </a>
             </div>
           </div>
+
+          <div v-if="discordUrl" class="home-join__qq">
+            <span class="home-join__qq-label">{{ t('join.discordTitle') }}</span>
+            <div class="home-join__qq-links">
+              <a
+                class="home-join__qq-link"
+                :href="discordUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{{ t('join.discord') }}</span>
+                <ArrowCorner :size="12" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
         </Panel>
       </div>
     </div>
@@ -98,13 +113,14 @@ Usage: <HomeJoin />
 <script setup lang="ts">
 // --- endfield components: button group, panel and arrow ---
 import {ArrowCorner, Button, ButtonGroup, Panel} from 'endfield-ui';
-import {communityUrl as defaultCommunityUrl, repositoryUrl} from '~/utils/content';   // participant guide lives at participants/README.md in the repository
+import {communityUrl as defaultCommunityUrl, discordUrl as defaultDiscordUrl, repositoryUrl} from '~/utils/content';   // participant guide lives at participants/README.md in the repository
 
 // --- Data ---
 const {t, locale} = useI18n();
 const {data: site} = await useSiteMeta();
 const asset = useAsset();   // both local images need the /mfcp/ prefix
 const communityUrl = computed(() => site.value?.communityUrl || defaultCommunityUrl);   // Feishu group invite link
+const discordUrl = computed(() => site.value?.discordUrl || defaultDiscordUrl);   // Discord server invite link
 const qqGroups = computed(() => site.value?.qqGroups ?? []);
 const registerUrl = `${repositoryUrl}/blob/main/participants/README.md`;
 

@@ -16,7 +16,7 @@ import {defaultJobsDirectory, loadJobs} from '../../scripts/lib/jobs.mjs';
 import {loadBlogs} from '../../scripts/lib/blogs.mjs';
 import {defaultProjectsDirectory, loadRoadmaps} from '../../scripts/lib/roadmaps.mjs';
 import {loadTaskIssues, loadRepositoryStats} from '../../scripts/lib/task-stats.mjs';
-import {copy, projects, communityUrl, qqGroups} from '../../site/content.mjs';
+import {copy, projects, communityUrl, discordUrl, qqGroups} from '../../site/content.mjs';
 
 // --- Paths: all resolved from this file's location, so the launch directory cannot misplace outputs ---
 const frontend = fileURLToPath(new URL('..', import.meta.url));
@@ -70,6 +70,7 @@ const site = {
   copy,
   projects,
   communityUrl,
+  discordUrl,
   qqGroups,
   community,
   hallOfFame,
@@ -116,6 +117,7 @@ const siteMeta = {
   meta: site.meta,
   projects: site.projects,
   communityUrl: site.communityUrl,
+  discordUrl: site.discordUrl,
   qqGroups: site.qqGroups,
   community: site.community,
   rules: program.rules,

@@ -19,6 +19,7 @@ Usage:
           <nav class="app-footer__links" :aria-label="navLabel">
             <a :href="repositoryUrl" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             <a :href="communityUrl" target="_blank" rel="noopener noreferrer">{{ t('nav.join') }}</a>
+            <a :href="discordUrl" target="_blank" rel="noopener noreferrer">Discord ↗</a>
             <NuxtLink to="/projects/">{{ t('nav.projects') }}</NuxtLink>
             <NuxtLink to="/tasks/">{{ t('nav.tasks') }}</NuxtLink>
           </nav>
@@ -34,7 +35,7 @@ Usage:
  * The footer navigation is named separately so it does not clash with the header's "main navigation" landmark.
  */
 import {Panel, PanelBody} from 'endfield-ui';
-import {communityUrl, repositoryUrl} from '~/utils/content';
+import {communityUrl, discordUrl, repositoryUrl} from '~/utils/content';
 
 const props = defineProps<{year?: number}>();
 const {t, locale} = useI18n();
