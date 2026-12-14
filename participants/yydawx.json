@@ -3,7 +3,7 @@
   "github_login": "yydawx",
   "schema_version": 1,
   "level": 2,
-  "experience": 240,
+  "experience": 250,
   "contributions": [
     {
       "id": "task-158",
@@ -310,6 +310,22 @@
       "issue": 347,
       "participant_id": 195621032,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 347,
+              "comment": 7586780486
+            },
+            "actor": 62325246,
+            "at": "2026-12-10T12:57:51Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 3,
       "policy": {
         "id": "2026.v8",
@@ -342,7 +358,6 @@
             "digest": "6eb6e281ccd52ec275833a76490cf1be316b26090f95c7b68c1143d376cd6949",
             "details": "{\"pull_requests\":[\"https://github.com/processmission/qemu/pull/64\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "processmission/qemu",
@@ -357,10 +372,66 @@
             }
           ],
           "points": 60,
+          "mentor_id": 62325246,
           "participant_ids": [
             195621032,
             209349773
           ]
+        }
+      ]
+    },
+    {
+      "id": "task-427",
+      "issue": 427,
+      "participant_id": 195621032,
+      "mentor_id": 62325246,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 427,
+          "comment": 7689740236
+        },
+        "actor": 62325246,
+        "at": "2026-12-14T06:26:05Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7689762955",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 427,
+              "comment": 7689762955
+            },
+            "actor": 62325246,
+            "at": "2026-12-14T06:27:14Z",
+            "digest": "591ef4575a8969c2f91cb8c187f0fa0cbfa9cb3f5072891d0abcdb914ec3a205",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/128620\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 128620,
+              "author": 195621032,
+              "merge_commit": "0b4fdced5af0ef9ecaee8e0936dd56dbe0ec8e98",
+              "merged_at": "2026-12-13T14:15:37Z",
+              "commits": [
+                "ad36c8a5a35fef8b2fac234aff3397c27e4cb668"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/128620"
+            }
+          ],
+          "points": 10
         }
       ],
       "mentors": [
@@ -369,11 +440,11 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 347,
-              "comment": 7586780486
+              "issue": 427,
+              "comment": 7689740236
             },
             "actor": 62325246,
-            "at": "2026-12-10T12:57:51Z",
+            "at": "2026-12-14T06:26:05Z",
             "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
             "details": "{\"mentor\":\"@zevorn\"}"
           }
@@ -432,8 +503,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 347,
-    "comment": 7586805691
+    "issue": 427,
+    "comment": 7689762955
   },
-  "updated_at": "2026-12-10T12:58:51Z"
+  "updated_at": "2026-12-14T06:27:14Z"
 }
