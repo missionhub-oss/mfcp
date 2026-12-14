@@ -324,6 +324,7 @@ export interface SiteData {
   copy: Copy;
   projects: Project[];
   communityUrl: string;
+  discordUrl?: string;
   qqGroups: QqGroup[];
   community: {members: number; approximate: boolean; observed_at: string};
   hallOfFame: {entries: HallOfFameEntry[]};
@@ -339,6 +340,7 @@ export interface SiteMeta {
   meta: SiteData['meta'];
   projects: Project[];
   communityUrl: string;
+  discordUrl?: string;
   qqGroups: QqGroup[];
   community: SiteData['community'];
   rules: Rules;

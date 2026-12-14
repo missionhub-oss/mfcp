@@ -6,6 +6,7 @@ export default defineEventHandler(async () => {
     meta: site.meta,
     projects: site.projects,
     communityUrl: site.communityUrl,
+    discordUrl: site.discordUrl,
     qqGroups: site.qqGroups,
     community: site.community,   // member count and the approximate flag
     rules: site.program.rules,

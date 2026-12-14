@@ -65,6 +65,10 @@ test('trusted site rendering publishes real records from a separate data directo
         text: '华北群 ↗',
         href: 'https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW',
       },
+      {
+        text: '加入 Discord 群 ↗',
+        href: 'https://discord.gg/xVs3eKXfKc',
+      },
     ]);
     assert.equal($('#main-nav a[href$="#program"]').length, 0);
     assert.equal($('.header-actions .github-star-link').length, 0);

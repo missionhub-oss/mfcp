@@ -11,6 +11,7 @@ Usage:
 import {
   communityUrl as rawCommunityUrl,
   copy as rawCopy,
+  discordUrl as rawDiscordUrl,
   projects as rawProjects,
   repositorySlug as rawRepositorySlug,
   repositoryUrl as rawRepositoryUrl,
@@ -23,6 +24,7 @@ import type {Copy, Project} from '~~/shared/types';
 export const copy = rawCopy as Copy;   // bilingual copy table, keys match t() calls in pages
 export const projects = rawProjects as Project[];   // project list shared by the home and projects pages
 export const communityUrl = rawCommunityUrl as string;   // community entry such as the Lark group
+export const discordUrl = rawDiscordUrl as string;   // community Discord invite link
 export const repositorySlug = rawRepositorySlug as string;   // owner/repo for the GitHub API
 export const repositoryUrl = rawRepositoryUrl as string;   // repository home page for external links
 export const siteUrl = rawSiteUrl as string;   // deployment root for canonical URLs

@@ -254,6 +254,8 @@ const strings = {
   'join.qqCentral': ['Central China', '华中群'],
   'join.qqSouth': ['South China', '华南群'],
   'join.qqNorth': ['North China', '华北群'],
+  'join.discordTitle': ['Discord Community', 'Discord 社区'],
+  'join.discord': ['Join Discord', '加入 Discord 群'],
   'pet.aria': ['Interactive mascot MissionHub-chan (Endfield Tactical Kendo)', '互动吉祥物 MissionHub 娘（终末地剑道形态）'],
   'a11y.language': ['Switch to Chinese', '切换为英文'],
   'a11y.themeLight': ['Switch to light theme', '切换为日间模式'],
@@ -412,6 +414,7 @@ const strings = {
 
 export const copy = Object.fromEntries(Object.entries(strings).map(([key, [en, zh]]) => [key, {en, zh}]));
 export const communityUrl = 'https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f';
+export const discordUrl = 'https://discord.gg/xVs3eKXfKc';
 export const qqGroups = [
   {
     id: 'central',

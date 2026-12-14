@@ -185,6 +185,11 @@ keeping program guidance and historical records together in one repository.
   <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW">North China (华北群) ↗</a>
 </p>
 
+<p>
+  <strong>Discord Community</strong><br>
+  <a href="https://discord.gg/xVs3eKXfKc">Join MissionHub Discord ↗</a>
+</p>
+
 <details>
   <summary>Explore resources in the groups</summary>
   <p>

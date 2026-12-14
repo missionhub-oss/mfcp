@@ -191,6 +191,11 @@ Signed-off-by: Your Real Full Name <your-email@example.com>
   <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW">MFCP 华北群 ↗</a>
 </p>
 
+<p>
+  <strong>Discord 社区</strong><br>
+  <a href="https://discord.gg/xVs3eKXfKc">加入 MissionHub Discord 群 ↗</a>
+</p>
+
 <details>
   <summary>加入交流群，查看往届活动与资料</summary>
   <p>
