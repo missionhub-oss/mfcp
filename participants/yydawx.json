@@ -3,7 +3,7 @@
   "github_login": "yydawx",
   "schema_version": 1,
   "level": 2,
-  "experience": 250,
+  "experience": 260,
   "contributions": [
     {
       "id": "task-158",
@@ -385,6 +385,22 @@
       "issue": 427,
       "participant_id": 195621032,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 427,
+              "comment": 7689740236
+            },
+            "actor": 62325246,
+            "at": "2026-12-14T06:26:05Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 1,
       "policy": {
         "id": "2026.v8",
@@ -417,7 +433,6 @@
             "digest": "591ef4575a8969c2f91cb8c187f0fa0cbfa9cb3f5072891d0abcdb914ec3a205",
             "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/128620\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "zephyrproject-rtos/zephyr",
@@ -431,6 +446,62 @@
               "url": "https://github.com/zephyrproject-rtos/zephyr/pull/128620"
             }
           ],
+          "points": 10,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-426",
+      "issue": 426,
+      "participant_id": 195621032,
+      "mentor_id": 62325246,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 426,
+          "comment": 7723775883
+        },
+        "actor": 62325246,
+        "at": "2026-12-15T04:42:17Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7723776774",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 426,
+              "comment": 7723776774
+            },
+            "actor": 62325246,
+            "at": "2026-12-15T04:42:19Z",
+            "digest": "6a152026824baf3f98416264ce1ce4608776759c28b70022b9fa67ee74debcd5",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/128626\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 128626,
+              "author": 195621032,
+              "merge_commit": "a1898c045e399bdccebfab68a9c15edcfb085ec5",
+              "merged_at": "2026-12-10T16:39:12Z",
+              "commits": [
+                "00bc2352da8ceced0533f3f3c2cc1c1ae886432b"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/128626"
+            }
+          ],
           "points": 10
         }
       ],
@@ -440,11 +511,11 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 427,
-              "comment": 7689740236
+              "issue": 426,
+              "comment": 7723775883
             },
             "actor": 62325246,
-            "at": "2026-12-14T06:26:05Z",
+            "at": "2026-12-15T04:42:17Z",
             "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
             "details": "{\"mentor\":\"@zevorn\"}"
           }
@@ -503,8 +574,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 427,
-    "comment": 7689762955
+    "issue": 426,
+    "comment": 7723776774
   },
-  "updated_at": "2026-12-14T06:27:14Z"
+  "updated_at": "2026-12-15T04:42:19Z"
 }
