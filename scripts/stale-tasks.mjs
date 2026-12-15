@@ -10,11 +10,11 @@ import {isRateLimited, readProcessingState, saveProcessingState} from './lib/pro
 import {parseCommand} from './lib/commands.mjs';
 import {beijingWeekKey, isMeetingReminderComment} from './meeting-reminders.mjs';
 
-export const PATROL_DAYS = 7;
-export const REMINDER_MIN_GAP_DAYS = 5;
+export const PATROL_DAYS = 14;
+export const REMINDER_MIN_GAP_DAYS = 12;
 export const RELEASE_GRACE_DAYS = 3;
 export const MAX_MISSED_CHECKINS = 2;
-export const STALE_DAYS = 30;
+export const STALE_DAYS = 60;
 export const DEFAULT_CLEANUP_DELAY_MS = 1000;
 export const STALE_MARKER = '<!-- mfcp-stale-task -->';
 export const TASK_REMINDER_MARKER_RE = /<!-- mfcp-task-reminder:(\d+):(\d+):([^>\s]+) -->/;
@@ -32,7 +32,7 @@ const newest = dates => new Date(Math.max(...dates.map(timestamp).filter(value =
 export function patrolDue(state, now = new Date()) {
   const last = timestamp(state.lastPatrolAt);
   if (last !== null && last > now.getTime()) throw new Error('Task patrol receipt is in the future.');
-  return last === null || beijingWeekKey(new Date(last)) !== beijingWeekKey(now);
+  return last === null || (beijingWeekKey(new Date(last)) !== beijingWeekKey(now) && age(state.lastPatrolAt, now) >= REMINDER_MIN_GAP_DAYS);
 }
 
 export function unassignedSince(issue, timeline) {
@@ -144,8 +144,8 @@ export function reminderNotice(issue, assignee, assignment) {
   return `${reminderMarker(issue, assignee, assignment)}\n` +
     `@${assignee.login}，本任务目前进展如何？过程中是否遇到需要导师协助的阻碍？请在本 Issue 下同步已完成的工作、验证结果或上游补丁链接。\n` +
     `@${assignee.login}, how is this task progressing, and have you run into any blockers where a mentor can help? Please post an update in this issue with your completed work, verification results, or upstream patch links.\n\n` +
-    `机器人每周二巡检进展、每周六执行超期释放。若连续 ${MAX_MISSED_CHECKINS} 次每周巡检均未记录到负责人评论或可验证的上游进展，系统将在周六释放当前分配并重新开放任务认领。\n` +
-    `The bot checks in on Tuesdays and handles overdue releases on Saturdays. If there is no assignee comment or verifiable upstream activity after ${MAX_MISSED_CHECKINS} consecutive weekly check-ins, the assignment will be released on Saturday and the task reopened for claiming.\n\n` +
+    `机器人每两周周二巡检进展、每周六执行超期释放。若连续 ${MAX_MISSED_CHECKINS} 次双周巡检均未记录到负责人评论或可验证的上游进展，系统将在周六释放当前分配并重新开放任务认领。\n` +
+    `The bot checks in every two weeks on Tuesdays and handles overdue releases on Saturdays. If there is no assignee comment or verifiable upstream activity after ${MAX_MISSED_CHECKINS} consecutive biweekly check-ins, the assignment will be released on Saturday and the task reopened for claiming.\n\n` +
     '注：为避免评论区堆积，本提醒回复将在每周六自动清除。\n' +
     'Note: To keep this issue thread tidy, this reminder will be automatically deleted on Saturday.';
 }
@@ -159,8 +159,8 @@ export function releaseNotice(issue, inactive, allReleased, now = new Date()) {
     ? `This task is open for claiming again; if it remains unassigned for ${STALE_DAYS} days, it will be closed as Not planned.`
     : 'Other assignments on this task remain active.';
   return `<!-- mfcp-task-released:${issue.number}:${now.toISOString()} -->\n` +
-    `${mentions}：连续超过 ${MAX_MISSED_CHECKINS} 次每周巡检均未记录到负责人评论或可验证的上游进展，你的任务分配已释放。${availabilityZh}\n` +
-    `${mentions}: no assignee comment or verifiable upstream progress update was recorded after more than ${MAX_MISSED_CHECKINS} weekly check-ins, so your assignment has been released. ${availabilityEn}\n\n` +
+    `${mentions}：连续超过 ${MAX_MISSED_CHECKINS} 次双周巡检均未记录到负责人评论或可验证的上游进展，你的任务分配已释放。${availabilityZh}\n` +
+    `${mentions}: no assignee comment or verifiable upstream progress update was recorded after more than ${MAX_MISSED_CHECKINS} biweekly check-ins, so your assignment has been released. ${availabilityEn}\n\n` +
     '如希望继续推进，请在本 Issue 下同步当前进展与遇到的阻碍，以申请重新分配。\n' +
     'If you would like to continue, share your progress and any blockers in this issue to request reassignment.';
 }

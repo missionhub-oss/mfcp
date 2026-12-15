@@ -1,9 +1,9 @@
 name: Inspect task progress
 on:
   schedule:
-    # Every Tuesday at 10:17 Beijing time (UTC+8): post weekly progress check-in reminders
+    # Every Tuesday at 10:17 Beijing time (UTC+8): post biweekly progress check-in reminders (deduplicated to every 14 days by patrolDue)
     - cron: '17 2 * * 2'
-    # Every Saturday at 10:17 Beijing time (UTC+8): clean up old reminder comments, release overdue tasks, and close 30-day unassigned tasks
+    # Every Saturday at 10:17 Beijing time (UTC+8): clean up old reminder comments, release overdue tasks, and close 60-day unassigned tasks
     - cron: '17 2 * * 6'
   workflow_dispatch:
     inputs:
