@@ -68,3 +68,8 @@ rely on scoped :global(...) selectors or duplicate filter overrides.
 :root[data-theme="dark"] img[data-logo="whulug"] {
   filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 255, 255, 0.22));
 }
+
+/* Circular club emblem with opaque white fill renders cleanly as a round badge on both themes */
+img[data-logo="fdu"] {
+  border-radius: 50%;
+}

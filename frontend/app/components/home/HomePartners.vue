@@ -72,6 +72,7 @@ const partners: Array<{
   {key: 'asterinas', slug: 'asterinas', href: 'https://asterinas.github.io/', file: 'asterinas.svg', width: 430, height: 112, decoding: 'async'},
   {key: 'sipeed', slug: 'sipeed', href: 'https://sipeed.com/', file: 'sipeed.svg', width: 3000, height: 538, decoding: 'async'},
   {key: 'whulug', slug: 'whulug', href: 'https://whulug.github.io/whulug-website/', file: 'whulug.png', width: 399, height: 400, decoding: 'async'},
+  {key: 'fdu', slug: 'fdu', href: 'https://github.com/FudanOpenSourceClub', file: 'fdu-openatom.png', width: 400, height: 400, decoding: 'async'},
 ];
 
 // Index in the cell's top-left corner, decorative only; 02 and 03 read more like a register than 2 and 3
