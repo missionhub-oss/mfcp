@@ -57,3 +57,16 @@ test('CRLF diagnostics do not misreport a valid author signoff as missing', () =
     return true;
   });
 });
+
+test('human commits using noreply email domains are rejected while GitHub bots remain allowed', () => {
+  const noreplyEmail = '168049068+LihangXie@users.noreply.github.com';
+  const noreplySig = formatSignoff('Lihang Xie', noreplyEmail);
+  assert.throws(
+    () => validateCommitMessage(message.replace(signature, noreplySig), noreplyEmail),
+    hasProblem('noreply-email'),
+  );
+  // Real email with "noreply" only in the local-part (before @) is not blocked.
+  const localNoreply = 'noreply@example.com';
+  const localSig = formatSignoff('Example User', localNoreply);
+  assert.doesNotThrow(() => validateCommitMessage(message.replace(signature, localSig), localNoreply));
+});
