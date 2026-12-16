@@ -247,12 +247,13 @@ function cleanBriefSentence(raw) {
 // 摘要优先级：问题背景 → 难度依据 → 目标 → 整篇正文，取到第一段可用的话就停
 export function extractSummary(body) {
   if (!body) return '';
+  const cleanedBody = stripGroupMetaSections(body.replace(/<!--[\s\S]*?-->/g, ''));
   const candidates = [
-    extractSection(body, /^overview\b|活动说明|背景与/i),
-    extractSection(body, /^background\b|问题背景/i),
-    extractSection(body, /^difficulty rationale\b|难度依据/i),
-    extractSection(body, /^goals?\b|目标与交付/i),
-    body,
+    extractSection(cleanedBody, /^overview\b|活动说明|背景与/i),
+    extractSection(cleanedBody, /^background\b|问题背景/i),
+    extractSection(cleanedBody, /^difficulty rationale\b|难度依据/i),
+    extractSection(cleanedBody, /^goals?\b|目标与交付/i),
+    cleanedBody,
   ];
   for (const candidate of candidates) {
     const clean = cleanBriefSentence(candidate);
@@ -298,6 +299,88 @@ export function extractObjectives(body) {
 export function cleanTaskTitle(title, number) {
   if (!title) return `Task #${number}`;
   return title.replace(/^\[task\]\s*/i, '').trim() || title;
+}
+
+const GROUP_META_SCALAR_KEYS = new Set([
+  'title_zh',
+  'short_zh',
+  'short_en',
+  'category',
+  'host',
+  'audience',
+  'hardware',
+]);
+
+function stripOuterQuotes(value) {
+  if (value.length >= 2) {
+    const first = value[0];
+    const last = value[value.length - 1];
+    if ((first === '"' && last === '"') || (first === '\'' && last === '\'')) {
+      return value.slice(1, -1).trim();
+    }
+  }
+  return value;
+}
+
+// Parse structured web display metadata from a top-level `<!-- mfcp:group ... -->` comment block.
+export function parseGroupMetaComment(body) {
+  const result = {
+    title_zh: null,
+    short_zh: null,
+    short_en: null,
+    category: null,
+    host: null,
+    audience: null,
+    hardware: null,
+    links: [],
+  };
+  if (!body) return result;
+  const match = /<!--\s*mfcp:group\b([\s\S]*?)-->/i.exec(body);
+  if (!match) return result;
+
+  const lines = (match[1] ?? '').replaceAll('\r\n', '\n').split('\n');
+  let inLinks = false;
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) continue;
+
+    if (inLinks) {
+      const itemMatch = /^-\s+(.+)$/.exec(trimmed);
+      if (itemMatch) {
+        const entry = itemMatch[1];
+        const sepIdx = entry.lastIndexOf('|');
+        if (sepIdx > 0) {
+          const label = entry.slice(0, sepIdx).trim();
+          const href = entry.slice(sepIdx + 1).trim();
+          if (label && /^https?:\/\/\S+$/i.test(href)) {
+            result.links.push({label, href});
+          }
+        }
+        continue;
+      }
+      inLinks = false;
+    }
+
+    const kvMatch = /^([a-z_]+)\s*:\s*(.*)$/i.exec(trimmed);
+    if (!kvMatch) continue;
+    const key = kvMatch[1].toLowerCase();
+    const rawValue = stripOuterQuotes(kvMatch[2].trim());
+    if (key === 'links') {
+      inLinks = true;
+      continue;
+    }
+    if (GROUP_META_SCALAR_KEYS.has(key) && rawValue) {
+      result[key] = rawValue;
+    }
+  }
+  return result;
+}
+
+function normalizeGroupCategory(value) {
+  if (!value) return null;
+  if (/joint\s+program|partner|专项合作|联合培养/i.test(value)) return 'partner';
+  if (/track|技术专题/i.test(value)) return 'track';
+  return null;
 }
 
 // Extract optional single-line metadata value from a named Group Issue section.
@@ -477,12 +560,22 @@ export function parseGroupIssue(issue, {
     url: issue.user.html_url || (issue.user.login ? `https://github.com/${issue.user.login}` : repositoryUrl),
   } : null;
 
+  const body = issue.body ?? '';
+  const meta = parseGroupMetaComment(body);
+  const hasPartnerLabel = labels.some(name => name.toLowerCase() === 'group/partner');
   const displayTitle = cleanGroupTitle(issue.title, issue.number);
-  const titleZh = extractGroupChineseTitle(issue.body ?? '') || displayTitle;
+  const commentTitleZh = meta.title_zh ? meta.title_zh.replace(/^\[group\]\s*/i, '').trim() : '';
+  const titleZh = commentTitleZh || extractGroupChineseTitle(body) || displayTitle;
   const titleI18n = {zh: titleZh, en: displayTitle};
-  const category = extractGroupCategory(issue.body ?? '');
-  const shortLabelI18n = extractGroupShortLabel(issue.body ?? '', titleI18n);
-  const host = extractGroupHost(issue.body ?? '');
+  const category = normalizeGroupCategory(meta.category)
+    ?? (hasPartnerLabel ? 'partner' : extractGroupCategory(body));
+  const shortLabelI18n = (meta.short_zh || meta.short_en)
+    ? {zh: meta.short_zh || titleI18n.zh, en: meta.short_en || titleI18n.en}
+    : extractGroupShortLabel(body, titleI18n);
+  const host = meta.host || extractGroupHost(body) || null;
+  const audience = meta.audience || null;
+  const hardware = meta.hardware || null;
+  const communityLinks = meta.links;
 
   return {
     number: issue.number,
@@ -492,6 +585,9 @@ export function parseGroupIssue(issue, {
     shortLabelI18n,
     category,
     host,
+    audience,
+    hardware,
+    communityLinks,
     url,
     state: issue.state,
     year,
@@ -504,7 +600,7 @@ export function parseGroupIssue(issue, {
     createdAt: issue.created_at ?? null,
     updatedAt: issue.updated_at ?? null,
     closedAt: issue.closed_at ?? null,
-    summary: extractSummary(stripGroupMetaSections(issue.body ?? '')),
+    summary: extractSummary(body),
     subIssueNumbers: Array.isArray(issue.sub_issue_numbers)
       ? issue.sub_issue_numbers.filter(num => typeof num === 'number')
       : [],
