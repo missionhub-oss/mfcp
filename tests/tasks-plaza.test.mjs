@@ -8,6 +8,7 @@ import {load} from 'cheerio';
 import {buildPages} from '../scripts/build-pages.mjs';
 import {loadTaskIssues} from '../scripts/lib/task-stats.mjs';
 import {buildTaskCatalog, classifyTaskStatus, extractProjects, extractMentors, renderTaskBody} from '../scripts/lib/tasks.mjs';
+import {extractSummary, parseGroupIssue, parseGroupMetaComment} from '../shared/task-issue.mjs';
 
 test('task parser classifies status, resolves project and mentor fallbacks, and sanitizes issue HTML', () => {
   assert.equal(classifyTaskStatus({state: 'open', state_reason: null, assignees: []}), 'available');
@@ -164,6 +165,9 @@ test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and re
   assert.deepEqual(crossCatalog.groups[0].shortLabelI18n, {zh: '华科联合培养', en: 'HUST Joint Program'});
   assert.equal(crossCatalog.groups[0].category, 'partner');
   assert.equal(crossCatalog.groups[0].host, '华中科技大学开放原子开源俱乐部主办 · MissionHub 协作');
+  assert.equal(crossCatalog.groups[0].audience, null);
+  assert.equal(crossCatalog.groups[0].hardware, null);
+  assert.deepEqual(crossCatalog.groups[0].communityLinks, []);
   assert.doesNotMatch(crossCatalog.groups[0].bodyHtml, /Chinese title|Short label|Host and partners/);
   assert.deepEqual(crossCatalog.items.find(item => item.number === 602).groupTitleI18n, {zh: 'ROCK 5B 平台支持', en: 'ROCK 5B platform enablement'});
   assert.deepEqual(crossCatalog.items.find(item => item.number === 602).groupShortLabelI18n, {zh: '华科联合培养', en: 'HUST Joint Program'});
@@ -178,6 +182,125 @@ test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and re
     () => buildTaskCatalog([groupIssue, cyclicA, task3]),
     /Circular task dependency detected: #502 -> #503 -> #502|#503 -> #502 -> #503/,
   );
+});
+
+test('parseGroupMetaComment and parseGroupIssue resolve comment metadata, group/partner label, and legacy fallback', () => {
+  const commentBody = [
+    '<!-- mfcp:group',
+    'title_zh: 华科开源俱乐部 × MFCP 联合培养专题',
+    'short_zh: 华科联合培养',
+    'short_en: HUST Joint Program',
+    'category: partner',
+    'host: 华中科技大学开放原子开源俱乐部主办 · MissionHub 协作',
+    'audience: 在校本科生、研究生及开源新手',
+    'hardware: 进群后按说明申请 ROCK 5B / MusePi Pro 开发板借用',
+    'links:',
+    '  - 华科联合培养 QQ 群 | https://qm.qq.com/q/example123',
+    '  - MFCP 飞书交流群 | http://example.org/feishu',
+    '  - 恶意链接 | javascript:alert(1)',
+    '  - 缺少地址',
+    '-->',
+    '',
+    '### Background and milestone goal',
+    '',
+    '通过真实开源社区任务培养系统软件贡献者。',
+    '',
+    '### Scope and task categories',
+    '',
+    '- QEMU modeling',
+    '- Zephyr drivers',
+    '',
+    '### Mentor',
+    '',
+    '@zevorn',
+  ].join('\n');
+
+  const meta = parseGroupMetaComment(commentBody);
+  assert.equal(meta.title_zh, '华科开源俱乐部 × MFCP 联合培养专题');
+  assert.equal(meta.short_zh, '华科联合培养');
+  assert.equal(meta.short_en, 'HUST Joint Program');
+  assert.equal(meta.category, 'partner');
+  assert.equal(meta.host, '华中科技大学开放原子开源俱乐部主办 · MissionHub 协作');
+  assert.equal(meta.audience, '在校本科生、研究生及开源新手');
+  assert.equal(meta.hardware, '进群后按说明申请 ROCK 5B / MusePi Pro 开发板借用');
+  assert.deepEqual(meta.links, [
+    {label: '华科联合培养 QQ 群', href: 'https://qm.qq.com/q/example123'},
+    {label: 'MFCP 飞书交流群', href: 'http://example.org/feishu'},
+  ]);
+
+  const parsedFromComment = parseGroupIssue({
+    number: 700,
+    title: '[Group] HUST OpenAtom x MFCP Joint Program',
+    state: 'open',
+    labels: [{name: '2026'}],
+    body: commentBody,
+    sub_issue_numbers: [],
+  });
+  assert.deepEqual(parsedFromComment.titleI18n, {
+    zh: '华科开源俱乐部 × MFCP 联合培养专题',
+    en: 'HUST OpenAtom x MFCP Joint Program',
+  });
+  assert.deepEqual(parsedFromComment.shortLabelI18n, {
+    zh: '华科联合培养',
+    en: 'HUST Joint Program',
+  });
+  assert.equal(parsedFromComment.category, 'partner');
+  assert.equal(parsedFromComment.host, '华中科技大学开放原子开源俱乐部主办 · MissionHub 协作');
+  assert.equal(parsedFromComment.audience, '在校本科生、研究生及开源新手');
+  assert.equal(parsedFromComment.hardware, '进群后按说明申请 ROCK 5B / MusePi Pro 开发板借用');
+  assert.deepEqual(parsedFromComment.communityLinks, [
+    {label: '华科联合培养 QQ 群', href: 'https://qm.qq.com/q/example123'},
+    {label: 'MFCP 飞书交流群', href: 'http://example.org/feishu'},
+  ]);
+  assert.equal(parsedFromComment.summary, '通过真实开源社区任务培养系统软件贡献者。');
+
+  // group/partner label sets category=partner when comment omits category.
+  const parsedFromLabel = parseGroupIssue({
+    number: 701,
+    title: '[Group] Partner track via label',
+    state: 'open',
+    labels: [{name: '2026'}, {name: 'group/partner'}],
+    body: '<!-- mfcp:group\ntitle_zh: 标签识别合作专题\n-->\n\n### Background and milestone goal\n\n面向高校联合培养。',
+    sub_issue_numbers: [],
+  });
+  assert.equal(parsedFromLabel.category, 'partner');
+  assert.deepEqual(parsedFromLabel.titleI18n, {zh: '标签识别合作专题', en: 'Partner track via label'});
+  assert.equal(parsedFromLabel.summary, '面向高校联合培养。');
+
+  // Comment metadata overrides both group/partner label and legacy heading sections.
+  const parsedOverride = parseGroupIssue({
+    number: 702,
+    title: '[Group] Comment override priority',
+    state: 'open',
+    labels: [{name: '2026'}, {name: 'group/partner'}],
+    body: [
+      '<!-- mfcp:group',
+      'title_zh: 注释优先标题',
+      'category: track',
+      'host: 注释主办方',
+      '-->',
+      '',
+      '### Chinese title',
+      '',
+      '旧版标题',
+      '',
+      '### Host and partners',
+      '',
+      '旧版主办方',
+      '',
+      '### Background and milestone goal',
+      '',
+      '正文首段内容。',
+    ].join('\n'),
+    sub_issue_numbers: [],
+  });
+  assert.equal(parsedOverride.category, 'track');
+  assert.equal(parsedOverride.titleI18n.zh, '注释优先标题');
+  assert.equal(parsedOverride.host, '注释主办方');
+  assert.equal(extractSummary(parsedOverride.summary), '正文首段内容。');
+  assert.equal(extractSummary(
+    '<!-- mfcp:group\ntitle_zh: 忽略注释\n-->\n\n### Chinese title\n\n忽略旧元数据\n\n### Background and milestone goal\n\n干净提取首段。',
+  ), '干净提取首段。');
 });
 
 test('Task Plaza and profile index build from real GitHub Task issues and repository records', async () => {

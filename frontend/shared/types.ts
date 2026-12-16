@@ -91,6 +91,9 @@ export interface TaskGroupItem {
   shortLabelI18n?: Localized;
   category?: 'track' | 'partner';
   host?: string | null;
+  audience?: string | null;
+  hardware?: string | null;
+  communityLinks?: Array<{label: string; href: string}>;
   url: string;
   state: 'open' | 'closed';
   year: number | null;

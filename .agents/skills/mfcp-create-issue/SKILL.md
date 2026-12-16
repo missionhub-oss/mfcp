@@ -90,9 +90,42 @@ QEMU 使用 `project/qemu`，`2026.v6` 接受 `processmission/qemu` 默认分支
 ```sh
 ruby <skill-dir>/scripts/prepare.rb --template 01-task.yml --inspect
 ruby <skill-dir>/scripts/prepare.rb --template 01-task.yml --answers <draft-dir>/answers.json --title '具体任务标题' --year 2026 --output <draft-dir>/prepared
+ruby <skill-dir>/scripts/prepare.rb --template 00-group.yml --answers <draft-dir>/group-answers.json --title '具体专题标题' --year 2026 --category partner --output <draft-dir>/prepared
 ```
 
-`--year` 使用用户确认的年份。用户明确指定负责人时添加 `--assignee 用户名`，脚本核对注册记录和 GitHub 身份。非任务表单不传 `--year`，也无需询问任务难度和年度。
+`--year` 使用用户确认的年份。用户明确指定负责人时添加 `--assignee 用户名`，脚本核对注册记录和 GitHub 身份。创建专题大单（`00-group.yml`）时使用 `--category track|partner`（`partner` 自动附加 `group/partner` 标签），无需询问任务难度。非任务/非专题表单不传 `--year`。
+
+## 创建专题大单（Group）规范
+
+Group Issue 遵循「标签分类 + 顶部 HTML 注释元数据 + 精简人类可读正文」三层结构，禁止在正文中手写 `### Year`、`### Projects`、`### Chinese title`、`### Short label`、`### Category`、`### Host and partners` 等机器字段：
+
+1. **分类与标签**：
+   - 原生 Issue Type：`Group`；年度标签（如 `2026`）；不添加难度标签、不分配 Assignee、不直接结算经验值。
+   - **技术专题（`track`）**：仅年度标签，项目归属自动从挂载的子任务汇总。
+   - **联合培养 / 专项合作活动（`partner`）**：额外添加 `group/partner` 标签，自动在官网 `/activities/` 与 `/activities/<number>/` 独立活动页（含二维码与交流群入口）展示，同时保留在任务广场。
+2. **创建前确认参数**：
+   - 技术专题（`track`）：中英文标题、筛选短标签（`short_zh` / `short_en`）、年度、主导导师、技术背景与任务方向。
+   - 联合培养活动（`partner`）：除上述项外，还需确认主办/协办方（`host`）、面向对象（`audience`）、开发板申请与联络人（`hardware`）以及交流群直达链接（`links`）。
+3. **顶部 HTML 注释元数据块（`<!-- mfcp:group ... -->`）**：
+   - 置于正文最顶部，GitHub 查看时完全隐藏，官网构建器（`shared/task-issue.mjs`）直接结构化解析；`prepare.rb --template 00-group.yml` 会根据 `answers.json` 中的对应键自动生成：
+
+```markdown
+<!-- mfcp:group
+title_zh: 中文专题名称
+short_zh: 中文短标签
+short_en: English short label
+category: partner
+host: 主办方 · 协办方
+audience: 面向对象说明
+hardware: 开发板申请流程与联络人
+links:
+  - 交流群名称 | https://example.com/group-link
+-->
+```
+
+4. **人类可读正文与关联**：
+   - 正文仅保留 `00-group.yml` 的 4 个核心章节：`Background and milestone goal`、`Scope and task categories`、`Mentor`、`References`。
+   - 子任务仍作为独立 `Task` 创建或复用，通过 GitHub Sub-issues 挂载到对应 `Group` 下，存在前置条件时通过 Issue Dependencies（`blockedBy`）建立依赖。
 
 脚本输出 `body.md`、`issue.json` 和 `source.json`。它根据回答生成项目、难度及年度标签，为实践任务设置原生 `type: Task`，检查年度规则存在、标签在目录和远端均存在，并按表单顺序生成 `### 原字段名称` 与回答。未填写的可选字段显示 `_No response_`。正文保留表单实际字段；标题采用表单的 `title` 前缀。
 
@@ -101,7 +134,7 @@ ruby <skill-dir>/scripts/prepare.rb --template 01-task.yml --answers <draft-dir>
 - 创建或评论前，读取实际提交身份的 GitHub 用户名和数字 ID，检查默认分支 `participants/<小写用户名>.json` 中的登记，并核对文件内的 `github_login` 和 `github_id`。尚未登记或身份不匹配时保留草稿，指向 `participants/README.md` 的 Fork 与注册 PR 流程。使用连接工具与 CLI 时分别确认实际提交账号，避免混用身份。
 
 - 任务使用原生 Issue Type `Task`、用户确认的项目标签、唯一的 `difficulty/level0` 至 `difficulty/level4` 标签及唯一的四位数字年度标签。年度须为北京时间的当前年份或未来年份，且已有对应规则与标签，不增加年度前缀。问题报告、建议和求助保留对应模板的默认标签。
-- 专题大单使用原生 Issue Type `Group`（模板 `00-group.yml`），仅添加年度标签，无需绑定项目标签（支持跨项目组织，页面自动汇总子任务所属项目），不添加难度标签、不分配 Assignee、不直接结算经验值；子任务仍作为独立 `Task` 创建或复用现有 Issue，通过 GitHub Sub-issues（`addSubIssue`）挂载到对应 `Group` 下，存在前置条件时通过 GitHub Issue Dependencies（`addBlockedBy`）建立先后依赖。
+- 专题大单使用原生 Issue Type `Group`（模板 `00-group.yml`），仅添加年度标签与可选 `group/partner` 标签（联合培养与专项合作活动），无需绑定项目标签（支持跨项目组织，页面自动汇总子任务所属项目），不添加难度标签、不分配 Assignee、不直接结算经验值；网页渲染元数据统一写入正文顶部 `<!-- mfcp:group ... -->` 注释块；子任务仍作为独立 `Task` 创建或复用现有 Issue，通过 GitHub Sub-issues（`addSubIssue`）挂载到对应 `Group` 下，存在前置条件时通过 GitHub Issue Dependencies（`addBlockedBy`）建立先后依赖。
 - 实践任务同时设置 GitHub 原生 Issue Type 为 `Task`。通过连接工具创建时传入原生类型；工具缺少该字段时，使用保留 `issue.json` 中 `type` 字段的 GitHub REST 请求。页面统计及任务事件触发的构建以原生类型为准。
 - 难度标签必须与正文中的难度选择一致，年度必须对应已发布规则。未确认时继续询问或保留草稿。发布前确认提交身份能够设置所选标签；权限不足时保留准备结果并说明需要维护者设置的内容。
 - 指定 Assignee 时确认用户明确授权、该成员已注册且 GitHub 接受该分配；不推断负责人、Mentor 授权、Milestone 或其他标签。

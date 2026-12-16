@@ -31,6 +31,17 @@ KPI metrics, rendered program brief and 2-column ordered sub-task checklist.
         <h1 class="activity-hero__title">{{ groupTitle }}</h1>
         <p v-if="group.summary" class="activity-hero__summary">{{ group.summary }}</p>
 
+        <dl v-if="group.audience || group.hardware" class="activity-hero__facts">
+          <div v-if="group.audience" class="activity-hero__fact">
+            <dt class="activity-hero__meta-label">{{ localized(copy.audienceLabel) }}</dt>
+            <dd class="activity-hero__fact-value">{{ group.audience }}</dd>
+          </div>
+          <div v-if="group.hardware" class="activity-hero__fact">
+            <dt class="activity-hero__meta-label">{{ localized(copy.hardwareLabel) }}</dt>
+            <dd class="activity-hero__fact-value">{{ group.hardware }}</dd>
+          </div>
+        </dl>
+
         <div v-if="group.mentorDetails.length" class="activity-hero__mentors">
           <span class="activity-hero__meta-label">{{ t('tasks.card.mentor') }}</span>
           <a
@@ -196,9 +207,12 @@ const copy = {
   downloadQr: {zh: '下载二维码', en: 'Download QR'},
   communityTitle: {zh: '交流与答疑群', en: 'Community & Q&A groups'},
   briefTitle: {zh: '活动说明与任务方向', en: 'Program overview'},
+  audienceLabel: {zh: '面向对象', en: 'Audience'},
+  hardwareLabel: {zh: '开发板申请', en: 'Hardware'},
 };
 
 const communityLinks = computed(() => {
+  if (props.group.communityLinks?.length) return props.group.communityLinks;
   const html = props.group.bodyHtml ?? '';
   const match = html.match(/<li>[\s\S]*?(?:交流与答疑群|交流群)[\s\S]*?<\/li>/i);
   if (match) {
@@ -368,6 +382,30 @@ watch(shareUrl, generateQr);
   font-size: var(--ef-text-sm);
   line-height: 1.65;
   color: var(--ef-ink-secondary);
+}
+
+.activity-hero__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  background: var(--ef-surface-sunken);
+  border: 1px solid var(--ef-line);
+}
+
+.activity-hero__fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: var(--ef-text-xs);
+  line-height: 1.5;
+}
+
+.activity-hero__fact-value {
+  margin: 0;
+  color: var(--ef-ink);
 }
 
 .activity-hero__mentors {
