@@ -59,6 +59,15 @@ export function formatSignoff(name, email) {
   return result;
 }
 
+const GITHUB_BOT_EMAIL = /^[0-9]+\+[a-z0-9-]+\[bot\]@users\.noreply\.github\.com$/i;
+
+export function isDisallowedNoreplyEmail(address) {
+  const value = String(address ?? '').trim();
+  if (!value || GITHUB_BOT_EMAIL.test(value)) return false;
+  const at = value.lastIndexOf('@');
+  return at >= 0 && /noreply/i.test(value.slice(at + 1));
+}
+
 export function validateCommitMessage(message, authorEmail, {commit} = {}) {
   const lines = message.replace(/\n$/, '').split('\n');
   const problems = subjectProblems(lines[0]);
@@ -71,6 +80,7 @@ export function validateCommitMessage(message, authorEmail, {commit} = {}) {
   // Inspect trailers independently of line-ending violations.
   const trailers = execFileSync('git', ['interpret-trailers', '--parse'], {input: message.replace(/\r\n/g, '\n'), encoding: 'utf8'});
   const signatures = trailers.split('\n').filter(line => line.startsWith('Signed-off-by: '));
+  const parsedSignoffs = [];
   const matches = signatures.some(line => {
     const value = line.slice('Signed-off-by: '.length);
     const separator = value.lastIndexOf(' <');
@@ -79,8 +89,18 @@ export function validateCommitMessage(message, authorEmail, {commit} = {}) {
     const githubBot = /^ <([0-9]+\+[a-z0-9-]+\[bot\])@users\.noreply\.github\.com>$/.exec(mailbox);
     if (githubBot) mailbox = ` <${JSON.stringify(githubBot[1])}@users.noreply.github.com>`;
     const parsed = addresses.parseOneAddress({input: `${JSON.stringify(value.slice(0, separator))}${mailbox}`, rfc6532: true});
+    if (parsed?.type === 'mailbox' && parsed.address) parsedSignoffs.push(parsed.address);
     return parsed?.type === 'mailbox' && parsed.name?.trim() && parsed.address.toLowerCase() === authorEmail?.toLowerCase();
   });
+  const noreplyEmails = [...new Set([authorEmail, ...parsedSignoffs].filter(isDisallowedNoreplyEmail))];
+  if (noreplyEmails.length) {
+    problems.push({
+      code: 'noreply-email',
+      message: 'Noreply email addresses are not allowed; use a real email address for the commit author and Signed-off-by. / 不允许使用 noreply 匿名邮箱，请使用真实邮箱。',
+      fix: 'Configure your real email with git config user.email "you@example.com", then run git commit --amend --reset-author -s and update your PR branch.',
+      excerpt: excerpt(noreplyEmails.join(', ')),
+    });
+  }
   if (!matches) problems.push({code: 'author-signoff', message: signatures.length
     ? "The final Signed-off-by is invalid or does not match the commit author's email."
     : "The final trailers are missing the commit author's Signed-off-by.",
