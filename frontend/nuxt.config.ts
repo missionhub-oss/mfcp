@@ -32,6 +32,9 @@ if (existsSync(dataFile)) {
     ...site.blogs.map((post: {slug: string}) => `/blogs/${post.slug}/`),
     ...site.jobs.map((job: {slug: string}) => `/jobs/${job.slug}/`),
     ...site.roadmaps.map((roadmap: {id: string}) => `/projects/${roadmap.id}/`),
+    ...(site.program?.taskCatalog?.groups ?? [])
+      .filter((group: {category?: string}) => group.category === 'partner')
+      .map((group: {number: number}) => `/activities/${group.number}/`),
   ];
 } else {
   console.warn('Nuxt data is missing. Run `npm run build:frontend` or `node scripts/prepare.mjs` before generating.');
