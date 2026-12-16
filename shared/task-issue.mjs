@@ -299,17 +299,40 @@ export function cleanTaskTitle(title, number) {
   return title.replace(/^\[task\]\s*/i, '').trim() || title;
 }
 
-// Extract optional Chinese title from "### Chinese title" section in a Group Issue body.
-export function extractGroupChineseTitle(body) {
+// Extract optional single-line metadata value from a named Group Issue section.
+function extractGroupMetaLine(body, headingPattern) {
   if (!body) return '';
-  const section = extractSection(body, /^chinese\s+title\b|中文标题/i);
+  const section = extractSection(body, headingPattern);
   if (!section) return '';
   const firstLine = section
     .replace(/<!--[\s\S]*?-->/g, '')
     .split('\n')
     .map(line => stripMarkdown(line).trim())
     .find(line => line && line !== '_No response_' && line !== 'TBD');
-  return firstLine ? firstLine.replace(/^\[group\]\s*/i, '').trim() : '';
+  return firstLine || '';
+}
+
+// Extract optional Chinese title from "### Chinese title" section in a Group Issue body.
+export function extractGroupChineseTitle(body) {
+  const line = extractGroupMetaLine(body, /^chinese\s+title\b|中文标题/i);
+  return line ? line.replace(/^\[group\]\s*/i, '').trim() : '';
+}
+
+export function extractGroupCategory(body) {
+  const line = extractGroupMetaLine(body, /^category\b|专题类型/i);
+  return /joint\s+program|partner|专项合作|联合培养/i.test(line) ? 'partner' : 'track';
+}
+
+export function extractGroupShortLabel(body, fallbackI18n) {
+  const line = extractGroupMetaLine(body, /^short\s+label\b|短标签/i);
+  if (!line) return fallbackI18n;
+  const parts = line.split('|').map(part => part.trim()).filter(Boolean);
+  if (parts.length >= 2) return {zh: parts[0], en: parts[1]};
+  return {zh: parts[0], en: parts[0]};
+}
+
+export function extractGroupHost(body) {
+  return extractGroupMetaLine(body, /^host(?:\s+and\s+partners?)?\b|主办|合作方/i) || null;
 }
 
 // 去掉 Group Issue 标题上的 [group] 前缀
@@ -393,6 +416,8 @@ export function parseTaskIssue(issue, {
     groupNumber: typeof issue.parent_number === 'number' ? issue.parent_number : null,
     groupTitle: null,
     groupTitleI18n: null,
+    groupShortLabelI18n: null,
+    groupCategory: null,
     groupOrder: null,
     blockedBy: [],
     blocking: [],
@@ -435,12 +460,19 @@ export function parseGroupIssue(issue, {
 
   const displayTitle = cleanGroupTitle(issue.title, issue.number);
   const titleZh = extractGroupChineseTitle(issue.body ?? '') || displayTitle;
+  const titleI18n = {zh: titleZh, en: displayTitle};
+  const category = extractGroupCategory(issue.body ?? '');
+  const shortLabelI18n = extractGroupShortLabel(issue.body ?? '', titleI18n);
+  const host = extractGroupHost(issue.body ?? '');
 
   return {
     number: issue.number,
     title: issue.title ?? `Group #${issue.number}`,
     displayTitle,
-    titleI18n: {zh: titleZh, en: displayTitle},
+    titleI18n,
+    shortLabelI18n,
+    category,
+    host,
     url,
     state: issue.state,
     year,
