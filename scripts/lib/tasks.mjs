@@ -25,6 +25,7 @@ import {
   knownProjectIds,
   parseGroupIssue as parseGroupFields,
   parseTaskIssue as parseTaskFields,
+  stripGroupMetaSections,
 } from '../../shared/task-issue.mjs';
 
 export {
@@ -84,21 +85,6 @@ export function renderTaskBody(body) {
 export function parseTaskIssue(issue, {rules, repositoryUrl = 'https://github.com/missionhub-oss/mfcp', knownUsers = new Map()} = {}) {
   const fields = parseTaskFields(issue, {rulesPoints: rules?.points, repositoryUrl, knownUsers});
   return {...fields, bodyHtml: renderTaskBody(issue.body ?? '')};
-}
-
-function stripGroupMetaSections(body) {
-  if (!body) return '';
-  const lines = body.replaceAll('\r\n', '\n').split('\n');
-  const kept = [];
-  let skipping = false;
-  for (const line of lines) {
-    const heading = /^#{2,4}\s+(.*)$/.exec(line.trim());
-    if (heading) {
-      skipping = /^(?:chinese\s+title\b|中文标题|category\b|专题类型|short\s+label\b|短标签|host(?:\s+and\s+partners?)?\b|主办|合作方)/i.test(heading[1] ?? '');
-    }
-    if (!skipping) kept.push(line);
-  }
-  return kept.join('\n').trim();
 }
 
 export function parseGroupIssue(issue, {repositoryUrl = 'https://github.com/missionhub-oss/mfcp', knownUsers = new Map()} = {}) {

@@ -87,6 +87,9 @@ from the MFCP tasks snapshot, with live KPIs, program cards, dedicated TaskGroup
               <span class="activity-card__bar-fill" :style="{width: `${progressPercent(group)}%`}" />
             </div>
             <span class="activity-card__bar-text">{{ group.stats.completed }} / {{ group.stats.total }} ({{ progressPercent(group) }}%)</span>
+            <Tag v-if="group.stats.blocked > 0" variant="muted" size="sm" numeric>
+              {{ localized(taskCopy.groupBlocked) }} {{ group.stats.blocked }}
+            </Tag>
           </div>
 
           <div class="activity-card__footer">
