@@ -21,6 +21,7 @@ export const taskCopy = {
   groupPartnerBadge: {zh: '联合培养', en: 'JOINT PROGRAM'},
   groupPartnerChip: {zh: '合作', en: 'Partner'},
   groupHostLabel: {zh: '主办 / 协作方', en: 'Host & partners'},
+  groupTotal: {zh: '总任务', en: 'Total'},
   allGroups: {zh: '全部专题', en: 'All groups'},
   standaloneGroup: {zh: '独立任务', en: 'Standalone tasks'},
   readyOnly: {zh: '仅看已解锁可认领', en: 'Ready to claim'},

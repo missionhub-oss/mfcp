@@ -30,6 +30,15 @@ export const demo: Demo = {
       },
     },
     {
+      id: 'partner',
+      label: {zh: '联合培养专项弹窗', en: 'Joint program dialog'},
+      props: {
+        activeGroup: sampleTaskGroups[1]!,
+        subtasks: groupTasks,
+        projectName: sampleFacetProjectName,
+      },
+    },
+    {
       id: 'dismissed',
       label: {zh: '未选中专题', en: 'Closed'},
       props: {
