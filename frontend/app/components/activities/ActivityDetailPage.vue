@@ -17,19 +17,13 @@ KPI metrics, rendered program brief and 2-column ordered sub-task checklist.
       <div class="activity-hero__main">
         <div class="activity-hero__badges">
           <Tag variant="accent">{{ localized(taskCopy.groupPartnerBadge) }}</Tag>
-          <Tag variant="outline" numeric>#{{ group.number }}</Tag>
           <Tag v-if="levelRangeLabel" variant="outline" numeric>{{ levelRangeLabel }}</Tag>
           <Tag v-if="group.year" variant="muted" numeric>{{ group.year }}</Tag>
           <Tag v-for="project in group.projects" :key="project" variant="outline">{{ projectName(project) }}</Tag>
         </div>
 
-        <div v-if="group.host" class="activity-hero__host">
-          <span class="activity-hero__host-label">{{ localized(taskCopy.groupHostLabel) }}</span>
-          <strong>{{ group.host }}</strong>
-        </div>
-
         <h1 class="activity-hero__title">{{ groupTitle }}</h1>
-        <p v-if="group.summary" class="activity-hero__summary">{{ group.summary }}</p>
+        <p v-if="group.host" class="activity-hero__host">{{ group.host }}</p>
 
         <dl v-if="group.audience || group.hardware" class="activity-hero__facts">
           <div v-if="group.audience" class="activity-hero__fact">
@@ -85,15 +79,11 @@ KPI metrics, rendered program brief and 2-column ordered sub-task checklist.
       </div>
 
       <aside class="activity-qr" :aria-label="localized(copy.shareTitle)">
-        <div class="activity-qr__head">
-          <span class="activity-qr__title">{{ localized(copy.shareTitle) }}</span>
-          <span class="activity-qr__hint">{{ localized(copy.shareHint) }}</span>
-        </div>
+        <span class="activity-qr__title">{{ localized(copy.shareTitle) }}</span>
         <div class="activity-qr__frame">
           <img v-if="qrDataUrl" :src="qrDataUrl" :alt="localized(copy.qrAlt)" width="168" height="168" />
           <div v-else class="activity-qr__placeholder" aria-hidden="true">QR</div>
         </div>
-        <div class="activity-qr__url" :title="shareUrl">{{ shareUrl }}</div>
         <div class="activity-qr__actions">
           <Button variant="control" size="sm" @click="copyLink">
             {{ copied ? localized(copy.copied) : localized(copy.copyLink) }}
@@ -354,15 +344,12 @@ watch(shareUrl, generateQr);
 }
 
 .activity-hero__host {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem;
+  margin: 0;
   font-size: var(--ef-text-sm);
+  font-weight: 600;
   color: var(--ef-accent-ink);
 }
 
-.activity-hero__host-label,
 .activity-hero__meta-label {
   font-family: var(--ef-font-tech);
   font-size: var(--ef-text-xs);
