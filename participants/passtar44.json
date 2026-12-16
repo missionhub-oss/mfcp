@@ -1,4 +1,39 @@
 {
   "github_id": 62736725,
-  "github_login": "Passtar44"
+  "github_login": "Passtar44",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-490",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 490
+        },
+        "actor": 62736725,
+        "at": "2026-12-16T07:32:14Z",
+        "digest": "7885ee669f09766e1147804d31c28a0e134f67fbfcc5d860da6641599f84520f",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/490\",\"merge_commit\":\"30f73bf85fb1ebda20a1e6e4923f9b3386379410\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 490
+  },
+  "updated_at": "2026-12-16T07:32:14Z"
 }
