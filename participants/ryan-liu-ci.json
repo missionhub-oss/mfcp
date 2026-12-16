@@ -2,8 +2,8 @@
   "github_id": 75163652,
   "github_login": "Ryan-LIU-CI",
   "schema_version": 1,
-  "level": 1,
-  "experience": 40,
+  "level": 2,
+  "experience": 100,
   "contributions": [
     {
       "id": "task-8",
@@ -81,6 +81,22 @@
       "issue": 275,
       "participant_id": 75163652,
       "mentor_id": 81150281,
+      "mentors": [
+        {
+          "mentor_id": 81150281,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 275,
+              "comment": 7030558064
+            },
+            "actor": 81150281,
+            "at": "2026-11-20T04:37:30Z",
+            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+            "details": "{\"mentor\":\"@hongquan-prog\"}"
+          }
+        }
+      ],
       "difficulty": 1,
       "policy": {
         "id": "2026.v8",
@@ -113,7 +129,6 @@
             "digest": "cf984674d9ab15421012c7e9df839f158121733e5366bc0bb77c5d71225d7720",
             "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/127450\"]}"
           },
-          "mentor_id": 81150281,
           "upstream": [
             {
               "repository": "zephyrproject-rtos/zephyr",
@@ -127,22 +142,79 @@
               "url": "https://github.com/zephyrproject-rtos/zephyr/pull/127450"
             }
           ],
-          "points": 10
+          "points": 10,
+          "mentor_id": 81150281
+        }
+      ]
+    },
+    {
+      "id": "task-390",
+      "issue": 390,
+      "participant_id": 75163652,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 390,
+          "comment": 7763416994
+        },
+        "actor": 62325246,
+        "at": "2026-12-16T07:58:18Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7763438668",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 390,
+              "comment": 7763438668
+            },
+            "actor": 62325246,
+            "at": "2026-12-16T07:59:18Z",
+            "digest": "939b525c23e9dc1f81e961ab82440cda26ab2061cd09998f5b0e33f530391de2",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/128294\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 128294,
+              "author": 75163652,
+              "merge_commit": "e37f0e144d450b516f3627ee13cfb510310d6b03",
+              "merged_at": "2026-12-15T22:49:36Z",
+              "commits": [
+                "918b295d8366b9ae2f5c5112295ff0ea5191d48b",
+                "aeccf45529a70c13e3d16ac480737ac723aa26a6"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/128294"
+            }
+          ],
+          "points": 60
         }
       ],
       "mentors": [
         {
-          "mentor_id": 81150281,
+          "mentor_id": 62325246,
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 275,
-              "comment": 7030558064
+              "issue": 390,
+              "comment": 7763416994
             },
-            "actor": 81150281,
-            "at": "2026-11-20T04:37:30Z",
-            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
-            "details": "{\"mentor\":\"@hongquan-prog\"}"
+            "actor": 62325246,
+            "at": "2026-12-16T07:58:18Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
           }
         }
       ]
@@ -170,14 +242,37 @@
       "reason": "Identity registration PR merged.",
       "evidence": [],
       "review_pr": null
+    },
+    {
+      "id": "comment-7763438668-level2",
+      "from": 1,
+      "to": 2,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 390,
+          "comment": 7763438668
+        },
+        "actor": 62325246,
+        "at": "2026-12-16T07:59:18Z",
+        "digest": "939b525c23e9dc1f81e961ab82440cda26ab2061cd09998f5b0e33f530391de2",
+        "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/128294\"]}"
+      },
+      "reason": "Annual experience and L2+ tasks thresholds met.",
+      "evidence": [],
+      "review_pr": null
     }
   ],
   "adjustments": [],
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 275,
-    "comment": 7397955163
+    "issue": 390,
+    "comment": 7763438668
   },
-  "updated_at": "2026-12-04T01:32:48Z"
+  "updated_at": "2026-12-16T07:59:18Z"
 }
