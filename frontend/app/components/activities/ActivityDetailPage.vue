@@ -54,6 +54,23 @@ KPI metrics, rendered program brief and 2-column ordered sub-task checklist.
             {{ localized(taskCopy.openGroupGithub) }}
           </Button>
         </div>
+
+        <div v-if="communityLinks.length" class="activity-hero__community">
+          <span class="activity-hero__community-label">{{ localized(copy.communityTitle) }}</span>
+          <div class="activity-hero__community-links">
+            <a
+              v-for="link in communityLinks"
+              :key="link.href"
+              :href="link.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="activity-hero__community-link"
+            >
+              <span>{{ link.label }}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
       </div>
 
       <aside class="activity-qr" :aria-label="localized(copy.shareTitle)">
@@ -159,7 +176,7 @@ import ProseBody from '~/components/content/ProseBody.vue';
 import TaskDetail from '~/components/tasks/TaskDetail.vue';
 import {statusVariant} from '~/components/tasks/task-status';
 import {taskCopy} from '~/components/tasks/tasks-copy';
-import {siteUrl} from '~/utils/content';
+import {communityUrl, qqGroups, siteUrl} from '@mfcp/content';
 
 const props = defineProps<{
   group: TaskGroupItem;
@@ -177,8 +194,30 @@ const copy = {
   copyLink: {zh: '复制链接', en: 'Copy link'},
   copied: {zh: '已复制', en: 'Copied'},
   downloadQr: {zh: '下载二维码', en: 'Download QR'},
+  communityTitle: {zh: '交流与答疑群', en: 'Community & Q&A groups'},
   briefTitle: {zh: '活动说明与任务方向', en: 'Program overview'},
 };
+
+const communityLinks = computed(() => {
+  const html = props.group.bodyHtml ?? '';
+  const match = html.match(/<li>[\s\S]*?(?:交流与答疑群|交流群)[\s\S]*?<\/li>/i);
+  if (match) {
+    const links: Array<{label: string; href: string}> = [];
+    const anchorRe = /<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = anchorRe.exec(match[0])) !== null) {
+      const href = m[1]?.replaceAll('&amp;', '&').trim();
+      const label = m[2]?.replace(/<[^>]+>/g, '').trim();
+      if (href && label) links.push({label, href});
+    }
+    if (links.length) return links;
+  }
+  const centralQq = qqGroups.find(item => item.id === 'central');
+  return [
+    ...(centralQq ? [{label: locale.value === 'en' ? 'MFCP Central China QQ' : 'MFCP 华中交流群（QQ）', href: centralQq.url}] : []),
+    {label: locale.value === 'en' ? 'MFCP Feishu Group' : 'MFCP 飞书交流群', href: communityUrl},
+  ];
+});
 
 const groupTitle = computed(() =>
   props.group.titleI18n ? localized(props.group.titleI18n) : props.group.displayTitle,
@@ -357,6 +396,47 @@ watch(shareUrl, generateQr);
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.25rem;
+}
+
+.activity-hero__community {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--ef-line);
+}
+
+.activity-hero__community-label {
+  font-family: var(--ef-font-tech);
+  font-size: var(--ef-text-xs);
+  color: var(--ef-ink-secondary);
+}
+
+.activity-hero__community-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.activity-hero__community-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  font-size: var(--ef-text-xs);
+  font-weight: 600;
+  color: var(--ef-ink);
+  background: var(--ef-surface-sunken);
+  border: 1px solid var(--ef-line-strong);
+  text-decoration: none;
+  transition: border-color var(--ef-duration-fast) var(--ef-ease-standard),
+    color var(--ef-duration-fast) var(--ef-ease-standard);
+
+  &:hover {
+    border-color: var(--ef-accent);
+    color: var(--ef-accent-ink);
+  }
 }
 
 .activity-qr {
