@@ -61,7 +61,7 @@ jobs:
         if: github.event.schedule == '17 2 * * 2' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'remind')
         run: >-
           node scripts/stale-tasks.mjs --mode remind
-          ${{ inputs.dry_run && '' || '--write' }}
+          ${{ !inputs.dry_run && '--write' || '' }}
           ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
@@ -73,7 +73,7 @@ jobs:
         run: >-
           node scripts/stale-tasks.mjs
           --mode ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'enforce' }}
-          ${{ inputs.dry_run && '' || '--write' }}
+          ${{ !inputs.dry_run && '--write' || '' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
           MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}

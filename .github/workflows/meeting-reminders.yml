@@ -48,14 +48,14 @@ jobs:
           permission-issues: write
       - name: Post weekly meeting reminders on active tasks
         if: github.event_name != 'workflow_dispatch' || inputs.mode != 'cleanup'
-        run: node scripts/meeting-reminders.mjs ${{ inputs.dry_run && '' || '--write' }}
+        run: node scripts/meeting-reminders.mjs ${{ !inputs.dry_run && '--write' || '' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
           MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
           MFCP_MEETING_REMINDER_DELAY_MS: '4000'
       - name: Clean up weekly meeting reminder comments
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'cleanup'
-        run: node scripts/meeting-reminders.mjs --cleanup ${{ inputs.dry_run && '' || '--write' }}
+        run: node scripts/meeting-reminders.mjs --cleanup ${{ !inputs.dry_run && '--write' || '' }}
         env:
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
           MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
