@@ -245,6 +245,7 @@ const strings = {
   'partners.asterinas': ['Asterinas', '星绽'],
   'partners.sipeed': ['Sipeed', '矽速科技'],
   'partners.whulug': ['WHULUG', '武汉大学珞珈极客协会'],
+  'partners.fdu': ['FDU OpenAtom Open Source Club', '复旦大学开放原子开源社团'],
   'join.title': ['Make your first contribution.', '开始你的开源贡献。'],
   'join.body': ['Register, choose a project, and join the community.', '完成注册，选择实践方向，参与社区讨论。'],
   'join.register': ['Register with a PR', '提交注册 PR'],
