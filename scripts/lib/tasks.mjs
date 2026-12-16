@@ -86,7 +86,7 @@ export function parseTaskIssue(issue, {rules, repositoryUrl = 'https://github.co
   return {...fields, bodyHtml: renderTaskBody(issue.body ?? '')};
 }
 
-function stripChineseTitleSection(body) {
+function stripGroupMetaSections(body) {
   if (!body) return '';
   const lines = body.replaceAll('\r\n', '\n').split('\n');
   const kept = [];
@@ -94,7 +94,7 @@ function stripChineseTitleSection(body) {
   for (const line of lines) {
     const heading = /^#{2,4}\s+(.*)$/.exec(line.trim());
     if (heading) {
-      skipping = /^(?:chinese\s+title\b|中文标题)/i.test(heading[1] ?? '');
+      skipping = /^(?:chinese\s+title\b|中文标题|category\b|专题类型|short\s+label\b|短标签|host(?:\s+and\s+partners?)?\b|主办|合作方)/i.test(heading[1] ?? '');
     }
     if (!skipping) kept.push(line);
   }
@@ -103,7 +103,7 @@ function stripChineseTitleSection(body) {
 
 export function parseGroupIssue(issue, {repositoryUrl = 'https://github.com/missionhub-oss/mfcp', knownUsers = new Map()} = {}) {
   const fields = parseGroupFields(issue, {repositoryUrl, knownUsers});
-  return {...fields, bodyHtml: renderTaskBody(stripChineseTitleSection(issue.body ?? ''))};
+  return {...fields, bodyHtml: renderTaskBody(stripGroupMetaSections(issue.body ?? ''))};
 }
 
 function dependencyStatus(dep, taskByNumber) {
@@ -192,6 +192,8 @@ export function buildTaskCatalog(issues, options = {}) {
       task.groupNumber = group.number;
       task.groupTitle = group.displayTitle;
       task.groupTitleI18n = group.titleI18n;
+      task.groupShortLabelI18n = group.shortLabelI18n;
+      task.groupCategory = group.category;
       const explicitIdx = group.subIssueNumbers.indexOf(task.number);
       task.groupOrder = explicitIdx >= 0 ? explicitIdx : null;
       if (!task.projects.length && group.projects.length) {
@@ -201,6 +203,8 @@ export function buildTaskCatalog(issues, options = {}) {
       task.groupNumber = null;
       task.groupTitle = null;
       task.groupTitleI18n = null;
+      task.groupShortLabelI18n = null;
+      task.groupCategory = null;
       task.groupOrder = null;
     }
   }
@@ -305,6 +309,7 @@ export function buildTaskCatalog(issues, options = {}) {
     })
     .sort((a, b) => {
       if (a.state !== b.state) return a.state === 'open' ? -1 : 1;
+      if (a.category !== b.category) return a.category === 'partner' ? -1 : 1;
       return b.number - a.number;
     });
 

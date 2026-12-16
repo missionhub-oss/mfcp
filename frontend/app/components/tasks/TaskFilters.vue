@@ -109,9 +109,15 @@ Usage:
               :key="group.number"
               size="sm"
               :data-group="String(group.number)"
+              :data-group-category="group.category || 'track'"
+              :title="`#${group.number} ${group.titleI18n ? localized(group.titleI18n) : group.title}`"
               :selected="filters.group === String(group.number)"
               @selected-change="emit('selectGroup', String(group.number))"
-            >#{{ group.number }} {{ group.titleI18n ? localized(group.titleI18n) : group.title }} <span class="task-filter-row__count">{{ group.count }}</span></FilterChip>
+            >
+              <span v-if="group.category === 'partner'" class="task-filter-row__partner">{{ localized(taskCopy.groupPartnerChip) }}</span>
+              {{ group.shortLabelI18n ? localized(group.shortLabelI18n) : (group.titleI18n ? localized(group.titleI18n) : group.title) }}
+              <span class="task-filter-row__count">{{ group.count }}</span>
+            </FilterChip>
             <FilterChip
               v-if="(standaloneCount ?? 0) > 0"
               size="sm"
@@ -355,6 +361,19 @@ function onSortChange(value: string | string[] | null) {
   font-size: var(--ef-text-xs);
   font-variant-numeric: tabular-nums;
   color: var(--ef-ink-secondary);
+}
+
+.task-filter-row__partner {
+  display: inline-block;
+  margin-right: 0.375rem;
+  padding: 0 0.3125rem;
+  background: var(--ef-action);
+  color: var(--ef-action-ink, #ffffff);
+  font-family: var(--ef-font-tech);
+  font-size: var(--ef-text-micro);
+  font-weight: 700;
+  line-height: 1.45;
+  vertical-align: middle;
 }
 
 /* Selected FilterChips invert their surface/ink; inherit inverse ink so counts stay legible in light and dark themes */

@@ -114,7 +114,31 @@ test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and re
     title: '[Group] ROCK 5B platform enablement',
     type: {name: 'Group'},
     labels: [{name: '2026'}],
-    body: '### Chinese title\n\nROCK 5B 平台支持\n\n### Background and milestone goal\n\nPair QEMU modeling with Zephyr drivers.\n\n### Mentor\n\n@zevorn',
+    body: [
+      '### Category',
+      '',
+      'Joint program / 专项合作与联合培养',
+      '',
+      '### Chinese title',
+      '',
+      'ROCK 5B 平台支持',
+      '',
+      '### Short label',
+      '',
+      '华科联合培养 | HUST Joint Program',
+      '',
+      '### Host and partners',
+      '',
+      '华中科技大学开放原子开源俱乐部主办 · MissionHub 协作',
+      '',
+      '### Background and milestone goal',
+      '',
+      'Pair QEMU modeling with Zephyr drivers.',
+      '',
+      '### Mentor',
+      '',
+      '@zevorn',
+    ].join('\n'),
     sub_issue_numbers: [601, 602],
   };
   const crossQemu = {
@@ -137,10 +161,16 @@ test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and re
   const crossCatalog = buildTaskCatalog([crossGroup, crossQemu, crossZephyr]);
   assert.deepEqual(crossCatalog.groups[0].projects, ['zephyr', 'qemu']);
   assert.deepEqual(crossCatalog.groups[0].titleI18n, {zh: 'ROCK 5B 平台支持', en: 'ROCK 5B platform enablement'});
-  assert.doesNotMatch(crossCatalog.groups[0].bodyHtml, /Chinese title/);
+  assert.deepEqual(crossCatalog.groups[0].shortLabelI18n, {zh: '华科联合培养', en: 'HUST Joint Program'});
+  assert.equal(crossCatalog.groups[0].category, 'partner');
+  assert.equal(crossCatalog.groups[0].host, '华中科技大学开放原子开源俱乐部主办 · MissionHub 协作');
+  assert.doesNotMatch(crossCatalog.groups[0].bodyHtml, /Chinese title|Short label|Host and partners/);
   assert.deepEqual(crossCatalog.items.find(item => item.number === 602).groupTitleI18n, {zh: 'ROCK 5B 平台支持', en: 'ROCK 5B platform enablement'});
+  assert.deepEqual(crossCatalog.items.find(item => item.number === 602).groupShortLabelI18n, {zh: '华科联合培养', en: 'HUST Joint Program'});
+  assert.equal(crossCatalog.items.find(item => item.number === 602).groupCategory, 'partner');
   assert.equal(crossCatalog.items.find(item => item.number === 602).isBlocked, true);
   assert.deepEqual(group.titleI18n, {zh: 'QEMU: MusePi Pro platform support', en: 'QEMU: MusePi Pro platform support'});
+  assert.equal(group.category, 'track');
 
   // Circular dependencies must fail validation cleanly.
   const cyclicA = {...task2, blocked_by: [{number: 503, state: 'open', state_reason: null}]};

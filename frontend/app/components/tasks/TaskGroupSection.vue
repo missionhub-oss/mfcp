@@ -10,7 +10,7 @@ Usage:
     <div class="task-group__head">
       <div class="task-group__lead">
         <div class="task-group__badges">
-          <Tag variant="accent" size="sm">GROUP</Tag>
+          <Tag variant="accent" size="sm">{{ group.category === 'partner' ? localized(taskCopy.groupPartnerBadge) : 'GROUP' }}</Tag>
           <Tag variant="outline" size="sm" numeric>#{{ group.number }}</Tag>
           <Tag v-if="levelRangeLabel" variant="outline" size="sm" numeric>{{ levelRangeLabel }}</Tag>
           <Tag v-for="project in group.projects" :key="project" variant="muted" size="sm">{{ projectName(project) }}</Tag>
@@ -25,6 +25,7 @@ Usage:
           >{{ group.titleI18n ? localized(group.titleI18n) : group.displayTitle }}</a>
         </h3>
 
+        <p v-if="group.host" class="task-group__host">{{ group.host }}</p>
         <p v-if="group.summary" class="task-group__summary">{{ group.summary }}</p>
       </div>
 
@@ -163,6 +164,13 @@ function onOpenGroup(event: MouseEvent) {
       text-underline-offset: 0.2em;
     }
   }
+}
+
+.task-group__host {
+  margin: 0;
+  font-size: var(--ef-text-xs);
+  font-weight: 600;
+  color: var(--ef-accent-ink);
 }
 
 .task-group__summary {

@@ -88,6 +88,9 @@ export interface TaskGroupItem {
   title: string;
   displayTitle: string;
   titleI18n?: Localized;
+  shortLabelI18n?: Localized;
+  category?: 'track' | 'partner';
+  host?: string | null;
   url: string;
   state: 'open' | 'closed';
   year: number | null;
@@ -144,6 +147,8 @@ export interface TaskItem {
   groupNumber?: number | null;
   groupTitle?: string | null;
   groupTitleI18n?: Localized | null;
+  groupShortLabelI18n?: Localized | null;
+  groupCategory?: 'track' | 'partner' | null;
   groupOrder?: number | null;
   blockedBy?: TaskDependencyRef[];
   blocking?: TaskDependencyRef[];

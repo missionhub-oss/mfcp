@@ -11,11 +11,35 @@ body:
         Group 专题大单用于统筹多阶段或 L3/L4 复杂专题，支持跨项目组织（例如 QEMU 建模与 Zephyr 驱动协同推进），无需单独绑定项目，系统会自动汇总子任务所属项目。请通过 GitHub Sub-issues 挂载可执行子任务（type: Task），并通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖。
         Group issues are not claimed or settled for XP directly; each child Task is claimed, reviewed and settled independently.
         Group 本身不开放认领也不单独结算经验值；所有子任务均作为独立 Task 分别认领、验收与结算。
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Choose whether this group is a technical track or a joint partner program / 选择专题类型：技术专题或专项合作与联合培养
+      options:
+        - Technical track / 技术专题
+        - Joint program / 专项合作与联合培养
+    validations:
+      required: false
   - type: input
     id: title_zh
     attributes:
       label: Chinese title
       description: Optional Chinese title shown when viewing the Task Plaza in Chinese (falls back to the Issue title when omitted) / 可选中文专题名称，中文界面优先显示（留空时回退到 Issue 英文标题）
+    validations:
+      required: false
+  - type: input
+    id: short_label
+    attributes:
+      label: Short label
+      description: Optional concise filter chip label (use "中文 | English" for bilingual short labels, e.g. "华科开源俱乐部联合培养 | HUST OpenAtom Joint Program") / 可选筛选栏短标签（支持 "中文 | English" 双语写法，留空时回退到完整标题）
+    validations:
+      required: false
+  - type: input
+    id: host
+    attributes:
+      label: Host and partners
+      description: Optional host and collaborating organizations for joint programs (e.g. "HUST OpenAtom Club (Host) · MissionHub (Co-organizer)") / 可选主办方与协作方说明（例如：华中科技大学开放原子开源俱乐部主办 · MissionHub 协作）
     validations:
       required: false
   - type: textarea
