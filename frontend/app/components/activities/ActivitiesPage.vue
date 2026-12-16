@@ -55,9 +55,9 @@ from the MFCP tasks snapshot, with live KPIs, program cards, dedicated TaskGroup
             </div>
 
             <h2 class="activity-card__title">
-              <button type="button" class="activity-card__title-btn" @click="openGroup(group.number)">
+              <NuxtLink :to="`/activities/${group.number}/`" class="activity-card__title-link">
                 {{ groupTitle(group) }}
-              </button>
+              </NuxtLink>
             </h2>
 
             <p v-if="group.summary" class="activity-card__summary">{{ group.summary }}</p>
@@ -109,7 +109,7 @@ from the MFCP tasks snapshot, with live KPIs, program cards, dedicated TaskGroup
             </div>
 
             <div class="activity-card__actions">
-              <Button variant="action" size="sm" @click="openGroup(group.number)">
+              <Button variant="action" size="sm" :as="NuxtLink" :to="`/activities/${group.number}/`">
                 {{ localized(copy.openDetail) }}
               </Button>
               <Button variant="control" size="sm" :as="NuxtLink" :to="`/tasks/?group=${group.number}`">
@@ -135,33 +135,15 @@ from the MFCP tasks snapshot, with live KPIs, program cards, dedicated TaskGroup
         </PanelBody>
       </Panel>
     </section>
-
-    <TaskGroupDetail
-      :active-group="activeGroup"
-      :subtasks="activeGroupTasks"
-      :project-name="projectName"
-      @close="activeGroupNumber = null"
-      @open-task="openTask"
-    />
-
-    <TaskDetail
-      :active-task="activeTask"
-      :project-name="projectName"
-      @close="activeTaskNumber = null"
-      @open-group="openGroup"
-      @open-task="openTask"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from 'vue';
+import {computed} from 'vue';
 import {NuxtLink} from '#components';
 import {Avatar, Button, Panel, PanelBody, PanelHeader, Tag} from 'endfield-ui';
-import type {TaskGroupItem, TaskItem} from '~~/shared/types';
+import type {TaskGroupItem} from '~~/shared/types';
 import type {TasksPayload} from '~/components/tasks/useTasksPage';
-import TaskGroupDetail from '~/components/tasks/TaskGroupDetail.vue';
-import TaskDetail from '~/components/tasks/TaskDetail.vue';
 import {taskCopy} from '~/components/tasks/tasks-copy';
 import {repositoryUrl} from '~/utils/content';
 
@@ -230,42 +212,6 @@ const progressPercent = (group: TaskGroupItem) => {
   if (!group.stats.total) return 0;
   return Math.round((group.stats.completed / group.stats.total) * 100);
 };
-
-const activeGroupNumber = ref<number | null>(null);
-const activeTaskNumber = ref<number | null>(null);
-
-const activeGroup = computed<TaskGroupItem | null>(() =>
-  activeGroupNumber.value === null
-    ? null
-    : (props.payload.groups ?? []).find(group => group.number === activeGroupNumber.value) ?? null,
-);
-
-const activeGroupTasks = computed<TaskItem[]>(() => {
-  if (activeGroupNumber.value === null) return [];
-  return (props.payload.items ?? [])
-    .filter(item => item.groupNumber === activeGroupNumber.value)
-    .sort((left, right) => {
-      const lo = left.groupOrder ?? Number.MAX_SAFE_INTEGER;
-      const ro = right.groupOrder ?? Number.MAX_SAFE_INTEGER;
-      return lo !== ro ? lo - ro : left.number - right.number;
-    });
-});
-
-const activeTask = computed<TaskItem | null>(() =>
-  activeTaskNumber.value === null
-    ? null
-    : (props.payload.items ?? []).find(item => item.number === activeTaskNumber.value) ?? null,
-);
-
-function openGroup(number: number) {
-  activeTaskNumber.value = null;
-  activeGroupNumber.value = number;
-}
-
-function openTask(number: number) {
-  activeGroupNumber.value = null;
-  activeTaskNumber.value = number;
-}
 </script>
 
 <style scoped lang="scss">
@@ -402,14 +348,9 @@ function openTask(number: number) {
   line-height: 1.3;
 }
 
-.activity-card__title-btn {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  font: inherit;
+.activity-card__title-link {
   color: var(--ef-ink);
-  cursor: pointer;
+  text-decoration: none;
 
   &:hover {
     color: var(--ef-accent-ink);

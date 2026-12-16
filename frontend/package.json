@@ -18,11 +18,13 @@
     "endfield-ui": "^0.3.0",
     "marked": "^17.0.0",
     "nuxt": "^4.7.1",
+    "qrcode": "^1.5.4",
     "vue": "^3.5.47",
     "vue-router": "^4.6.3"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "@types/qrcode": "^1.5.6",
     "playwright-core": "^1.65.2",
     "sass": "^1.108.2",
     "typescript": "^6.0.3",

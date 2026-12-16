@@ -248,6 +248,7 @@ function cleanBriefSentence(raw) {
 export function extractSummary(body) {
   if (!body) return '';
   const candidates = [
+    extractSection(body, /^overview\b|活动说明|背景与/i),
     extractSection(body, /^background\b|问题背景/i),
     extractSection(body, /^difficulty rationale\b|难度依据/i),
     extractSection(body, /^goals?\b|目标与交付/i),
