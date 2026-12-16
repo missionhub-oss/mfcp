@@ -8,7 +8,7 @@ Usage:
 <template>
   <Dialog
     id="task-group-detail-dialog"
-    size="md"
+    size="lg"
     :open="Boolean(activeGroup)"
     :title="activeGroupTitle"
     :close-label="t('tasks.detail.close')"
@@ -57,6 +57,8 @@ Usage:
         </PanelRows>
       </Panel>
 
+      <ProseBody v-if="activeGroup.bodyHtml" class="group-detail__body" :html="activeGroup.bodyHtml" :lang="bodyLang" />
+
       <Panel class="group-detail__subtasks">
         <PanelHeader variant="line">{{ localized(taskCopy.groupSubtasksTitle) }}</PanelHeader>
         <PanelBody>
@@ -86,8 +88,6 @@ Usage:
           <p v-else class="group-detail__empty">{{ localized(taskCopy.groupNoSubtasks) }}</p>
         </PanelBody>
       </Panel>
-
-      <ProseBody v-if="activeGroup.bodyHtml" class="group-detail__body" :html="activeGroup.bodyHtml" :lang="bodyLang" />
     </template>
 
     <template #footer>
