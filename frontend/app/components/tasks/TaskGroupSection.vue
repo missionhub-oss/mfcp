@@ -6,7 +6,12 @@ Usage:
     project-filter="all" tag-filter="all" @open-group="openGroupDetail" />
 -->
 <template>
-  <Panel class="task-group" :id="`group-${group.number}`" :data-group-number="group.number">
+  <Panel
+    class="task-group"
+    :class="{'task-group--partner': group.category === 'partner'}"
+    :id="`group-${group.number}`"
+    :data-group-number="group.number"
+  >
     <div class="task-group__head">
       <div class="task-group__lead">
         <div class="task-group__badges">
@@ -131,6 +136,10 @@ function onOpenGroup(event: MouseEvent) {
   padding: 1rem 1.125rem;
   background: var(--ef-surface-sunken);
   border-bottom: 1px solid var(--ef-line);
+}
+
+.task-group--partner .task-group__head {
+  border-left: 4px solid var(--ef-accent);
 }
 
 .task-group__lead {

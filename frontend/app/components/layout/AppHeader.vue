@@ -152,6 +152,7 @@ const portalUrl = 'https://missionhub-oss.github.io/website/';   // the communit
 
 const sections = [
   {path: 'leaderboard', label: 'nav.ranking'},
+  {path: 'activities', label: 'nav.activities'},
   {path: 'jobs', label: 'nav.jobs'},
   {path: 'blogs', label: 'nav.blogs'},
 ] as const;

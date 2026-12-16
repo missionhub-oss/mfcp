@@ -11,6 +11,7 @@ const strings = {
   'meta.title.jobs': ['Jobs · Mission Forge Contributor Program', '招聘 · MFCP 开源人才培养计划'],
   'meta.title.projects': ['Open Source Contribution Guide · Mission Forge Contributor Program', '开源贡献指南 · MFCP 开源人才培养计划'],
   'meta.title.events': ['Events · Mission Forge Contributor Program', '活动 · MFCP 开源人才培养计划'],
+  'meta.title.activities': ['Activities & Joint Programs · Mission Forge Contributor Program', '活动与联合培养 · MFCP 开源人才培养计划'],
   'meta.suffix.news': ['MFCP News', 'MFCP 新闻'],
   'meta.suffix.blogs': ['MFCP Blogs', 'MFCP 技术博客'],
   'meta.suffix.jobs': ['MFCP Jobs', 'MFCP 招聘'],
@@ -21,6 +22,7 @@ const strings = {
   'nav.home': ['Mission Forge home', 'Mission Forge 首页'],
   'nav.program': ['The program', '计划介绍'],
   'nav.ranking': ['Open Source Dojo', '开源道场'],
+  'nav.activities': ['Activities', '活动'],
   'nav.jobs': ['Jobs', '招聘'],
   'nav.blogs': ['Blogs', '博客'],
   'nav.projects': ['Contribution Guide', '开源贡献指南'],
@@ -435,7 +437,7 @@ export const qqGroups = [
 export const repositorySlug = 'missionhub-oss/mfcp';
 export const repositoryUrl = `https://github.com/${repositorySlug}`;
 export const siteUrl = 'https://missionhub-oss.github.io/mfcp/';
-export const reservedRoutes = ['assets', 'blogs', 'events', 'gallery', 'jobs', 'leaderboard', 'news', 'profile', 'projects', 'slides', 'tasks'];
+export const reservedRoutes = ['activities', 'assets', 'blogs', 'events', 'gallery', 'jobs', 'leaderboard', 'news', 'profile', 'projects', 'slides', 'tasks'];
 export const projects = [
   {id: 'zephyr', name: 'Zephyr', aliases: ['zephyr'], repositories: ['zephyrproject-rtos/zephyr']},
   {id: 'linux', name: 'Linux', aliases: ['linux', 'openruyi'], repositories: [
