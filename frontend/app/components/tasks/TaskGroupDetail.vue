@@ -59,6 +59,9 @@ Usage:
             <span class="group-detail__bar-fill" :style="{width: `${progressPercent}%`}" />
           </div>
           <span class="group-detail__bar-label">{{ activeGroup.stats.completed }} / {{ activeGroup.stats.total }} ({{ progressPercent }}%)</span>
+          <Tag v-if="activeGroup.stats.blocked > 0" variant="muted" size="sm" numeric>
+            {{ localized(taskCopy.groupBlocked) }} {{ activeGroup.stats.blocked }}
+          </Tag>
         </div>
 
         <div v-if="activeGroup.mentorDetails.length || activeGroup.updatedAt" class="group-detail__partner-meta">

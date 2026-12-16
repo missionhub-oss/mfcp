@@ -335,6 +335,24 @@ export function extractGroupHost(body) {
   return extractGroupMetaLine(body, /^host(?:\s+and\s+partners?)?\b|主办|合作方/i) || null;
 }
 
+const GROUP_META_HEADING = /^(?:chinese\s+title\b|中文标题|category\b|专题类型|short\s+label\b|短标签|host(?:\s+and\s+partners?)?\b|主办|合作方|year\b|任务年度|projects?\b|所属项目|mentors?\b|导师)/i;
+
+// Strip structured Group metadata sections already rendered in badges, header and mentor bars.
+export function stripGroupMetaSections(body) {
+  if (!body) return '';
+  const lines = body.replaceAll('\r\n', '\n').split('\n');
+  const kept = [];
+  let skipping = false;
+  for (const line of lines) {
+    const heading = /^#{2,4}\s+(.*)$/.exec(line.trim());
+    if (heading) {
+      skipping = GROUP_META_HEADING.test(heading[1] ?? '');
+    }
+    if (!skipping) kept.push(line);
+  }
+  return kept.join('\n').trim();
+}
+
 // 去掉 Group Issue 标题上的 [group] 前缀
 export function cleanGroupTitle(title, number) {
   if (!title) return `Group #${number}`;
@@ -411,7 +429,7 @@ export function parseTaskIssue(issue, {
     createdAt: issue.created_at ?? null,
     updatedAt: issue.updated_at ?? null,
     closedAt: issue.closed_at ?? null,
-    summary: extractSummary(issue.body ?? ''),
+    summary: extractSummary(stripGroupMetaSections(issue.body ?? '')),
     objectives: extractObjectives(issue.body ?? ''),
     groupNumber: typeof issue.parent_number === 'number' ? issue.parent_number : null,
     groupTitle: null,
@@ -485,7 +503,7 @@ export function parseGroupIssue(issue, {
     createdAt: issue.created_at ?? null,
     updatedAt: issue.updated_at ?? null,
     closedAt: issue.closed_at ?? null,
-    summary: extractSummary(issue.body ?? ''),
+    summary: extractSummary(stripGroupMetaSections(issue.body ?? '')),
     subIssueNumbers: Array.isArray(issue.sub_issue_numbers)
       ? issue.sub_issue_numbers.filter(num => typeof num === 'number')
       : [],
