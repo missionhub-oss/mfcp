@@ -3,8 +3,80 @@
   "github_login": "peisong0528-maker",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 30,
+  "contributions": [
+    {
+      "id": "task-86",
+      "issue": 86,
+      "participant_id": 237250879,
+      "mentor_id": 81150281,
+      "difficulty": 2,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 30,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 86,
+          "comment": 7804523766
+        },
+        "actor": 81150281,
+        "at": "2026-12-17T11:31:11Z",
+        "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+        "details": "{\"mentor\":\"@hongquan-prog\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7804581061",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 86,
+              "comment": 7804581061
+            },
+            "actor": 81150281,
+            "at": "2026-12-17T11:33:35Z",
+            "digest": "8d1c8d7bac3649df90b8188afdde5560d4528a47f69a09148d37eecf0c742114",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/125416\"]}"
+          },
+          "mentor_id": 81150281,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 125416,
+              "author": 237250879,
+              "merge_commit": "08e8038afbfd9f7bd07cee17361ce06db08beb4e",
+              "merged_at": "2026-11-20T17:29:35Z",
+              "commits": [
+                "43e0c769093c80d21c3c7bb58b6dafeefba6c8e3"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/125416"
+            }
+          ],
+          "points": 30
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 81150281,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 86,
+              "comment": 7804523766
+            },
+            "actor": 81150281,
+            "at": "2026-12-17T11:31:11Z",
+            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+            "details": "{\"mentor\":\"@hongquan-prog\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-194",
@@ -30,9 +102,11 @@
     }
   ],
   "adjustments": [],
+  "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 194
+    "kind": "comment",
+    "issue": 86,
+    "comment": 7804581061
   },
-  "updated_at": "2026-11-11T05:24:21Z"
+  "updated_at": "2026-12-17T11:33:35Z"
 }
