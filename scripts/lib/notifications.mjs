@@ -14,12 +14,14 @@ export const notificationStateSchema = z.strictObject({
   })).default({}),
 });
 
-function latestSettledTaskIssue(profile) {
+function latestSettledTaskIssue(profile, beforeTime = null) {
+  const cutoff = beforeTime ? Date.parse(beforeTime) : Number.POSITIVE_INFINITY;
   let latest = null;
   for (const task of profile.contributions) {
     const settlement = activeSettlement(profile, task);
     if (!settlement) continue;
     const at = Date.parse(settlement.proof.at);
+    if (Number.isFinite(cutoff) && at > cutoff) continue;
     if (!latest || at > latest.at || (at === latest.at && task.issue > latest.issue)) {
       latest = {issue: task.issue, at};
     }
@@ -56,7 +58,7 @@ export function notificationsFor(profile) {
     if (source.kind === 'registration') {
       issue = source.pr;
     } else if (source.kind === 'policy') {
-      const settledIssue = latestSettledTaskIssue(p);
+      const settledIssue = latestSettledTaskIssue(p, promotion.proof.at) ?? latestSettledTaskIssue(p);
       const registrationPr = p.promotions.find(event => event.proof.source.kind === 'registration')?.proof.source.pr ?? null;
       issue = settledIssue ?? registrationPr;
       afterCompletion = Boolean(settledIssue);
@@ -88,7 +90,11 @@ export function notificationsFor(profile) {
 }
 
 const marker = message => `<!-- mfcp-notification:${message.key} -->`;
-export const notificationDelivered = (message, state) => state.delivered[message.key]?.issue === message.issue;
+export const notificationDelivered = (message, state) => (
+  message.kind === 'promotion'
+    ? Boolean(state.delivered[message.key])
+    : state.delivered[message.key]?.issue === message.issue
+);
 
 export async function deliverNotifications(client, profiles, {appId, slug, write = false,
   state = notificationStateSchema.parse({}), checkpoint = async () => {}} = {}) {
