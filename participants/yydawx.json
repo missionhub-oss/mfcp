@@ -3,7 +3,7 @@
   "github_login": "yydawx",
   "schema_version": 1,
   "level": 2,
-  "experience": 260,
+  "experience": 320,
   "contributions": [
     {
       "id": "task-158",
@@ -456,6 +456,22 @@
       "issue": 426,
       "participant_id": 195621032,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 426,
+              "comment": 7723775883
+            },
+            "actor": 62325246,
+            "at": "2026-12-15T04:42:17Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 1,
       "policy": {
         "id": "2026.v8",
@@ -488,7 +504,6 @@
             "digest": "6a152026824baf3f98416264ce1ce4608776759c28b70022b9fa67ee74debcd5",
             "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/128626\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "zephyrproject-rtos/zephyr",
@@ -502,7 +517,64 @@
               "url": "https://github.com/zephyrproject-rtos/zephyr/pull/128626"
             }
           ],
-          "points": 10
+          "points": 10,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-248",
+      "issue": 248,
+      "participant_id": 195621032,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 248,
+          "comment": 7158026721
+        },
+        "actor": 62325246,
+        "at": "2026-11-25T09:12:49Z",
+        "digest": "ac0d7634856fe88eb18586b5f5e8fd68847a43cabd60ab13f854199be2a6d0f3",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7798129939",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 248,
+              "comment": 7798129939
+            },
+            "actor": 62325246,
+            "at": "2026-12-17T07:06:32Z",
+            "digest": "337c01dda64cf44309c12bb33ebfbcc25a5428e400efb88a3d956948b4500333",
+            "details": "{\"pull_requests\":[\"https://github.com/humanfia/humanize/pull/969\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "humanfia/humanize",
+              "number": 969,
+              "author": 195621032,
+              "merge_commit": "77f297dd1bd9f89d5782db17b49c595f4e742bbb",
+              "merged_at": "2026-12-16T23:29:06Z",
+              "commits": [
+                "0640452d1418140bc45ed9ae58931b6e198dbc64",
+                "f42e97fac5145afa5741f54d08e95043e0d3efa6"
+              ],
+              "url": "https://github.com/humanfia/humanize/pull/969"
+            }
+          ],
+          "points": 60
         }
       ],
       "mentors": [
@@ -511,12 +583,12 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 426,
-              "comment": 7723775883
+              "issue": 248,
+              "comment": 7158026721
             },
             "actor": 62325246,
-            "at": "2026-12-15T04:42:17Z",
-            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "at": "2026-11-25T09:12:49Z",
+            "digest": "ac0d7634856fe88eb18586b5f5e8fd68847a43cabd60ab13f854199be2a6d0f3",
             "details": "{\"mentor\":\"@zevorn\"}"
           }
         }
@@ -574,8 +646,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 426,
-    "comment": 7723776774
+    "issue": 248,
+    "comment": 7798129939
   },
-  "updated_at": "2026-12-15T04:42:19Z"
+  "updated_at": "2026-12-17T07:06:32Z"
 }
