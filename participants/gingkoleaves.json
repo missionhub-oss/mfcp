@@ -3,8 +3,82 @@
   "github_login": "Gingkoleaves",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 10,
+  "contributions": [
+    {
+      "id": "task-51",
+      "issue": 51,
+      "participant_id": 176694783,
+      "mentor_id": 62325246,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 51,
+          "comment": 7651626086
+        },
+        "actor": 62325246,
+        "at": "2026-12-12T12:32:03Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7839003372",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 51,
+              "comment": 7839003372
+            },
+            "actor": 62325246,
+            "at": "2026-12-18T11:27:38Z",
+            "digest": "b5e1b8014cb0e92691afd2016c856e3b45cee108c65e7ca4bf5542c216ea6f87",
+            "details": "{\"pull_requests\":[\"https://github.com/elisa-tech/wg-aerospace/pull/267\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "elisa-tech/wg-aerospace",
+              "number": 267,
+              "author": 176694783,
+              "merge_commit": "4b810af9320555c1496fd3f89e5f30e71916c78c",
+              "merged_at": "2026-12-11T15:06:35Z",
+              "commits": [
+                "e0b469128005a58f36b0c11ae993a2535c958f4b",
+                "cbe0954609b5be0a0ad167d0035590717f812be5",
+                "4044f3be4842725e9cd1564477bcf420af5ded2a"
+              ],
+              "url": "https://github.com/elisa-tech/wg-aerospace/pull/267"
+            }
+          ],
+          "points": 10
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 51,
+              "comment": 7651626086
+            },
+            "actor": 62325246,
+            "at": "2026-12-12T12:32:03Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-56",
@@ -30,9 +104,11 @@
     }
   ],
   "adjustments": [],
+  "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 56
+    "kind": "comment",
+    "issue": 51,
+    "comment": 7839003372
   },
-  "updated_at": "2026-10-25T06:07:01Z"
+  "updated_at": "2026-12-18T11:27:38Z"
 }
