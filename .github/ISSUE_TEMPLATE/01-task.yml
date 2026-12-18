@@ -78,6 +78,16 @@ body:
       description: Preserve technical checks and evidence; specify the target repository's human co-author tags and DCO rules / 保留技术检查和验证证据，明确目标仓库的人类协作者标签、签署顺序与 DCO 要求及例外
     validations:
       required: true
+  - type: textarea
+    id: community
+    attributes:
+      label: Community & Weekly Meetings / 交流群与每周交流会
+      description: Keep the default community group and weekly meeting links / 保留默认交流群与每周交流会入口
+      value: |
+        > [!TIP]
+        > 推进任务过程中遇到环境、设计或评审问题，欢迎随时在交流群同步进度或参加每周交流会获得导师集中答疑：
+        > - **交流群**：[MFCP 飞书总群](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f)、[Discord 社区](https://discord.gg/xVs3eKXfKc)、QQ 区域交流群（[华中群](https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8)、[华南群](https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk)、[华北群](https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW)）
+        > - **每周交流会**：每周四 20:00 **MFCP Meetup** 开源实践分享会、每周五 14:00–15:00 **MFCP 进展答疑周会**，日程与入会入口见 [MFCP 会议页面](https://missionhub-oss.github.io/website/meetings/mfcp/)。
   - type: input
     id: mentor
     attributes:
@@ -94,7 +104,4 @@ body:
     id: references
     attributes:
       label: References / 参考资料
-      description: Documentation and source links (keep the community groups and weekly meetings entry at the end) / 文档与源码链接（保留末尾的交流群与每周例会入口）
-      value: |
-        - 交流群：欢迎加入 [MFCP 飞书总群](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f)、[Discord 社区](https://discord.gg/xVs3eKXfKc) 或 QQ 区域交流群（[华中群](https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8)、[华南群](https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk)、[华北群](https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW)），随时同步进展与提问。
-        - 每周交流会：欢迎参加每周四 20:00 **MFCP Meetup** 开源实践分享会与每周五 14:00–15:00 **MFCP 进展答疑周会**，日程与入会入口见 [MFCP 会议页面](https://missionhub-oss.github.io/website/meetings/mfcp/)。
+      description: Documentation and source links / 文档与源码链接
