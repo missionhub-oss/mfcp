@@ -8,7 +8,35 @@ import {z} from 'zod';
 import {createClient, DEFAULT_REPOSITORY, apiUsage} from './lib/github.mjs';
 import {isRateLimited, readProcessingState, saveProcessingState} from './lib/processing-state.mjs';
 import {parseCommand} from './lib/commands.mjs';
-import {beijingWeekKey, isMeetingReminderComment} from './meeting-reminders.mjs';
+
+export const MEETING_REMINDER_MARKER_RE = /<!-- mfcp-meeting-reminder:\d+:\d{4}-W\d{2} -->/;
+
+export function beijingWeekKey(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Shanghai',
+  }).formatToParts(now);
+  const year = Number(parts.find(p => p.type === 'year').value);
+  const month = Number(parts.find(p => p.type === 'month').value);
+  const day = Number(parts.find(p => p.type === 'day').value);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const weekday = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - weekday);
+  const isoYear = date.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+  const week = Math.ceil((((date - yearStart) / 86_400_000) + 1) / 7);
+  return `${isoYear}-W${String(week).padStart(2, '0')}`;
+}
+
+export function meetingReminderMarker(issueNumber, weekKey) {
+  return `<!-- mfcp-meeting-reminder:${issueNumber}:${weekKey} -->`;
+}
+
+export function isMeetingReminderComment(comment, botLogin) {
+  return comment?.user?.login === botLogin && MEETING_REMINDER_MARKER_RE.test(String(comment.body ?? ''));
+}
 
 export const PATROL_DAYS = 14;
 export const REMINDER_MIN_GAP_DAYS = 12;

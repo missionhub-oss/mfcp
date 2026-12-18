@@ -249,7 +249,12 @@ def prepare(options)
     else
       raise "Expected text: #{id}" unless value.is_a?(String)
       raise "Input must be one line: #{id}" if field['type'] == 'input' && value.match?(/[\r\n]/)
-      value.strip
+      text = value.strip
+      if template == '01-task.yml' && id == 'references' && !text.include?('missionhub-oss.github.io/website/meetings/')
+        default_value = attributes['value']
+        text = "#{text}\n#{default_value.strip}" if default_value.is_a?(String) && !default_value.strip.empty?
+      end
+      text
     end
     "### #{attributes.fetch('label')}\n\n#{answer}"
   end

@@ -94,6 +94,7 @@ body:
     id: references
     attributes:
       label: References / 参考资料
-      description: Documentation and source links (keep the community meetings link for Q&A and technical discussion) / 文档与源码链接（保留社区技术周会链接以便集中答疑或技术讨论）
+      description: Documentation and source links (keep the community groups and weekly meetings entry at the end) / 文档与源码链接（保留末尾的交流群与每周例会入口）
       value: |
-        - 可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见 [MissionHub 社区会议页面](https://missionhub-oss.github.io/website/meetings/)。
+        - 交流群：欢迎加入 [MFCP 飞书总群](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f)、[Discord 社区](https://discord.gg/xVs3eKXfKc) 或 QQ 区域交流群（[华中群](https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8)、[华南群](https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk)、[华北群](https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW)），随时同步进展与提问。
+        - 每周交流会：欢迎参加每周四 20:00 **MFCP Meetup** 开源实践分享会与每周五 14:00–15:00 **MFCP 进展答疑周会**，日程与入会入口见 [MFCP 会议页面](https://missionhub-oss.github.io/website/meetings/mfcp/)。

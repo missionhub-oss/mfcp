@@ -4,11 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {
-  claimActivity, cleanupReminderComments, isCleanupTargetComment, linkedPullRequests, openPrerequisiteBlockers,
-  patrolDue, pruneReminderHistory, releaseDue, releaseNotice, reminderDue, reminderKey, reminderMarker,
-  reminderNotice, resolveMode, staleNotice, unassignedSince,
+  claimActivity, cleanupReminderComments, isCleanupTargetComment, linkedPullRequests, meetingReminderMarker,
+  openPrerequisiteBlockers, patrolDue, pruneReminderHistory, releaseDue, releaseNotice, reminderDue,
+  reminderKey, reminderMarker, reminderNotice, resolveMode, staleNotice, unassignedSince,
 } from '../scripts/stale-tasks.mjs';
-import {meetingReminderMarker} from '../scripts/meeting-reminders.mjs';
 
 const evidence = JSON.parse(await readFile(new URL('./fixtures/task-patrol-evidence.json', import.meta.url), 'utf8'));
 
