@@ -179,8 +179,9 @@ export function signoffs(message) {
 
 export function verifySettlementSignoffs(commits, participantIds, mentors) {
   const eligibleMentors = mentors.filter(mentor => !participantIds.includes(mentor.id));
-  if (!commits.length) throw new Error('Upstream PR has no patch commits.');
-  for (const commit of commits) {
+  const patchCommits = commits.filter(commit => !(Array.isArray(commit.parents) && commit.parents.length > 1));
+  if (!patchCommits.length) throw new Error('Upstream PR has no patch commits.');
+  for (const commit of patchCommits) {
     const trailers = signoffs(commit.commit.message);
     const author = `${commit.commit.author.name} <${commit.commit.author.email}>`.toLowerCase();
     if (!participantIds.includes(commit.author?.id) || !trailers.includes(author)) {
