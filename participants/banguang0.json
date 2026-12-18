@@ -3,8 +3,81 @@
   "github_login": "banguang0",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 30,
+  "contributions": [
+    {
+      "id": "task-210",
+      "issue": 210,
+      "participant_id": 147831585,
+      "mentor_id": 62325246,
+      "difficulty": 2,
+      "policy": {
+        "id": "2026.v8",
+        "sha": "aeeecc125973fd36cd409367d773389428c61ae4"
+      },
+      "points": 30,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 210,
+          "comment": 6967389564
+        },
+        "actor": 62325246,
+        "at": "2026-11-18T02:41:31Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7833431581",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 210,
+              "comment": 7833431581
+            },
+            "actor": 62325246,
+            "at": "2026-12-18T07:22:58Z",
+            "digest": "c81d64aa63248c5d4ab6bc98325f16d5f36d06230496a341d8989bdb0a5590f7",
+            "details": "{\"pull_requests\":[\"https://github.com/humanfia/humanize/pull/707\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "humanfia/humanize",
+              "number": 707,
+              "author": 147831585,
+              "merge_commit": "999ab3e8062ccb09eeea51d6aff5cafd01ad146e",
+              "merged_at": "2026-12-18T05:16:54Z",
+              "commits": [
+                "c7e84bf6b3b8bd4448a59c075840b0ee21be5e50",
+                "a0692030d66ff72222645653feac84245b4bb319"
+              ],
+              "url": "https://github.com/humanfia/humanize/pull/707"
+            }
+          ],
+          "points": 30
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 210,
+              "comment": 6967389564
+            },
+            "actor": 62325246,
+            "at": "2026-11-18T02:41:31Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-264",
@@ -32,8 +105,9 @@
   "adjustments": [],
   "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 264
+    "kind": "comment",
+    "issue": 210,
+    "comment": 7833431581
   },
-  "updated_at": "2026-11-16T01:43:52Z"
+  "updated_at": "2026-12-18T07:22:58Z"
 }
