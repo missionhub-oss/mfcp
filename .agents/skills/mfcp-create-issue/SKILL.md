@@ -83,7 +83,7 @@ QEMU 使用 `project/qemu`，`2026.v6` 接受 `processmission/qemu` 默认分支
 1. 使用 GitHub 连接工具读取目标仓库信息、默认分支的 `CONTRIBUTING.md`、`docs/levels.md`、`.github/labels.json`、所选年度规则和选定表单。优先使用连接工具检索开放与关闭的相关 Issue；缺少所需能力时使用 `gh api`。找到已有同一任务时读取其正文和评论，避免重复创建。
 2. 本技能的 `scripts/prepare.rb` 使用已认证的 GitHub CLI 获取默认分支提交，并从该提交读取表单和标签目录。运行 `--inspect` 查看真实字段、说明、必填标记和选项。需要 Ruby、Psych YAML 库及 GitHub CLI；缺少依赖时安装对应依赖或说明阻碍。
 3. 在当前工作目录创建本次专用的中间目录；位于 Git 仓库时先加入 `.git/info/exclude`。使用文件编辑工具写入答案 JSON，以表单字段 `id` 为键。单选为选项完整原文字符串，多选为完整原文字符串数组，文本字段为字符串。只使用所选表单的字段。
-4. 根据用户确认的信息、仓库资料和真实问题记录填写字段。年度作为原生标签传给脚本，不在正文额外增加年度字段。导师未确定时按表单要求填写需要的指导。可选字段可以省略，正文使用用户选择的语言。实践任务（`01-task.yml`）在 `### Mentor / 导师` 之前固定包含 `### Community & Weekly Meetings / 交流群与每周交流会` 段落（默认已内置飞书总群、Discord、区域 QQ 群及每周四 MFCP Meetup / 每周五进展答疑周会入口，`answers.json` 无需覆盖该字段）。
+4. 根据用户确认的信息、仓库资料和真实问题记录填写字段。年度作为原生标签传给脚本，不在正文额外增加年度字段。导师未确定时按表单要求填写需要的指导。可选字段可以省略，正文使用用户选择的语言。实践任务（`01-task.yml`）在 `### Mentor / 导师` 之前固定包含 `### Community & Weekly Meetings / 交流群与每周交流会` 段落（纯 Markdown 正文，不使用 `[!TIP]` 提示框；默认已内置飞书总群、Discord、区域 QQ 群及每周四 MFCP Meetup / 每周五进展答疑周会入口，`answers.json` 无需覆盖该字段）。
 
 技能随仓库保存在 `.agents/skills/mfcp-create-issue/`。命令中的技能目录使用本次实际加载的目录：
 
