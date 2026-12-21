@@ -3,7 +3,7 @@
   "github_login": "Aphlita",
   "schema_version": 1,
   "level": 1,
-  "experience": 70,
+  "experience": 130,
   "contributions": [
     {
       "id": "task-5",
@@ -245,11 +245,28 @@
     }
   ],
   "adjustments": [],
-  "recognitions": [],
+  "recognitions": [
+    {
+      "id": "recognition-task-222",
+      "points": 60,
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 222,
+          "comment": 7899080188
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T01:55:26Z",
+        "digest": "8263cc987901c8f552d2535a6889d2e94f66a30fb2346a60a7694711b1bcfa8a",
+        "details": "{\"task\":222,\"difficulty\":3,\"upstream\":[\"https://github.com/humanfia/humanize/pull/1495\",\"https://github.com/humanfia/humanize/pull/1543\"]}"
+      },
+      "reason": "Forced acceptance for L3 task #222 after upstream ported Aphlita's reviewed backend implementation (#1495) into #1543."
+    }
+  ],
   "last_event": {
     "kind": "comment",
     "issue": 280,
     "comment": 7804420560
   },
-  "updated_at": "2026-12-17T11:26:56Z"
+  "updated_at": "2026-12-21T01:55:26Z"
 }
