@@ -119,7 +119,7 @@ export function validateProfile(value, path) {
     for (const settlement of c.settlements) {
       const recipients = settlement.participant_ids ?? [p.github_id];
       if (!recipients.includes(p.github_id) || new Set(recipients).size !== recipients.length ||
-          recipients.some(id => mentorIds.includes(id)) || settlement.upstream.some(pr => !recipients.includes(pr.author))) {
+          recipients.some(id => mentorIds.includes(id))) {
         throw new Error('Invalid settlement participants or upstream attribution.');
       }
       if (settlement.mentor_id !== undefined) {
