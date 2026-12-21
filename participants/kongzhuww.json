@@ -3,7 +3,7 @@
   "github_login": "kongzhuww",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
+  "experience": 30,
   "contributions": [],
   "promotions": [
     {
@@ -30,9 +30,27 @@
     }
   ],
   "adjustments": [],
+  "recognitions": [
+    {
+      "id": "recognition-task-226",
+      "points": 30,
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 226,
+          "comment": 7899441335
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T02:17:28Z",
+        "digest": "ab3d6ac109c314bf4faff5b1e6890dec902c22180b0b3790dcf349a34d1a83a3",
+        "details": "{\"task\":226,\"difficulty\":2,\"upstream\":[\"https://github.com/humanfia/humanize/pull/1547\",\"https://github.com/humanfia/humanize/pull/1551\"]}"
+      },
+      "reason": "Forced acceptance for L2 task #226 after upstream rebased #1547 into #1551 without DCO."
+    }
+  ],
   "last_event": {
     "kind": "registration",
     "pr": 128
   },
-  "updated_at": "2026-10-30T16:08:03Z"
+  "updated_at": "2026-12-21T02:17:28Z"
 }

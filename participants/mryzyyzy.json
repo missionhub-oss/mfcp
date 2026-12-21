@@ -3,7 +3,7 @@
   "github_login": "Mryzyyzy",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
+  "experience": 60,
   "contributions": [],
   "promotions": [
     {
@@ -30,10 +30,27 @@
     }
   ],
   "adjustments": [],
-  "recognitions": [],
+  "recognitions": [
+    {
+      "id": "recognition-task-406",
+      "points": 60,
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 406,
+          "comment": 7899442427
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T02:17:32Z",
+        "digest": "b961aacd844b93eca224b9205c4d37d9e9e3be61e69cc5d7f76afa9efe29c857",
+        "details": "{\"task\":406,\"difficulty\":3,\"upstream\":[\"https://github.com/missionhub-oss/llm-on-zephyr/pull/2\"]}"
+      },
+      "reason": "Forced acceptance for L3 task #406 after missionhub-oss/llm-on-zephyr#2 merged."
+    }
+  ],
   "last_event": {
     "kind": "registration",
     "pr": 408
   },
-  "updated_at": "2026-12-03T12:59:03Z"
+  "updated_at": "2026-12-21T02:17:32Z"
 }

@@ -3,7 +3,7 @@
   "github_login": "kdb17wsl",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
+  "experience": 60,
   "contributions": [],
   "promotions": [
     {
@@ -30,10 +30,27 @@
     }
   ],
   "adjustments": [],
-  "recognitions": [],
+  "recognitions": [
+    {
+      "id": "recognition-task-229",
+      "points": 60,
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 229,
+          "comment": 7899440400
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T02:17:25Z",
+        "digest": "82518f22177a69b1bb482c9ee1b815a7083326a0141df35de4fcb8a145d05240",
+        "details": "{\"task\":229,\"difficulty\":3,\"upstream\":[\"https://github.com/humanfia/humanize/pull/1513\"]}"
+      },
+      "reason": "Forced acceptance for L3 task #229 after humanfia/humanize#1513 merged without DCO."
+    }
+  ],
   "last_event": {
     "kind": "registration",
     "pr": 346
   },
-  "updated_at": "2026-11-23T02:50:34Z"
+  "updated_at": "2026-12-21T02:17:25Z"
 }
