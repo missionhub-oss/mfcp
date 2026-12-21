@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {recordTaskSettlement, signoffs, verifySettlementSignoffs} from '../scripts/lib/progression.mjs';
+import {acceptanceCriteria, issueProjectLabel, recordTaskSettlement, signoffs, verifySettlementSignoffs} from '../scripts/lib/progression.mjs';
 import {assertUniqueUpstreamCredits, normalizeProfile, participantPath, totals, validateProfile} from '../scripts/lib/profile.mjs';
 import {taskSettings} from '../scripts/lib/commands.mjs';
 import {completionPatch} from '../scripts/lib/task-completion.mjs';
@@ -53,6 +53,36 @@ test('settlement requires an independent mentor and the actual patch author sign
   const mergeAuthor = {github_id: qemu.unsigned_commit.author.id};
   assert.deepEqual(signoffs(qemu.unsigned_commit.commit.message), []);
   assert.throws(() => verifySettlementSignoffs([qemu.unsigned_commit], [mergeAuthor.github_id], mentors), /matching author DCO/);
+});
+
+test('project acceptance criteria from issue labels can relax DCO and collaborator commit checks', () => {
+  const rules = {
+    project_acceptance: {
+      'project/humanize': {
+        require_dco: false,
+        require_pr_author: false,
+        require_all_patch_authors: false,
+      },
+    },
+  };
+  assert.equal(issueProjectLabel({labels: [{name: 'project/humanize'}, {name: 'difficulty/level3'}]}), 'project/humanize');
+  assert.equal(issueProjectLabel({labels: [{name: 'difficulty/level3'}]}), null);
+  assert.throws(() => issueProjectLabel({labels: [{name: 'project/humanize'}, {name: 'project/zephyr'}]}), /at most one project label/);
+
+  const humanizeCriteria = acceptanceCriteria(rules, 'project/humanize');
+  assert.deepEqual(humanizeCriteria, {require_dco: false, require_pr_author: false, require_all_patch_authors: false});
+  const defaultCriteria = acceptanceCriteria(rules, 'project/zephyr');
+  assert.deepEqual(defaultCriteria, {require_dco: true, require_pr_author: true, require_all_patch_authors: true});
+
+  const mergeAuthor = {github_id: qemu.unsigned_commit.author.id};
+  assert.deepEqual(
+    verifySettlementSignoffs([qemu.unsigned_commit, evidence.commits[0]], [mergeAuthor.github_id], mentors, humanizeCriteria),
+    mentors.filter(mentor => mentor.id !== mergeAuthor.github_id),
+  );
+  assert.throws(
+    () => verifySettlementSignoffs([evidence.commits[0]], [mergeAuthor.github_id], mentors, humanizeCriteria),
+    /at least one patch commit/,
+  );
 });
 
 test('an actual settlement request cannot close the task before its credit is published', () => {

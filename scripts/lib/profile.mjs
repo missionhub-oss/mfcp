@@ -42,12 +42,18 @@ export const profileSchema = identitySchema.extend({
 });
 const threshold = z.strictObject({experience: z.number().int().nonnegative(), tasks: z.number().int().nonnegative(),
   pull_requests: z.number().int().nonnegative(), level2_tasks: z.number().int().nonnegative(), level3_tasks: z.number().int().nonnegative()});
+const projectAcceptance = z.strictObject({
+  require_dco: z.boolean().default(true),
+  require_pr_author: z.boolean().default(true),
+  require_all_patch_authors: z.boolean().default(true),
+});
 export const rulesSchema = z.strictObject({id: policyId,
   year: z.number().int().min(2026), effective_at: date,
   points: z.array(z.number().int().nonnegative()).length(5), level2: threshold, level3: threshold,
   level4_recommendations: id, review_approvals: id,
   upstream_repositories: z.array(z.string().regex(/^[\w.-]+\/[\w.-]+$/)).nonempty(),
-  upstream_acceptance: z.literal('github_pr')});
+  upstream_acceptance: z.literal('github_pr'),
+  project_acceptance: z.record(z.string().regex(/^project\/[a-z0-9-]+$/), projectAcceptance).optional()});
 export const governanceSchema = z.strictObject({maintainers: z.array(id).nonempty(),
   reviewers: z.array(id).nonempty(), interviewers: z.array(id),
   mentors: z.array(z.strictObject({github_id: id, github_login: login, signoffs: z.array(z.string().min(5)).nonempty()}))});
