@@ -3,8 +3,87 @@
   "github_login": "kdb17wsl",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 60,
+  "contributions": [
+    {
+      "id": "task-229",
+      "issue": 229,
+      "participant_id": 61262239,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 229,
+          "comment": 7907925859
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T09:39:58Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7907933047",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 229,
+              "comment": 7907933047
+            },
+            "actor": 62325246,
+            "at": "2026-12-21T09:40:16Z",
+            "digest": "97d354aba93a3ccb6c392835b19c2a869fb12c6d490c1c134ef6dea47efe6d14",
+            "details": "{\"pull_requests\":[\"https://github.com/humanfia/humanize/pull/1513\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "humanfia/humanize",
+              "number": 1513,
+              "author": 61262239,
+              "merge_commit": "4683c93ef9de77b52d9489594a276de4028da1f5",
+              "merged_at": "2026-12-19T02:41:48Z",
+              "commits": [
+                "d0650e5cbe98fd0ead3dc14d977f9005b18d7a7c",
+                "6d82c97ce4062d22e446d71f264148790f7753fa",
+                "0c51cf15625d9eb95ba61c3f475eaf1cf3b5d459",
+                "0c200eeb7c2244b3761bc91de505eb8187ff3a2b",
+                "a1369f74896efc29208534d2acc48db39e74e9c5",
+                "150308af9f8a03884ae730ee8527c91ece1e40c5",
+                "4109cf060c5b44b345bae8fb5deab15b84d29ef0",
+                "8e9c50a85691f0dc92a528709a9930c31cdf84a3"
+              ],
+              "url": "https://github.com/humanfia/humanize/pull/1513"
+            }
+          ],
+          "points": 60
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 229,
+              "comment": 7907925859
+            },
+            "actor": 62325246,
+            "at": "2026-12-21T09:39:58Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-346",
@@ -32,8 +111,9 @@
   "adjustments": [],
   "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 346
+    "kind": "comment",
+    "issue": 229,
+    "comment": 7907933047
   },
-  "updated_at": "2026-11-23T02:50:34Z"
+  "updated_at": "2026-12-21T09:40:16Z"
 }
