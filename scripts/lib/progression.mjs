@@ -177,35 +177,68 @@ export function signoffs(message) {
     .map(line => line.slice(line.indexOf(':') + 1).trim().toLowerCase());
 }
 
-export function verifySettlementSignoffs(commits, participantIds, mentors) {
+export function issueProjectLabel(issue) {
+  const labels = (issue?.labels ?? [])
+    .map(label => (typeof label === 'string' ? label : label?.name))
+    .filter(name => typeof name === 'string' && name.startsWith('project/'));
+  if (labels.length > 1) throw new Error('Task issue must have at most one project label.');
+  return labels[0] ?? null;
+}
+
+export function acceptanceCriteria(rules, projectLabel) {
+  const overrides = projectLabel ? rules?.project_acceptance?.[projectLabel] : null;
+  return {
+    require_dco: overrides?.require_dco ?? true,
+    require_pr_author: overrides?.require_pr_author ?? true,
+    require_all_patch_authors: overrides?.require_all_patch_authors ?? true,
+  };
+}
+
+export function verifySettlementSignoffs(commits, participantIds, mentors, criteria = {}) {
+  const requireDco = criteria.require_dco ?? true;
+  const requireAllPatchAuthors = criteria.require_all_patch_authors ?? true;
   const eligibleMentors = mentors.filter(mentor => !participantIds.includes(mentor.id));
   const patchCommits = commits.filter(commit => !(Array.isArray(commit.parents) && commit.parents.length > 1));
   if (!patchCommits.length) throw new Error('Upstream PR has no patch commits.');
+  let participantPatchCount = 0;
   for (const commit of patchCommits) {
-    const trailers = signoffs(commit.commit.message);
-    const author = `${commit.commit.author.name} <${commit.commit.author.email}>`.toLowerCase();
-    if (!participantIds.includes(commit.author?.id) || !trailers.includes(author)) {
+    const isParticipant = participantIds.includes(commit.author?.id);
+    if (isParticipant) participantPatchCount += 1;
+    if (requireAllPatchAuthors && !isParticipant) {
       throw new Error('Every patch commit needs an attributable author and the matching author DCO sign-off.');
     }
+    if (requireDco && (requireAllPatchAuthors || isParticipant)) {
+      const trailers = signoffs(commit.commit.message);
+      const author = `${commit.commit.author.name} <${commit.commit.author.email}>`.toLowerCase();
+      if (!trailers.includes(author)) {
+        throw new Error('Every patch commit needs an attributable author and the matching author DCO sign-off.');
+      }
+    }
+  }
+  if (!participantPatchCount) {
+    throw new Error('Upstream PR must contain at least one patch commit authored by a task assignee.');
   }
   if (!eligibleMentors.length) throw new Error('Settlement requires a configured independent mentor.');
   return eligibleMentors;
 }
 
-async function verifyUpstream(client, url, participantIds, mentors, rules) {
+async function verifyUpstream(client, url, participantIds, mentors, rules, projectLabel = null) {
   const parsed = new URL(url);
   const match = /^\/([^/]+)\/([^/]+)\/pull\/([1-9][0-9]*)\/?$/.exec(parsed.pathname);
   if (parsed.origin !== 'https://github.com' || !match || parsed.search || parsed.hash) throw new Error('Use the canonical upstream pull request URL.');
   const repository = `${match[1]}/${match[2]}`;
   if (!rules.upstream_repositories.includes(repository)) throw new Error('Upstream repository is not allowed by the annual rules.');
+  const criteria = acceptanceCriteria(rules, projectLabel);
   const number = Number(match[3]);
   const pr = await client.request(`repos/${repository}/pulls/${number}`);
   const upstreamRepo = await client.request(`repos/${repository}`);
   if (!pr.merged || !pr.merge_commit_sha || pr.base.ref !== upstreamRepo.default_branch ||
-      !participantIds.includes(pr.user.id)) throw new Error('PR must be merged to upstream default branch and authored by a task assignee.');
+      (criteria.require_pr_author && !participantIds.includes(pr.user.id))) {
+    throw new Error('PR must be merged to upstream default branch and authored by a task assignee.');
+  }
   const commits = await client.list(`repos/${repository}/pulls/${number}/commits`);
   if (!commits.length || commits.length !== pr.commits) throw new Error('Incomplete upstream commit list.');
-  return {mentors: verifySettlementSignoffs(commits, participantIds, mentors),
+  return {mentors: verifySettlementSignoffs(commits, participantIds, mentors, criteria),
     upstream: {repository, number, author: pr.user.id, merge_commit: pr.merge_commit_sha,
       merged_at: pr.merged_at, commits: commits.map(c => c.sha), url: pr.html_url}};
 }
@@ -266,9 +299,10 @@ async function verifyTaskSettlement(client, issue, profiles, recipients, setting
     if (contract.sha !== task.policy.sha) throw new Error('Published task rules were modified.');
     contractRules = {rules: rulesSchema.parse(contract.value), sha: contract.sha};
   } else contractRules = await currentRules(client, ref, proof.at, settings.year);
+  const projectLabel = issueProjectLabel(issue);
   const prs = [];
   for (const url of urls) {
-    const verified = await verifyUpstream(client, url, ids, mentors, contractRules.rules);
+    const verified = await verifyUpstream(client, url, ids, mentors, contractRules.rules, projectLabel);
     mentors = verified.mentors;
     prs.push(verified.upstream);
   }
