@@ -3,8 +3,83 @@
   "github_login": "Mryzyyzy",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 60,
+  "contributions": [
+    {
+      "id": "task-406",
+      "issue": 406,
+      "participant_id": 116487680,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 406,
+          "comment": 7907926600
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T09:40:00Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7907933720",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 406,
+              "comment": 7907933720
+            },
+            "actor": 62325246,
+            "at": "2026-12-21T09:40:18Z",
+            "digest": "ab939ede86c30b63d0b1112d4e4a9b7deb2615ad77a94cda86c689cc548084e3",
+            "details": "{\"pull_requests\":[\"https://github.com/missionhub-oss/llm-on-zephyr/pull/2\"]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [
+            {
+              "repository": "missionhub-oss/llm-on-zephyr",
+              "number": 2,
+              "author": 116487680,
+              "merge_commit": "82e33344c740cbfefe58e96415803b13b73b199c",
+              "merged_at": "2026-12-21T01:56:13Z",
+              "commits": [
+                "566e5b5c4569fdda6648ad9f7f1b403a77803e50",
+                "403334914b31945cd183c0beb98f46cc61443595",
+                "cf72b47cf7bf55f5fc4d6a100ecfa7b698ea2abe",
+                "4f74b8b4495afddfc112bd4b066161bec6dbe255"
+              ],
+              "url": "https://github.com/missionhub-oss/llm-on-zephyr/pull/2"
+            }
+          ],
+          "points": 60
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 406,
+              "comment": 7907926600
+            },
+            "actor": 62325246,
+            "at": "2026-12-21T09:40:00Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-408",
@@ -32,8 +107,9 @@
   "adjustments": [],
   "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 408
+    "kind": "comment",
+    "issue": 406,
+    "comment": 7907933720
   },
-  "updated_at": "2026-12-03T12:59:03Z"
+  "updated_at": "2026-12-21T09:40:18Z"
 }
