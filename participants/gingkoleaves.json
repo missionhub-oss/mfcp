@@ -3,13 +3,29 @@
   "github_login": "Gingkoleaves",
   "schema_version": 1,
   "level": 1,
-  "experience": 10,
+  "experience": 20,
   "contributions": [
     {
       "id": "task-51",
       "issue": 51,
       "participant_id": 176694783,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 51,
+              "comment": 7651626086
+            },
+            "actor": 62325246,
+            "at": "2026-12-12T12:32:03Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 1,
       "policy": {
         "id": "2026.v8",
@@ -42,7 +58,6 @@
             "digest": "b5e1b8014cb0e92691afd2016c856e3b45cee108c65e7ca4bf5542c216ea6f87",
             "details": "{\"pull_requests\":[\"https://github.com/elisa-tech/wg-aerospace/pull/267\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "elisa-tech/wg-aerospace",
@@ -58,22 +73,80 @@
               "url": "https://github.com/elisa-tech/wg-aerospace/pull/267"
             }
           ],
+          "points": 10,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-204",
+      "issue": 204,
+      "participant_id": 176694783,
+      "mentor_id": 81150281,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 204,
+          "comment": 7699470988
+        },
+        "actor": 81150281,
+        "at": "2026-12-14T12:50:51Z",
+        "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+        "details": "{\"mentor\":\"@hongquan-prog\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7936165356",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 204,
+              "comment": 7936165356
+            },
+            "actor": 81150281,
+            "at": "2026-12-22T03:48:05Z",
+            "digest": "34f9f249395ca4f11b87581ddd999bb36d59b5801843168d81b94dd5f7f0b158",
+            "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/125659\"]}"
+          },
+          "mentor_id": 81150281,
+          "upstream": [
+            {
+              "repository": "zephyrproject-rtos/zephyr",
+              "number": 125659,
+              "author": 176694783,
+              "merge_commit": "5c86094e34ce650f98e9da43fc41dbeccae5a528",
+              "merged_at": "2026-12-22T02:40:05Z",
+              "commits": [
+                "a0b6ca05eaa6d03bdde27d401bda35ffbf36a58f",
+                "6ea4eea4a2401aaa40aa959f12fdff2c680600b6",
+                "607339031ed58368e88769f511bb8346eaf279c0"
+              ],
+              "url": "https://github.com/zephyrproject-rtos/zephyr/pull/125659"
+            }
+          ],
           "points": 10
         }
       ],
       "mentors": [
         {
-          "mentor_id": 62325246,
+          "mentor_id": 81150281,
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 51,
-              "comment": 7651626086
+              "issue": 204,
+              "comment": 7699470988
             },
-            "actor": 62325246,
-            "at": "2026-12-12T12:32:03Z",
-            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
-            "details": "{\"mentor\":\"@zevorn\"}"
+            "actor": 81150281,
+            "at": "2026-12-14T12:50:51Z",
+            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+            "details": "{\"mentor\":\"@hongquan-prog\"}"
           }
         }
       ]
@@ -107,8 +180,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 51,
-    "comment": 7839003372
+    "issue": 204,
+    "comment": 7936165356
   },
-  "updated_at": "2026-12-18T11:27:38Z"
+  "updated_at": "2026-12-22T03:48:05Z"
 }
