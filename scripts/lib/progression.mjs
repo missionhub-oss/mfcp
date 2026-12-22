@@ -79,7 +79,7 @@ async function readComment(client, source, slug, profiles = null) {
   if (comment.issue_url !== `https://api.github.com/${client.root}/issues/${source.issue}`) throw new Error('Comment does not belong to the source issue.');
   const command = parseCommand(comment.body, slug);
   if (!command || comment.user.type !== 'User') throw new Error('Expected a human-authored command.');
-  const allowedForSenior = ['configure', 'assign', 'settle', 'recommend'].includes(command.action);
+  const allowedForSenior = ['configure', 'assign', 'settle'].includes(command.action);
   if (!(allowedForSenior && isSeniorContributor(profiles, comment.user.id))) {
     await requireMentor(comment.user);
   }
@@ -325,7 +325,7 @@ async function verifyTaskSettlement(client, issue, profiles, recipients, setting
     if (contract.sha !== task.policy.sha) throw new Error('Published task rules were modified.');
     contractRules = {rules: rulesSchema.parse(contract.value), sha: contract.sha};
   } else contractRules = await currentRules(client, ref, proof.at, settings.year);
-  const projectLabel = issueProjectLabel(issue);
+  const projectLabel = urls.length ? issueProjectLabel(issue) : null;
   const prs = [];
   for (const url of urls) {
     const verified = await verifyUpstream(client, url, ids, mentors, contractRules.rules, projectLabel);
@@ -421,10 +421,10 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null,
     const task = contract?.profile.contributions.find(c => c.issue === source.issue);
     if (task && activeSettlement(contract.profile, task)) return null;
     const candidates = settlementCommandCandidates(comments, slug);
-    let comment;
-    for (const candidate of candidates.reverse()) {
-      if (await isMentor(candidate.user)) {comment = candidate; break;}
-    }
+    if (!candidates.length) return null;
+    const mentors = await readIssueMentors(client, issue, profiles, ref, slug, {required: false});
+    const comment = candidates.findLast(candidate => mentors.some(({mentor, proof}) =>
+      mentor.id === candidate.user.id && Date.parse(proof.at) <= Date.parse(candidate.created_at)));
     if (!comment) return null;
     return buildProposal(client, {kind: 'comment', issue: source.issue, comment: comment.id}, ref, {slug, reviewPr});
   } else if (source.kind === 'reopened') {

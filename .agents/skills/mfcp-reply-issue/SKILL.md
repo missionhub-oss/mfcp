@@ -45,11 +45,11 @@ description: 在 missionhub-oss/mfcp 的任务 Issue 下写 3 到 5 句自然语
 配置导师、分配负责人、结算和晋级使用单独的评论。命令第一行写 `@mfcp-progress ...`，不要和回复正文混在一条评论里。
 
 - 配置导师：`@mfcp-progress configure mentor @用户名`
-- 分配负责人：`@mfcp-progress configure assignee @用户名`
-- 结算任务：`@mfcp-progress settle <已合入的上游 PR 链接>`
+- 分配负责人：`@mfcp-progress assigne @用户名`
+- 结算任务：`@mfcp-progress settle`，如需记录并核验上游 PR，可附上链接。
 - 导师能力评估、面试、L3/L4 推荐和晋级审核：按 [Bot 命令示例](../../../docs/bot-command-examples.md) 的对应章节发送。
 
-权限按命令区分：`configure assignee` 要求作者属于 Mentors Team；`configure mentor` 和 `settle` 由年度维护者发送，任务负责人不能结算自己的任务；晋级相关命令按对应章节确认资格。发送前读 [Bot 命令示例](../../../docs/bot-command-examples.md) 和年度规则，核对作者身份、上游链接和年度。
+L3、L4 贡献者和 Mentors Team 成员可分配负责人。L3、L4 贡献者凭等级权限只能在自己创建的 Task 上指定自己或已有活跃导师。只有本任务已配置的独立导师可以结算。晋级相关命令按对应章节确认资格。发送前读 [Bot 命令示例](../../../docs/bot-command-examples.md) 和年度规则，核对作者身份、任务导师和年度。
 
 Bot 用表情表示处理状态，成功后添加 👍。失败时按 Bot 的回复修正 Issue 状态或命令，再重新发送。
 

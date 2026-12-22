@@ -51,7 +51,7 @@ export function parseCommand(body, slug) {
       data = {assignees: [...new Set(args.slice(1).map(arg => arg.replace(/^@/, '').toLowerCase()))]};
     } else if (args[0] === 'mentor' && args.length === 2) data = {mentor: args[1]};
     else throw new Error('Usage: configure mentor @username or configure assignee @username ...');
-  } else if (command === 'assign' || command === 'assignee') {
+  } else if (['assign', 'assigne', 'assignee'].includes(command)) {
     action = 'assign';
     data = {assignees: [...new Set(args.map(arg => arg.replace(/^@/, '').toLowerCase()))]};
   } else if (command === 'accept') {

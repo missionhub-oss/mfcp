@@ -13,17 +13,15 @@ repository and approve the organization's permission update.
 
 ## Mentor authorization
 
-Mentor eligibility starts at L3: annual maintainers add contributors recorded
-at L3 or above to the Mentors Team, and only active membership of
-[missionhub-oss/mentors](https://github.com/orgs/missionhub-oss/teams/mentors)
-authorizes mentor commands. The bot verifies organization ID `345787850`, Team ID `20231868`, the comment
-author's numeric GitHub ID, and active membership for every command. GitHub
-includes child-team members in this membership lookup. Pending invitations and
-non-members have no command authority. Lookup failures stop the operation.
-Removing a member revokes authorization for future commands and approvals.
+L3 and L4 contributors can assign tasks. On tasks they created, they can
+appoint themselves or an active member of
+[missionhub-oss/mentors](https://github.com/orgs/missionhub-oss/teams/mentors).
+Self-appointed creators can mentor their own tasks without a governance
+signature entry. For Team permissions the bot verifies organization ID
+`345787850`, Team ID `20231868`, GitHub user ID and active membership.
 
-Team membership grants Mentor eligibility and authorizes task mentor
-configuration and settlement. Assignment and independent review rules still
+Team membership authorizes task mentor configuration. Only the task's
+configured mentors can settle it. Assignment and independent review rules still
 apply; annual maintainer, interviewer and reviewer roles remain additional
 requirements for their respective operations. L0 → L1 uses merged registration
 evidence and does not require Team membership.
@@ -35,8 +33,8 @@ patch signatures. For a Chinese
 name, use the full Pinyin spelling of the mentor's real name. Normally capitalize
 the first letter of each name part; an uppercase family name is also acceptable.
 They do not grant
-Mentor eligibility. Mentor configuration and settlement require the configured
-mentor's DCO metadata. A Team member can validate their assigned task and endorse
+Mentor eligibility. Team mentors need registered DCO metadata.
+A Team member can validate their assigned task and endorse
 another contributor under the task and annual authorization rules.
 
 ## Registration
@@ -114,9 +112,9 @@ and preserves edits to other issue fields made while validation runs.
 
 | Command after `@mfcp-progress` | Authorization |
 | --- | --- |
-| `configure assignee @username ...` | Active Mentor Team member. Each assignee must be registered and participating in this issue |
-| `configure mentor @username` | Active Mentor Team member; target must be a registered active Mentor Team member |
-| `settle upstream-pr-url ...` | Active Mentor Team member; the contributor cannot settle their own task |
+| `assigne @username ...` (also `assign`, `assignee`, `configure assignee`) | L3/L4 contributor or active Mentor Team member. Each assignee must be registered and participating in this issue |
+| `configure mentor @username` | Active Mentor Team member or L3/L4 task creator appointing themselves or an active mentor |
+| `settle [upstream-pr-url ...]` | Previously configured mentor for this task, independent of all assignees |
 | `endorse @candidate L3` or `endorse @candidate L4` | Independent Mentor Team member |
 | `interview @candidate L3 evidence-url` | Independent annual interviewer and Mentor Team member |
 | `recommend @candidate L4 evidence-url ...` | Independent L3/L4 contributor and Mentor Team member |
@@ -148,24 +146,21 @@ Moderation identifies trusted feedback by App ID, or by the configured numeric
 bot user ID when GitHub omits App metadata. An explicitly different App ID is
 rejected. Other bots remain subject to registration checks.
 
-After reviewing the deliverables and upstream merge, a mentor posts
-`settle` with the upstream PR URLs. This command validates the evidence and
-records experience directly. After the validated record is published, the
+The task mentor posts `@mfcp-progress settle` to award experience directly.
+Without URLs the bot skips upstream PR and DCO checks. When given URLs,
+it verifies each PR against the project rules. After publication, the
 bot closes the issue as Completed. A task already closed as Completed can
 use the same command. A close event can retry an existing authorized settlement
 command; PR evidence must be supplied through `settle`.
-Each upstream PR and each patch commit must be authored by one of the assignees.
-Every patch commit must include its author's DCO sign-off.
+By default each supplied PR and patch commit must be authored by an assignee
+and each commit must include its author's DCO sign-off.
 Mentor patch sign-offs are optional for settlement. All signers use their own real full
 names in English. For a Chinese name, use the full Pinyin spelling of the real
 name. Normally capitalize the first letter of each name part; an uppercase
 family name is also acceptable. The author's sign-off name and email
 must match the commit author.
 Settlement requires a configured, independent, active mentor whose authorization
-predates the settlement command. The command author must be an active Mentor
-Team member and cannot be the contributor. The first eligible mentor in
-configuration order is stored with the settlement, regardless of optional patch
-signatures.
+predates the settlement command. The bot records the mentor who issued it.
 Each assignee receives the full task XP and one completed task. The bot publishes
 all records in one commit. Only the PR author gains a PR in their personal count.
 A PR can support one active task settlement. The active 2026.v8 rules accept GitHub PRs from the repositories listed in the
