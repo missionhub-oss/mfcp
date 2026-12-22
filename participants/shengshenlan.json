@@ -3,8 +3,68 @@
   "github_login": "Shengshenlan",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 60,
+  "contributions": [
+    {
+      "id": "task-209",
+      "issue": 209,
+      "participant_id": 57640594,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 209,
+          "comment": 7908267071
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T09:54:06Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7942525235",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 209,
+              "comment": 7942525235
+            },
+            "actor": 62325246,
+            "at": "2026-12-22T08:04:51Z",
+            "digest": "7a54cfd73fec34a0838dd7c2ed0217de0dec68b4ce009cc0aa1f2363cc944722",
+            "details": "{\"pull_requests\":[]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [],
+          "points": 60
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 209,
+              "comment": 7908267071
+            },
+            "actor": 62325246,
+            "at": "2026-12-21T09:54:06Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-112",
@@ -30,9 +90,11 @@
     }
   ],
   "adjustments": [],
+  "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 112
+    "kind": "comment",
+    "issue": 209,
+    "comment": 7942525235
   },
-  "updated_at": "2026-10-30T01:49:36Z"
+  "updated_at": "2026-12-22T08:04:51Z"
 }
