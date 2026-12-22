@@ -14,7 +14,7 @@ const schemas = {
   configure: z.strictObject({mentor: z.string().regex(/^@?[a-z0-9-]{1,39}$/i)}),
   assign: z.strictObject({assignees: z.array(person).min(1).max(10)}),
   stage: z.strictObject({stage: z.enum(['reproduced', 'validated']), evidence: z.array(url).nonempty()}),
-  settle: z.strictObject({pull_requests: z.array(url).nonempty()}),
+  settle: z.strictObject({pull_requests: z.array(url)}),
   endorse: z.strictObject({participant: person, level, passed: z.literal(true), summary}),
   interview: z.strictObject({participant: person, level: z.literal(3), passed: z.literal(true), summary, reference: url}),
   recommend: z.strictObject({participant: person, level: z.literal(4), passed: z.literal(true), summary, evidence: z.array(url).nonempty()}),
@@ -51,6 +51,9 @@ export function parseCommand(body, slug) {
       data = {assignees: [...new Set(args.slice(1).map(arg => arg.replace(/^@/, '').toLowerCase()))]};
     } else if (args[0] === 'mentor' && args.length === 2) data = {mentor: args[1]};
     else throw new Error('Usage: configure mentor @username or configure assignee @username ...');
+  } else if (command === 'assign' || command === 'assignee') {
+    action = 'assign';
+    data = {assignees: [...new Set(args.map(arg => arg.replace(/^@/, '').toLowerCase()))]};
   } else if (command === 'accept') {
     action = 'stage';
     const stages = {reproduction: 'reproduced', validation: 'validated'};

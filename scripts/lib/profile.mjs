@@ -25,7 +25,7 @@ const contribution = z.strictObject({
   mentors: z.array(z.strictObject({mentor_id: id, configuration: proof})).nonempty().optional(),
   difficulty: level, policy, points: z.number().int().nonnegative(),
   configuration: proof, stages: z.array(z.strictObject({name: z.enum(['reproduced', 'validated']), proof})),
-  settlements: z.array(z.strictObject({id: z.string(), proof, upstream: z.array(upstream).nonempty(),
+  settlements: z.array(z.strictObject({id: z.string(), proof, upstream: z.array(upstream),
     points: z.number().int().nonnegative(), mentor_id: id.optional(), participant_ids: z.array(id).nonempty().optional()})),
 });
 const promotion = z.strictObject({id: z.string(), from: level, to: level, policy, proof,

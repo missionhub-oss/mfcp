@@ -5,8 +5,9 @@ import { createClient } from './github.mjs';
 export const MENTOR_ORGANIZATION_ID = 345787850;
 export const MENTOR_TEAM_ID = 20231868;
 
-export function withMentorSignoffs(mentor, governance) {
+export function withMentorSignoffs(mentor, governance, {required = true} = {}) {
   const records = governance.mentors.filter(record => record.github_id === mentor.id);
+  if (!records.length && !required) return {...mentor, signoffs: []};
   if (records.length !== 1 || !records[0].signoffs.length) {
     throw new Error('Register one DCO signature record for this mentor in the annual governance.json before configuring the task.');
   }
