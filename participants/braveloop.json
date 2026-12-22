@@ -3,13 +3,29 @@
   "github_login": "braveloop",
   "schema_version": 1,
   "level": 1,
-  "experience": 30,
+  "experience": 90,
   "contributions": [
     {
       "id": "task-161",
       "issue": 161,
       "participant_id": 177202540,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 161,
+              "comment": 6704938092
+            },
+            "actor": 62325246,
+            "at": "2026-11-07T09:15:11Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 2,
       "policy": {
         "id": "2026.v8",
@@ -42,7 +58,6 @@
             "digest": "374c58853f7b3d8cc3798209fe84ba503f81b55db067d39bb72a3dc01c2f09a4",
             "details": "{\"pull_requests\":[\"https://github.com/processmission/qemu/pull/60\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "processmission/qemu",
@@ -56,7 +71,51 @@
               "url": "https://github.com/processmission/qemu/pull/60"
             }
           ],
-          "points": 30
+          "points": 30,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-164",
+      "issue": 164,
+      "participant_id": 177202540,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 164,
+          "comment": 6704938755
+        },
+        "actor": 62325246,
+        "at": "2026-11-07T09:15:15Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7942445648",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 164,
+              "comment": 7942445648
+            },
+            "actor": 62325246,
+            "at": "2026-12-22T08:02:21Z",
+            "digest": "7a54cfd73fec34a0838dd7c2ed0217de0dec68b4ce009cc0aa1f2363cc944722",
+            "details": "{\"pull_requests\":[]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [],
+          "points": 60
         }
       ],
       "mentors": [
@@ -65,11 +124,11 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 161,
-              "comment": 6704938092
+              "issue": 164,
+              "comment": 6704938755
             },
             "actor": 62325246,
-            "at": "2026-11-07T09:15:11Z",
+            "at": "2026-11-07T09:15:15Z",
             "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
             "details": "{\"mentor\":\"@zevorn\"}"
           }
@@ -105,8 +164,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 161,
-    "comment": 7436827743
+    "issue": 164,
+    "comment": 7942445648
   },
-  "updated_at": "2026-12-05T10:57:34Z"
+  "updated_at": "2026-12-22T08:02:21Z"
 }
