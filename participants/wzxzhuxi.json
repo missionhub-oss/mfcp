@@ -2,8 +2,8 @@
   "github_id": 156671260,
   "github_login": "wzxzhuxi",
   "schema_version": 1,
-  "level": 1,
-  "experience": 60,
+  "level": 2,
+  "experience": 120,
   "contributions": [
     {
       "id": "task-72",
@@ -82,6 +82,22 @@
       "issue": 131,
       "participant_id": 156671260,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 131,
+              "comment": 6527938193
+            },
+            "actor": 62325246,
+            "at": "2026-10-30T16:32:45Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 2,
       "policy": {
         "id": "2026.v5",
@@ -114,7 +130,6 @@
             "digest": "384b5d562066b221a37662b125ead619c0f892c2be422e49c889edcc37da6245",
             "details": "{\"pull_requests\":[\"https://github.com/sashiko-dev/sashiko/pull/805\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "sashiko-dev/sashiko",
@@ -128,7 +143,51 @@
               "url": "https://github.com/sashiko-dev/sashiko/pull/805"
             }
           ],
-          "points": 30
+          "points": 30,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-247",
+      "issue": 247,
+      "participant_id": 156671260,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 247,
+          "comment": 7908252530
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T09:53:29Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7942609405",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 247,
+              "comment": 7942609405
+            },
+            "actor": 62325246,
+            "at": "2026-12-22T08:07:20Z",
+            "digest": "7a54cfd73fec34a0838dd7c2ed0217de0dec68b4ce009cc0aa1f2363cc944722",
+            "details": "{\"pull_requests\":[]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [],
+          "points": 60
         }
       ],
       "mentors": [
@@ -137,11 +196,11 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 131,
-              "comment": 6527938193
+              "issue": 247,
+              "comment": 7908252530
             },
             "actor": 62325246,
-            "at": "2026-10-30T16:32:45Z",
+            "at": "2026-12-21T09:53:29Z",
             "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
             "details": "{\"mentor\":\"@zevorn\"}"
           }
@@ -171,13 +230,37 @@
       "reason": "Identity registration PR merged.",
       "evidence": [],
       "review_pr": null
+    },
+    {
+      "id": "comment-7942609405-level2",
+      "from": 1,
+      "to": 2,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 247,
+          "comment": 7942609405
+        },
+        "actor": 62325246,
+        "at": "2026-12-22T08:07:20Z",
+        "digest": "7a54cfd73fec34a0838dd7c2ed0217de0dec68b4ce009cc0aa1f2363cc944722",
+        "details": "{\"pull_requests\":[]}"
+      },
+      "reason": "Annual experience and L2+ tasks thresholds met.",
+      "evidence": [],
+      "review_pr": null
     }
   ],
   "adjustments": [],
+  "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 131,
-    "comment": 6595779474
+    "issue": 247,
+    "comment": 7942609405
   },
-  "updated_at": "2026-11-03T04:53:33Z"
+  "updated_at": "2026-12-22T08:07:20Z"
 }
