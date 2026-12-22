@@ -71,12 +71,18 @@ async function fetchProfiles(client, ref) {
   return profiles;
 }
 
-async function readComment(client, source, slug) {
+const isSeniorContributor = (profiles, userId) =>
+  Array.isArray(profiles) && profiles.some(p => p.profile.github_id === userId && p.profile.level >= 3);
+
+async function readComment(client, source, slug, profiles = null) {
   const comment = await client.request(`${client.root}/issues/comments/${source.comment}`);
   if (comment.issue_url !== `https://api.github.com/${client.root}/issues/${source.issue}`) throw new Error('Comment does not belong to the source issue.');
   const command = parseCommand(comment.body, slug);
   if (!command || comment.user.type !== 'User') throw new Error('Expected a human-authored command.');
-  await requireMentor(comment.user);
+  const allowedForSenior = ['configure', 'assign', 'settle', 'recommend'].includes(command.action);
+  if (!(allowedForSenior && isSeniorContributor(profiles, comment.user.id))) {
+    await requireMentor(comment.user);
+  }
   if (comment.created_at !== comment.updated_at) throw new Error('Commands are immutable; post a new comment instead of editing.');
   return {command, proof: {source, actor: comment.user.id, at: comment.created_at,
     digest: digest(comment.body), details: JSON.stringify(command.data)}, comment};
@@ -93,9 +99,27 @@ export async function validateMentorConfiguration(client, issue, profiles, read,
   if (!record) throw new Error('The specified mentor must be registered.');
   const mentor = await client.request(`users/${encodeURIComponent(record.profile.github_login)}`);
   if (mentor.id !== record.profile.github_id) throw new Error('Mentor registration no longer matches GitHub.');
-  await requireMentor(mentor);
+  const actorIsMentor = await isMentor(read.comment.user);
+  if (!actorIsMentor) {
+    if (!isSeniorContributor(profiles, read.proof.actor)) {
+      throw new Error('Only active mentors or L3/L4 contributors may configure a mentor.');
+    }
+    if (issue.user?.id !== read.proof.actor) {
+      throw new Error('L3/L4 contributors can only configure mentors on issues they created.');
+    }
+  }
+  const targetIsMentor = await isMentor(mentor);
+  if (!targetIsMentor) {
+    const selfAssignBySeniorCreator =
+      isSeniorContributor(profiles, read.proof.actor) &&
+      issue.user?.id === read.proof.actor &&
+      mentor.id === read.proof.actor;
+    if (!selfAssignBySeniorCreator) {
+      throw new Error('The specified mentor must be an active member of missionhub-oss/mentors or the L3/L4 issue creator.');
+    }
+  }
   if (issue.assignees.some(assignee => assignee.id === mentor.id)) throw new Error('The task contributor and mentor must be different people.');
-  return {mentor: withMentorSignoffs(mentor, governance), proof: read.proof, commandUrl: read.comment.html_url};
+  return {mentor: withMentorSignoffs(mentor, governance, {required: targetIsMentor}), proof: read.proof, commandUrl: read.comment.html_url};
 }
 
 export async function readIssueMentors(client, issue, profiles, ref, slug, {required = true} = {}) {
@@ -107,7 +131,7 @@ export async function readIssueMentors(client, issue, profiles, ref, slug, {requ
     const url = new URL(link);
     const match = /^#issuecomment-([1-9][0-9]*)$/.exec(url.hash);
     if (url.origin !== 'https://github.com' || url.pathname !== `/${repo.full_name}/issues/${issue.number}` || url.search || !match) throw new Error('Mentor configuration must link to a command on this issue.');
-    const read = await readComment(client, {kind: 'comment', issue: issue.number, comment: Number(match[1])}, slug);
+    const read = await readComment(client, {kind: 'comment', issue: issue.number, comment: Number(match[1])}, slug, profiles);
     if (read.command.action !== 'configure') throw new Error('Expected a mentor configuration command.');
     configurations.push(await validateMentorConfiguration(client, issue, profiles, read, ref));
   }
@@ -292,6 +316,8 @@ async function verifyTaskSettlement(client, issue, profiles, recipients, setting
   let mentors = configurations.filter(record => Date.parse(record.proof.at) <= Date.parse(proof.at))
     .map(record => record.mentor).filter(mentor => !ids.includes(mentor.id));
   if (!mentors.length) throw new Error('Configure an independent mentor before requesting settlement.');
+  const actingMentor = mentors.find(mentor => mentor.id === proof.actor);
+  if (!actingMentor) throw new Error('Only a configured independent mentor can settle this task.');
   let contractRules;
   if (task) {
     const [year, version] = task.policy.id.split('.');
@@ -313,7 +339,7 @@ async function verifyTaskSettlement(client, issue, profiles, recipients, setting
     if (used.has(id)) throw new Error('Upstream PR already credited.');
     used.add(id);
   }
-  const configuration = selectTaskMentor(configurations, mentors[0].id, proof.at, task);
+  const configuration = selectTaskMentor(configurations, actingMentor.id, proof.at, task);
   return {configuration, policy: {id: contractRules.rules.id, sha: contractRules.sha},
     configurations, prs, points: task?.points ?? contractRules.rules.points[settings.difficulty]};
 }
@@ -337,7 +363,7 @@ export async function buildProposal(client, source, ref, {slug, reviewPr = null,
   const profiles = await readProfiles(client, ref);
   let selected, recipients, proof, action, data, issue, settings, commandSource, activeRules;
   if (source.kind === 'comment') {
-    const read = await readComment(client, source, slug);
+    const read = await readComment(client, source, slug, profiles);
     ({action, data} = read.command);
     proof = read.proof;
     if (action === 'stage') {

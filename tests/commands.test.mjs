@@ -24,6 +24,8 @@ const labels = ['difficulty/level1', '2026'].map(name => {
 
 test('task commands use only mentor or evidence arguments', () => {
   assert.deepEqual(parse('configure assignee @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
+  assert.deepEqual(parse('assign @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
+  assert.deepEqual(parse('assignee @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
   assert.deepEqual(parse('configure mentor @zevorn'), {action: 'configure', data: {mentor: '@zevorn'}});
   assert.equal(parse('configure mentor 62325246').data.mentor, '62325246');
   assert.deepEqual(parse(`accept reproduction ${notification}`).data, {stage: 'reproduced', evidence: [notification]});
@@ -32,7 +34,7 @@ test('task commands use only mentor or evidence arguments', () => {
   assert.throws(() => parse('configure mentor @zevorn difficulty 1 year 2026'));
   assert.deepEqual(parse('configure assignee @hongquan-prog @zevorn').data.assignees, ['hongquan-prog', 'zevorn']);
   assert.throws(() => parse('accept validation'));
-  assert.throws(() => parse('settle'));
+  assert.deepEqual(parse('settle'), {action: 'settle', data: {pull_requests: []}});
 });
 
 test('assignment requires registration and discussion participation without replacing an owner', () => {
