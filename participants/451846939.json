@@ -3,8 +3,82 @@
   "github_login": "451846939",
   "schema_version": 1,
   "level": 1,
-  "experience": 0,
-  "contributions": [],
+  "experience": 10,
+  "contributions": [
+    {
+      "id": "task-87",
+      "issue": 87,
+      "participant_id": 35210535,
+      "mentor_id": 62325246,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 87,
+          "comment": 7943258769
+        },
+        "actor": 62325246,
+        "at": "2026-12-22T08:26:55Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7943359617",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 87,
+              "comment": 7943359617
+            },
+            "actor": 62325246,
+            "at": "2026-12-22T08:29:39Z",
+            "digest": "7a54cfd73fec34a0838dd7c2ed0217de0dec68b4ce009cc0aa1f2363cc944722",
+            "details": "{\"pull_requests\":[]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [],
+          "points": 10
+        }
+      ],
+      "mentors": [
+        {
+          "mentor_id": 81150281,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 87,
+              "comment": 7611083567
+            },
+            "actor": 81150281,
+            "at": "2026-12-11T05:32:54Z",
+            "digest": "46a45aada58b8af42473cb8451e29323050696b63c4f1e5723fffeb0b05e7e7e",
+            "details": "{\"mentor\":\"@hongquan-prog\"}"
+          }
+        },
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 87,
+              "comment": 7943258769
+            },
+            "actor": 62325246,
+            "at": "2026-12-22T08:26:55Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ]
+    }
+  ],
   "promotions": [
     {
       "id": "registration-77",
@@ -30,9 +104,11 @@
     }
   ],
   "adjustments": [],
+  "recognitions": [],
   "last_event": {
-    "kind": "registration",
-    "pr": 77
+    "kind": "comment",
+    "issue": 87,
+    "comment": 7943359617
   },
-  "updated_at": "2026-10-28T00:13:09Z"
+  "updated_at": "2026-12-22T08:29:39Z"
 }
