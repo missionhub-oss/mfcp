@@ -8,8 +8,8 @@
 将尖括号中的内容替换为真实 HTTPS 链接，并去掉尖括号；评估说明也需要
 替换成实际结论。以下模板说明格式，实际验收和通过评估后再发表。
 
-命令作者必须是 [Mentors Team](https://github.com/orgs/missionhub-oss/teams/mentors)
-的有效成员，并满足各项操作的职责要求。
+Bot 按命令核对贡献者等级、[Mentors Team](https://github.com/orgs/missionhub-oss/teams/mentors)
+成员资格和任务导师配置。
 权限和运行方式见 [Bot 操作说明](progression-bot.md)。
 
 ## 查看命令结果
@@ -55,7 +55,8 @@ Mentor 没有仓库 Assignee 设置权限时，可以在该 Issue 发表：
 Bot 直接调用 GitHub 设置 Assignee，GitHub 时间线会记录这次分配。
 例如，要同时添加 #348 的两位负责人，可以使用 `@mfcp-progress configure assignee @yydawx @yeyumeng7799`。
 也可以分两条命令添加，已有负责人会保留。
-这条命令只要求作者属于 Mentors Team，无需额外的年度维护者身份。
+L3、L4 贡献者和 Mentors Team 成员可以使用这条命令，也可以直接发送
+`@mfcp-progress assigne @用户名`。`assign` 和 `assignee` 同样有效。
 目标成员需要已经注册，并且是该 Issue 的作者，或已经在该 Issue 发表过
 评论。仅在评论中被其他人 @提及不满足参与讨论的条件。
 
@@ -65,7 +66,7 @@ Bot 直接调用 GitHub 设置 Assignee，GitHub 时间线会记录这次分配�
 
 ## 指定 Mentor：configure
 
-由 Mentors Team 成员发表。
+Mentors Team 成员可以配置导师。L3、L4 贡献者凭等级权限只能在自己创建的 Task 上指定自己或已有的活跃导师。
 
 ```text
 @mfcp-progress configure mentor @zevorn
@@ -82,7 +83,7 @@ Bot 直接调用 GitHub 设置 Assignee，GitHub 时间线会记录这次分配�
 Bot 按 GitHub 数字 ID 去重。重复添加同一导师会刷新其登记信息和 DCO，
 保留原配置证据及其他导师；内容一致时跳过 Issue 正文更新。
 
-Mentor 必须已注册并属于 Mentors Team，同时在命令所属年度的
+L3、L4 创建者自任导师时可使用已有注册信息。其他导师须已注册并属于 Mentors Team，同时在命令所属年度的
 `programs/<year>/governance.json` 中登记 DCO。Bot 按导师的 GitHub
 数字 ID 查找 `mentors[].signoffs`，读取默认分支当前提交中的签署记录。
 每条记录填写 `Mentor Real Full Name <导师签署邮箱>`。姓名使用导师本人
@@ -106,8 +107,7 @@ Bot 更新 Issue 正文现有的 `### Mentor / 导师` 区域，显示 Mentor
 结算时，Bot 检查每位 Assignee 的注册记录、独立的导师、难度和年度标签。
 导师审核成果后发送 `settle`，任务负责人不能结算自己的任务。
 首次结算将负责人名单、导师配置、难度和年度规则版本写入各自的档案。Bot 在同一个提交中给每人记入全额经验和一次任务完成记录。个人上游 PR 数量按 PR 的实际作者统计。
-每个上游补丁提交须包含作者 DCO，导师 DCO 为可选签署。结算仍要求已配置且
-属于 Mentors Team 的独立导师，其配置命令须早于结算命令。
+只有本任务已配置的独立导师可以结算，其配置命令须早于结算命令。
 这里说明 MFCP 自动结算的校验要求。实际补丁的共同作者标签、DCO 与签署
 顺序另按[目标仓库的贡献规范](../.agents/skills/mfcp-create-issue/references/upstream-signoffs.md)
 和任务验收条款核对；导师实际参与创作时，经本人同意添加共同作者标签及
@@ -122,7 +122,13 @@ Bot 更新 Issue 正文现有的 `### Mentor / 导师` 区域，显示 Mentor
 
 ## 结算经验：settle
 
-审核任务成果、验证记录和上游 PR 合入情况后，由 Mentors Team 成员发表：
+本任务导师确认验收后，在 Issue 下单独发表以下命令。Bot 直接按任务难度结算，跳过上游 PR 和 DCO 检查。
+
+```text
+@mfcp-progress settle
+```
+
+需要记录上游 PR 时，可在命令后附上链接。Bot 按项目规则核验所附 PR。
 
 ```text
 @mfcp-progress settle <已合入的上游PR链接>
@@ -143,14 +149,8 @@ Completed。Issue 已被手动关闭为 Completed 时，同样发送该命令结
 
 - Assignee、难度标签和年度标签与任务记录一致。
 - 已通过配置命令指定独立 Mentor，Mentor 当前仍有资格。
-- PR 来自该年度支持的上游仓库，作者是负责人之一，且已合入默认分支。
-- 每个补丁提交归属于负责人之一，并包含作者使用真实姓名英文全称签署的 DCO，
-  中文姓名使用完整拼音；通常将姓名各部分的首字母大写，也可以将姓氏全部大写。
-  作者的 `Signed-off-by` 姓名和邮箱与提交作者一致。
-- 导师 DCO 为可选签署。Bot 核对独立导师的配置授权和当前成员资格，
-  按配置顺序记录首位符合条件的导师。导师签名资料继续登记在年度
-  `governance.json` 的 `mentors` 字段中，用于导师区域展示。
-- PR 未在其他有效结算中重复计分。
+- Bot 记录实际发送命令的导师。
+- 如附 PR，须已合入年度支持仓库的默认分支，且未在其他有效结算中计分。作者归属和 DCO 按项目规则核验。
 
 个人记录更新成功并关闭 Issue 后，Bot 在原 Issue 中 @负责人并祝贺完成任务，
 列出本次经验值和难度。同时满足 L2 条件时，Bot 额外发表晋级祝贺，注明原等级和新等级。

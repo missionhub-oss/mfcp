@@ -65,9 +65,9 @@ test('feedback separates confirmed changes, pending conditions and failures', ()
 
 test('syntax failures explain fields and pending checks remain pending', () => {
   let failure;
-  try {parseCommand('@mfcp-progress settle', 'mfcp-progress');} catch (error) {failure = error;}
+  try {parseCommand('@mfcp-progress settle #561', 'mfcp-progress');} catch (error) {failure = error;}
   assert.equal(errorOutcome(failure).status, 'failed');
-  assert.match(errorOutcome(failure).reason, /pull_requests/);
+  assert.match(errorOutcome(failure).reason, /Invalid URL/);
   assert.equal(errorOutcome(new Error('Candidate checks are pending; rerun or wait for scheduled reconciliation.')).status, 'waiting');
   assert.equal(errorOutcome(new Error('Command reply could not be delivered; reconciliation will retry. API unavailable.')).status, 'waiting');
   assert.equal(errorOutcome(new Error('Only active members may execute commands.')).status, 'failed');

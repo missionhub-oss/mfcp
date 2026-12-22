@@ -25,6 +25,7 @@ const labels = ['difficulty/level1', '2026'].map(name => {
 test('task commands use only mentor or evidence arguments', () => {
   assert.deepEqual(parse('configure assignee @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
   assert.deepEqual(parse('assign @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
+  assert.deepEqual(parse('assigne @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
   assert.deepEqual(parse('assignee @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
   assert.deepEqual(parse('configure mentor @zevorn'), {action: 'configure', data: {mentor: '@zevorn'}});
   assert.equal(parse('configure mentor 62325246').data.mentor, '62325246');
