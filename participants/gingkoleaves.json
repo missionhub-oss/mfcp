@@ -3,7 +3,7 @@
   "github_login": "Gingkoleaves",
   "schema_version": 1,
   "level": 1,
-  "experience": 20,
+  "experience": 30,
   "contributions": [
     {
       "id": "task-51",
@@ -83,6 +83,22 @@
       "issue": 204,
       "participant_id": 176694783,
       "mentor_id": 81150281,
+      "mentors": [
+        {
+          "mentor_id": 81150281,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 204,
+              "comment": 7699470988
+            },
+            "actor": 81150281,
+            "at": "2026-12-14T12:50:51Z",
+            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+            "details": "{\"mentor\":\"@hongquan-prog\"}"
+          }
+        }
+      ],
       "difficulty": 1,
       "policy": {
         "id": "2026.v9",
@@ -115,7 +131,6 @@
             "digest": "34f9f249395ca4f11b87581ddd999bb36d59b5801843168d81b94dd5f7f0b158",
             "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/125659\"]}"
           },
-          "mentor_id": 81150281,
           "upstream": [
             {
               "repository": "zephyrproject-rtos/zephyr",
@@ -131,6 +146,50 @@
               "url": "https://github.com/zephyrproject-rtos/zephyr/pull/125659"
             }
           ],
+          "points": 10,
+          "mentor_id": 81150281
+        }
+      ]
+    },
+    {
+      "id": "task-205",
+      "issue": 205,
+      "participant_id": 176694783,
+      "mentor_id": 62325246,
+      "difficulty": 1,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 10,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 205,
+          "comment": 7943264750
+        },
+        "actor": 62325246,
+        "at": "2026-12-22T08:27:05Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7943498552",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 205,
+              "comment": 7943498552
+            },
+            "actor": 62325246,
+            "at": "2026-12-22T08:33:19Z",
+            "digest": "7a54cfd73fec34a0838dd7c2ed0217de0dec68b4ce009cc0aa1f2363cc944722",
+            "details": "{\"pull_requests\":[]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [],
           "points": 10
         }
       ],
@@ -140,13 +199,27 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 204,
-              "comment": 7699470988
+              "issue": 205,
+              "comment": 7699452804
             },
             "actor": 81150281,
-            "at": "2026-12-14T12:50:51Z",
-            "digest": "d05ca270c8afc39591aabf51990c97196f90e4ee4c04f9e41781bedc7d27b8d4",
+            "at": "2026-12-14T12:50:08Z",
+            "digest": "46a45aada58b8af42473cb8451e29323050696b63c4f1e5723fffeb0b05e7e7e",
             "details": "{\"mentor\":\"@hongquan-prog\"}"
+          }
+        },
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 205,
+              "comment": 7943264750
+            },
+            "actor": 62325246,
+            "at": "2026-12-22T08:27:05Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
           }
         }
       ]
@@ -180,8 +253,8 @@
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 204,
-    "comment": 7936165356
+    "issue": 205,
+    "comment": 7943498552
   },
-  "updated_at": "2026-12-22T03:48:05Z"
+  "updated_at": "2026-12-22T08:33:19Z"
 }
