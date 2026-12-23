@@ -2,8 +2,8 @@
   "github_id": 169465461,
   "github_login": "Ivans-11",
   "schema_version": 1,
-  "level": 1,
-  "experience": 90,
+  "level": 2,
+  "experience": 150,
   "contributions": [
     {
       "id": "task-186",
@@ -85,6 +85,22 @@
       "issue": 371,
       "participant_id": 169465461,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 371,
+              "comment": 7908224866
+            },
+            "actor": 62325246,
+            "at": "2026-12-21T09:52:21Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 2,
       "policy": {
         "id": "2026.v9",
@@ -117,9 +133,52 @@
             "digest": "9dc2fc4fe97fbdfcea098d32eaa0bf5b431cae6d002d8b9f3dc5ea52c34831b3",
             "details": "{\"pull_requests\":[]}"
           },
+          "upstream": [],
+          "points": 30,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-372",
+      "issue": 372,
+      "participant_id": 169465461,
+      "mentor_id": 62325246,
+      "difficulty": 3,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 60,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 372,
+          "comment": 7908224185
+        },
+        "actor": 62325246,
+        "at": "2026-12-21T09:52:19Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-7986880399",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 372,
+              "comment": 7986880399
+            },
+            "actor": 62325246,
+            "at": "2026-12-23T09:15:58Z",
+            "digest": "9dc2fc4fe97fbdfcea098d32eaa0bf5b431cae6d002d8b9f3dc5ea52c34831b3",
+            "details": "{\"pull_requests\":[]}"
+          },
           "mentor_id": 62325246,
           "upstream": [],
-          "points": 30
+          "points": 60
         }
       ],
       "mentors": [
@@ -128,11 +187,11 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 371,
-              "comment": 7908224866
+              "issue": 372,
+              "comment": 7908224185
             },
             "actor": 62325246,
-            "at": "2026-12-21T09:52:21Z",
+            "at": "2026-12-21T09:52:19Z",
             "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
             "details": "{\"mentor\":\"@zevorn\"}"
           }
@@ -162,14 +221,37 @@
       "reason": "Identity registration PR merged.",
       "evidence": [],
       "review_pr": null
+    },
+    {
+      "id": "comment-7986880399-level2",
+      "from": 1,
+      "to": 2,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 372,
+          "comment": 7986880399
+        },
+        "actor": 62325246,
+        "at": "2026-12-23T09:15:58Z",
+        "digest": "9dc2fc4fe97fbdfcea098d32eaa0bf5b431cae6d002d8b9f3dc5ea52c34831b3",
+        "details": "{\"pull_requests\":[]}"
+      },
+      "reason": "Annual experience and L2+ tasks thresholds met.",
+      "evidence": [],
+      "review_pr": null
     }
   ],
   "adjustments": [],
   "recognitions": [],
   "last_event": {
     "kind": "comment",
-    "issue": 371,
-    "comment": 7982674852
+    "issue": 372,
+    "comment": 7986880399
   },
-  "updated_at": "2026-12-23T06:44:33Z"
+  "updated_at": "2026-12-23T09:15:58Z"
 }
