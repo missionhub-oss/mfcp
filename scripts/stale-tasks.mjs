@@ -246,7 +246,7 @@ async function settlementInProgress(client, timeline, botLogin) {
   for (const event of timeline) {
     if (event.event !== 'commented' || !human(event.user) || timestamp(event.created_at) < reopened) continue;
     let command;
-    try {command = parseCommand(event.body, process.env.MFCP_APP_SLUG || 'mfcp-progress');} catch {continue;}
+    try {command = parseCommand(event.body, process.env.MFCP_APP_SLUG || 'mfcp-bot');} catch {continue;}
     if (command?.action !== 'settle') continue;
     const reactions = await client.list(`${client.root}/issues/comments/${event.id}/reactions`);
     if (reactions.some(reaction => reaction.user?.type === 'Bot' && reaction.user.login === botLogin && ['eyes', '+1'].includes(reaction.content))) return true;
@@ -256,7 +256,7 @@ async function settlementInProgress(client, timeline, botLogin) {
 
 export async function cleanupReminderComments(client, {
   write = false,
-  botLogin = `${process.env.MFCP_APP_SLUG || 'mfcp-progress'}[bot]`,
+  botLogin = `${process.env.MFCP_APP_SLUG || 'mfcp-bot'}[bot]`,
   state = {version: 1, reminders: {}},
   delayMs = DEFAULT_CLEANUP_DELAY_MS,
   wait = sleep,
@@ -405,7 +405,7 @@ export async function main(argv = process.argv.slice(2), now = new Date()) {
   const delayMs = parsedDelay !== undefined ? Number(parsedDelay) : DEFAULT_CLEANUP_DELAY_MS;
   if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error('Invalid MFCP_REMINDER_CLEANUP_DELAY_MS value.');
   const client = createClient(process.env.GITHUB_TOKEN, process.env.GITHUB_REPOSITORY || DEFAULT_REPOSITORY);
-  const botLogin = `${process.env.MFCP_APP_SLUG || 'mfcp-progress'}[bot]`;
+  const botLogin = `${process.env.MFCP_APP_SLUG || 'mfcp-bot'}[bot]`;
   let stateChanged = false;
   let cleanup = {total: 0, deleted: 0, stateChanged: false, results: []};
   let tasksCount = 0;

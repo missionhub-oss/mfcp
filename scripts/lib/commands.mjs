@@ -22,6 +22,8 @@ const schemas = {
     interview_comment: url.optional(), recommendations: z.array(url)}),
 };
 
+const commandNames = new Set(['mfcp-bot', 'mfcp-progress']);
+
 function commandHeader(body, slug) {
   if (typeof body !== 'string') return null;
   const tokens = marked.lexer(body);
@@ -30,7 +32,10 @@ function commandHeader(body, slug) {
   if (first?.type !== 'paragraph') return null;
   const [line, ...following] = first.text.split('\n');
   const match = /^@([a-z0-9-]+)(?:\[bot\])?(?:\s+(.*))?$/i.exec(line.trim());
-  if (!match || match[1].toLowerCase() !== slug?.toLowerCase()) return null;
+  if (!match || !slug) return null;
+  const name = match[1].toLowerCase();
+  const configured = slug.toLowerCase();
+  if (name !== configured && !(commandNames.has(configured) && commandNames.has(name))) return null;
   return {tokens, firstIndex, following, match};
 }
 

@@ -98,14 +98,14 @@ PR 修改代码作为数据读取，校验程序来自默认分支。
 1. 在开放的 Issue 中选择原生 Type 为 `Task` 的任务，再按项目和 `difficulty/level0` 至 `difficulty/level4` 标签筛选，阅读任务正文、Assignees 和最新讨论，确认导师已说明可以申领。难度依据见[任务难度](docs/levels.md#任务难度)。
 2. 在原任务下发表评论，介绍相关经验、可参与时间、开发条件和对任务的理解。
 3. 导师在评论中确认任务范围、验收条件、指导安排和约定目标；维护者设置一个 `difficulty/level0` 至 `difficulty/level4` 难度标签，以及一个四位数字年度标签，例如 `2026`。
-4. 维护者将各位参与者的 GitHub 账号加入 Assignees，即完成任务分配。使用 `@mfcp-progress configure mentor @导师用户名` 独立指定 Mentor，Bot 更新 Issue 的导师区域；首次结算时读取 Assignee 和标签，保存任务记录。完整操作见 [Bot 命令示例](docs/bot-command-examples.md)。
+4. 维护者将各位参与者的 GitHub 账号加入 Assignees，即完成任务分配。使用 `@mfcp-bot configure mentor @导师用户名` 独立指定 Mentor，Bot 更新 Issue 的导师区域；首次结算时读取 Assignee 和标签，保存任务记录。完整操作见 [Bot 命令示例](docs/bot-command-examples.md)。
 
 申领通过 Issue 评论与 Assignee 完成。实际代码或文档修改通过对应仓库的 Pull Request 或上游规定的补丁流程提交。
 
 任务创建后超过 60 天仍没有 Assignee 时，Bot 会自动关闭该任务；需要继续时，在原任务评论说明原因并重新分配。
 
 L3、L4 贡献者和 Mentors Team 成员可以发表
-`@mfcp-progress assigne @参与者用户名`，由 Bot 分配已注册且
+`@mfcp-bot assigne @参与者用户名`，由 Bot 分配已注册且
 参与过该 Issue 讨论的成员。
 
 参与申请用 3 到 5 句话说明相关经验、可参与时间、对任务的理解和需要的帮助。例如：
@@ -128,7 +128,7 @@ L3、L4 贡献者和 Mentors Team 成员可以发表
 
 提交公开记录前，检查其中的个人信息、访问凭据和内部资料。薪酬协议及个人联系方式通过组织者指定的私有渠道处理。
 
-进展更新、成果提交、导师评估与组织者复核均记录在原任务评论中。默认用 3 到 5 句自然语言写，参考[任务评论示例](docs/task-comments.md)，不需要逐项填写。维护者在任务正文维护最新进展和评估评论链接。验收通过后，只有该任务已配置的独立导师可以发送 `@mfcp-progress settle`，由 Bot 结算经验并自动关闭任务。如需记录并核验上游 PR，可在命令后附上链接。
+进展更新、成果提交、导师评估与组织者复核均记录在原任务评论中。默认用 3 到 5 句自然语言写，参考[任务评论示例](docs/task-comments.md)，不需要逐项填写。维护者在任务正文维护最新进展和评估评论链接。验收通过后，只有该任务已配置的独立导师可以发送 `@mfcp-bot settle`，由 Bot 结算经验并自动关闭任务。如需记录并核验上游 PR，可在命令后附上链接。
 
 ## 更新培养记录
 
