@@ -44,7 +44,7 @@ description: 在 missionhub-oss/mfcp 的任务 Issue 下写 3 到 5 句自然语
 
 配置导师、分配负责人、结算和晋级使用单独的评论。命令第一行写 `@mfcp-bot ...`，不要和回复正文混在一条评论里。
 
-- 配置导师：`@mfcp-bot configure mentor @用户名`
+- 配置导师：`@mfcp-bot mentor @用户名`
 - 分配负责人：`@mfcp-bot assigne @用户名`
 - 结算任务：`@mfcp-bot settle`，如需记录并核验上游 PR，可附上链接。
 - 导师能力评估、面试、L3/L4 推荐和晋级审核：按 [Bot 命令示例](../../../docs/bot-command-examples.md) 的对应章节发送。
