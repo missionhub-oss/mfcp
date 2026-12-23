@@ -14,7 +14,7 @@ jobs:
   build:
     concurrency:
       group: mfcp-pages-build
-      cancel-in-progress: true
+      queue: max
     if: >-
       github.repository_id == '1428030862' && github.ref == 'refs/heads/main' &&
       (github.event_name != 'issues' ||
@@ -57,7 +57,7 @@ jobs:
     needs: build
     concurrency:
       group: mfcp-pages-deploy
-      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

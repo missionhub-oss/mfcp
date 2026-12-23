@@ -46,7 +46,9 @@ Every push to `main` triggers validation, tests, a fresh build and deployment.
 This includes merged registration, level, contribution, rule and website PRs.
 The progression writer publishes with a GitHub App installation token, so its
 direct updates and auto-merges also trigger the Pages workflow. Manual runs
-publish only from `main`. Deployment jobs are serialized.
+publish only from `main`. Build and deployment jobs each use a separate
+queue. When settlement pushes a profile and then closes the task, the
+issue refresh waits for the push build to finish its tests.
 
 ## Content and visual system
 
