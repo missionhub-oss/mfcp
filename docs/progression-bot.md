@@ -3,7 +3,7 @@
 
 # Contributor progression bot
 
-`mfcp-progress` verifies GitHub evidence and records contributor progress.
+`mfcp-bot` verifies GitHub evidence and records contributor progress.
 The repository ID is `1428030862`. Repository variables `MFCP_APP_ID` and
 `MFCP_APP_SLUG` identify the App; `MFCP_BOT_ID` identifies its numeric bot user
 ID. `MFCP_APP_PRIVATE_KEY` is an Actions secret.
@@ -68,7 +68,7 @@ date again when preparing a draft. Recorded tasks retain their original year
 across calendar boundaries; replay uses each command's original timestamp.
 
 A Mentor Team member without repository assignment permission can post
-`@mfcp-progress configure assignee @username`. To add several people, list
+`@mfcp-bot configure assignee @username`. To add several people, list
 their usernames on the same line or post a separate command for each. The bot verifies registration
 and participation as the issue author or a commenter, adds the native Assignee,
 then confirms the identity returned by GitHub. This operation does not require
@@ -77,7 +77,7 @@ owners and recorded contributions, and uses assignment events to avoid
 replaying an old command after a later assignment change for the same person.
 
 Post a new plain-text comment starting with a command on its first line.
-For example, `@mfcp-progress configure mentor @zevorn` adds that mentor.
+For example, `@mfcp-bot configure mentor @zevorn` adds that mentor.
 A bare numeric GitHub ID is also accepted: `configure mentor 62325246`.
 Mentor configuration requires a task issue and a registered active Mentor Team
 member with one mentor entry in the command year's
@@ -110,7 +110,7 @@ Sections that display DCO must match the registered signatures during
 settlement. Publishing uses the same verified signatures as the proposal
 and preserves edits to other issue fields made while validation runs.
 
-| Command after `@mfcp-progress` | Authorization |
+| Command after `@mfcp-bot` | Authorization |
 | --- | --- |
 | `assigne @username ...` (also `assign`, `assignee`, `configure assignee`) | L3/L4 contributor or active Mentor Team member. Each assignee must be registered and participating in this issue |
 | `configure mentor @username` | Active Mentor Team member or L3/L4 task creator appointing themselves or an active mentor |
@@ -146,7 +146,7 @@ Moderation identifies trusted feedback by App ID, or by the configured numeric
 bot user ID when GitHub omits App metadata. An explicitly different App ID is
 rejected. Other bots remain subject to registration checks.
 
-The task mentor posts `@mfcp-progress settle` to award experience directly.
+The task mentor posts `@mfcp-bot settle` to award experience directly.
 Without URLs the bot skips upstream PR and DCO checks. When given URLs,
 it verifies each PR against the project rules. After publication, the
 bot closes the issue as Completed. A task already closed as Completed can

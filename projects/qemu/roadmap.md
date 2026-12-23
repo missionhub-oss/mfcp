@@ -56,7 +56,7 @@ related_blogs:
 
 | 你在做什么 | 往哪里提交 | 在 MFCP 任务里留什么 |
 | --- | --- | --- |
-| 板级、SoC、外设或算子开发 | `processmission/qemu` 的 `devel` 分支（GitHub PR） | 启动命令、测试结果、合入 PR 和 SHA；合入后由导师发 `@mfcp-progress settle <PR 链接>` 自动结算 |
+| 板级、SoC、外设或算子开发 | `processmission/qemu` 的 `devel` 分支（GitHub PR） | 启动命令、测试结果、合入 PR 和 SHA；合入后由导师发 `@mfcp-bot settle <PR 链接>` 自动结算 |
 | 把成熟模型送进 QEMU 主线 | 基于 `qemu-project/qemu` 的 `master` 发往 `qemu-devel@nongnu.org` | 公开邮件线程、系列版本、评审记录与最终主线 SHA（2026 自动结算凭证仍为准入仓库的 GitHub PR，见[晋级规则](../../programs/2026/progression.md)） |
 
 ## 先跑通 `virt`，再从单外设开始

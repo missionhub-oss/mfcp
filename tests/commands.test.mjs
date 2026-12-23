@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { parseCommand, taskSettings as readTaskSettings } from '../scripts/lib/commands.mjs';
 import { validateAssignment, assignmentSuperseded } from '../scripts/lib/assignments.mjs';
 
-const slug = 'mfcp-progress';
+const slug = 'mfcp-bot';
 const parse = text => parseCommand(`@${slug} ${text}`, slug);
 const repo = 'https://github.com/processmission-intern/mission-forge';
 const registration = `${repo}/pull/14`;
@@ -20,6 +20,12 @@ const labels = ['difficulty/level1', '2026'].map(name => {
   const label = catalog.find(item => item.name === name);
   assert.ok(label, `${name} must be in the repository label catalog`);
   return label;
+});
+
+test('the renamed bot can verify historical commands during the transition', () => {
+  assert.deepEqual(parseCommand('@mfcp-progress configure mentor @zevorn', slug), parse('configure mentor @zevorn'));
+  assert.deepEqual(parseCommand('@mfcp-bot settle', 'mfcp-progress'), parse('settle'));
+  assert.equal(parseCommand('@mfcp-bot settle', 'other-app'), null);
 });
 
 test('task commands use only mentor or evidence arguments', () => {

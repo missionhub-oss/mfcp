@@ -3,7 +3,7 @@
 
 # Bot 命令完整示例
 
-在原任务 Issue 中发表普通评论，第一行写 `@mfcp-progress` 和命令。
+在原任务 Issue 中发表普通评论，第一行写 `@mfcp-bot` 和命令。
 复制示例时取代码块内部的内容。每次操作发表新评论，编辑旧评论不会执行。
 将尖括号中的内容替换为真实 HTTPS 链接，并去掉尖括号；评估说明也需要
 替换成实际结论。以下模板说明格式，实际验收和通过评估后再发表。
@@ -49,14 +49,14 @@ Bot 只调整自己的表情，保留其他用户添加的表情。
 Mentor 没有仓库 Assignee 设置权限时，可以在该 Issue 发表：
 
 ```text
-@mfcp-progress configure assignee @hongquan-prog
+@mfcp-bot configure assignee @hongquan-prog
 ```
 
 Bot 直接调用 GitHub 设置 Assignee，GitHub 时间线会记录这次分配。
-例如，要同时添加 #348 的两位负责人，可以使用 `@mfcp-progress configure assignee @yydawx @yeyumeng7799`。
+例如，要同时添加 #348 的两位负责人，可以使用 `@mfcp-bot configure assignee @yydawx @yeyumeng7799`。
 也可以分两条命令添加，已有负责人会保留。
 L3、L4 贡献者和 Mentors Team 成员可以使用这条命令，也可以直接发送
-`@mfcp-progress assigne @用户名`。`assign` 和 `assignee` 同样有效。
+`@mfcp-bot assigne @用户名`。`assign` 和 `assignee` 同样有效。
 目标成员需要已经注册，并且是该 Issue 的作者，或已经在该 Issue 发表过
 评论。仅在评论中被其他人 @提及不满足参与讨论的条件。
 
@@ -69,17 +69,17 @@ L3、L4 贡献者和 Mentors Team 成员可以使用这条命令，也可以直�
 Mentors Team 成员可以配置导师。L3、L4 贡献者凭等级权限只能在自己创建的 Task 上指定自己或已有的活跃导师。
 
 ```text
-@mfcp-progress configure mentor @zevorn
+@mfcp-bot configure mentor @zevorn
 ```
 
 也支持真实 GitHub 数字 ID，以下写法选择同一账号；选择一种写法即可：
 
 ```text
-@mfcp-progress configure mentor 62325246
+@mfcp-bot configure mentor 62325246
 ```
 
 一个任务可以配置多位导师，每条命令添加一位导师。例如，已有 `zevorn`
-时执行 `@mfcp-progress configure mentor @hongquan-prog` 会保留两位导师。
+时执行 `@mfcp-bot configure mentor @hongquan-prog` 会保留两位导师。
 Bot 按 GitHub 数字 ID 去重。重复添加同一导师会刷新其登记信息和 DCO，
 保留原配置证据及其他导师；内容一致时跳过 Issue 正文更新。
 
@@ -125,19 +125,19 @@ Bot 更新 Issue 正文现有的 `### Mentor / 导师` 区域，显示 Mentor
 本任务导师确认验收后，在 Issue 下单独发表以下命令。Bot 直接按任务难度结算，跳过上游 PR 和 DCO 检查。
 
 ```text
-@mfcp-progress settle
+@mfcp-bot settle
 ```
 
 需要记录上游 PR 时，可在命令后附上链接。Bot 按项目规则核验所附 PR。
 
 ```text
-@mfcp-progress settle <已合入的上游PR链接>
+@mfcp-bot settle <已合入的上游PR链接>
 ```
 
 一项独立任务包含多个上游 PR 时，在同一条命令中列出：
 
 ```text
-@mfcp-progress settle <第一个已合入PR链接> <第二个已合入PR链接>
+@mfcp-bot settle <第一个已合入PR链接> <第二个已合入PR链接>
 ```
 
 Bot 校验通过并将经验与贡献记录写入默认分支后，自动把当前 Issue 关闭为
@@ -167,7 +167,7 @@ Completed。Issue 已被手动关闭为 Completed 时，同样发送该命令结
 独立 Mentor 在原任务 Issue 中发表，命令下面填写至少十个字符的实际结论：
 
 ```text
-@mfcp-progress endorse @hongquan-prog L3
+@mfcp-bot endorse @hongquan-prog L3
 
 这里填写实际观察到的能力、对应证据，以及通过导师评估的理由。
 ```
@@ -175,7 +175,7 @@ Completed。Issue 已被手动关闭为 Completed 时，同样发送该命令结
 L4 的导师评估格式：
 
 ```text
-@mfcp-progress endorse @hongquan-prog L4
+@mfcp-bot endorse @hongquan-prog L4
 
 这里填写社区协作、指导新人等实际成果，以及通过导师评估的理由。
 ```
@@ -188,7 +188,7 @@ L4 的导师评估格式：
 并且与该次导师评估者不同：
 
 ```text
-@mfcp-progress interview @hongquan-prog L3 <公开面试结论链接>
+@mfcp-bot interview @hongquan-prog L3 <公开面试结论链接>
 
 这里填写本次面试考察范围、实际表现及通过结论，至少十个字符。
 ```
@@ -201,7 +201,7 @@ L4 的导师评估格式：
 推荐人必须已获 L3 或 L4 等级，同时属于 Mentors Team，并与候选人不同：
 
 ```text
-@mfcp-progress recommend @hongquan-prog L4 <社区贡献证据链接> <指导新人证据链接>
+@mfcp-bot recommend @hongquan-prog L4 <社区贡献证据链接> <指导新人证据链接>
 
 这里填写实际协作经历、社区反馈与推荐理由，至少十个字符。
 ```
@@ -213,7 +213,7 @@ L4 的导师评估格式：
 由独立年度维护者发表，候选人需要满足年度规则中的积分和任务难度条件：
 
 ```text
-@mfcp-progress promote @hongquan-prog L3 mentor <endorse评论链接> interview <interview评论链接>
+@mfcp-bot promote @hongquan-prog L3 mentor <endorse评论链接> interview <interview评论链接>
 
 这里填写申请晋级的实际依据，以及量化成果、导师评估和面试结论。
 ```
@@ -226,7 +226,7 @@ Bot 创建晋级 PR，两名独立授权审核人员批准当前版本后按规�
 由独立年度维护者发表，引用导师评估和至少两名推荐人的评论：
 
 ```text
-@mfcp-progress promote @hongquan-prog L4 mentor <endorse评论链接> recommend <第一位推荐人的评论链接> <第二位推荐人的评论链接>
+@mfcp-bot promote @hongquan-prog L4 mentor <endorse评论链接> recommend <第一位推荐人的评论链接> <第二位推荐人的评论链接>
 
 这里填写邀请或推荐依据、社区影响、指导新人经历和公开反馈。
 ```

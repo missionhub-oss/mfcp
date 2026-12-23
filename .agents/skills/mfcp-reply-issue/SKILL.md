@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
 # SPDX-License-Identifier: MIT
 name: mfcp-reply-issue
-description: 在 missionhub-oss/mfcp 的任务 Issue 下写 3 到 5 句自然语言回复，并发送 MFCP Bot 的导师、负责人、结算和晋级命令。用户要申领任务、更新进展、提交成果、做导师评估、组织者复核或操作 @mfcp-progress 时使用。
+description: 在 missionhub-oss/mfcp 的任务 Issue 下写 3 到 5 句自然语言回复，并发送 MFCP Bot 的导师、负责人、结算和晋级命令。用户要申领任务、更新进展、提交成果、做导师评估、组织者复核或操作 @mfcp-bot 时使用。
 ---
 
 # MFCP Issue 回复
@@ -42,11 +42,11 @@ description: 在 missionhub-oss/mfcp 的任务 Issue 下写 3 到 5 句自然语
 
 ## Bot 命令
 
-配置导师、分配负责人、结算和晋级使用单独的评论。命令第一行写 `@mfcp-progress ...`，不要和回复正文混在一条评论里。
+配置导师、分配负责人、结算和晋级使用单独的评论。命令第一行写 `@mfcp-bot ...`，不要和回复正文混在一条评论里。
 
-- 配置导师：`@mfcp-progress configure mentor @用户名`
-- 分配负责人：`@mfcp-progress assigne @用户名`
-- 结算任务：`@mfcp-progress settle`，如需记录并核验上游 PR，可附上链接。
+- 配置导师：`@mfcp-bot configure mentor @用户名`
+- 分配负责人：`@mfcp-bot assigne @用户名`
+- 结算任务：`@mfcp-bot settle`，如需记录并核验上游 PR，可附上链接。
 - 导师能力评估、面试、L3/L4 推荐和晋级审核：按 [Bot 命令示例](../../../docs/bot-command-examples.md) 的对应章节发送。
 
 L3、L4 贡献者和 Mentors Team 成员可分配负责人。L3、L4 贡献者凭等级权限只能在自己创建的 Task 上指定自己或已有活跃导师。只有本任务已配置的独立导师可以结算。晋级相关命令按对应章节确认资格。发送前读 [Bot 命令示例](../../../docs/bot-command-examples.md) 和年度规则，核对作者身份、任务导师和年度。

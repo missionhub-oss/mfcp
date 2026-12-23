@@ -56,7 +56,7 @@ When you work on QEMU here, I usually suggest getting your board or peripheral r
 
 | What you are doing | Where you submit | What to keep in your MFCP issue |
 | --- | --- | --- |
-| Board, SoC, peripheral, or operator work | GitHub PR to `devel` on `processmission/qemu` | Boot command, test results, merged PR and SHA; mentor posts `@mfcp-progress settle <PR URL>` |
+| Board, SoC, peripheral, or operator work | GitHub PR to `devel` on `processmission/qemu` | Boot command, test results, merged PR and SHA; mentor posts `@mfcp-bot settle <PR URL>` |
 | Upstreaming mature work to mainline QEMU | Email patch series based on `qemu-project/qemu` `master` to `qemu-devel@nongnu.org` | Public thread, revision, review outcome, and mainline SHA (2026 automated settlement still requires an eligible merged GitHub PR; see [progression rules](../../programs/2026/progression.md)) |
 
 ## Boot `virt` First, Then Start with One Peripheral
