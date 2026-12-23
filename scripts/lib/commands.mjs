@@ -47,6 +47,7 @@ export function parseCommand(body, slug) {
   const {tokens, firstIndex, following, match} = header;
   if (tokens.some(token => token.type === 'code')) throw new Error('Use one short command line; evidence summaries go below it.');
   const words = parseArgsStringToArgv(match[2] ?? '');
+  if (words[0] === 'mentor') words.unshift('configure');
   const [command, ...args] = words;
   const explanation = [...following, ...tokens.slice(firstIndex + 1).map(token => token.raw)].join('\n').trim();
   let action = command, data;
@@ -55,7 +56,7 @@ export function parseCommand(body, slug) {
       action = 'assign';
       data = {assignees: [...new Set(args.slice(1).map(arg => arg.replace(/^@/, '').toLowerCase()))]};
     } else if (args[0] === 'mentor' && args.length === 2) data = {mentor: args[1]};
-    else throw new Error('Usage: configure mentor @username or configure assignee @username ...');
+    else throw new Error('Usage: mentor @username or assigne @username ...');
   } else if (['assign', 'assigne', 'assignee'].includes(command)) {
     action = 'assign';
     data = {assignees: [...new Set(args.map(arg => arg.replace(/^@/, '').toLowerCase()))]};
@@ -86,7 +87,7 @@ export function parseCommand(body, slug) {
         data = {...candidate, mentor_comment: args[3], recommendations: args.slice(5)};
       }
     }
-  } else throw new Error('Supported commands: configure, settle, endorse, interview, recommend, promote.');
+  } else throw new Error('Supported commands: mentor, assigne, settle, endorse, interview, recommend, promote.');
   return {action, data: schemas[action].parse(data)};
 }
 

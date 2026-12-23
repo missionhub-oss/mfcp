@@ -23,7 +23,7 @@ const labels = ['difficulty/level1', '2026'].map(name => {
 });
 
 test('the renamed bot can verify historical commands during the transition', () => {
-  assert.deepEqual(parseCommand('@mfcp-progress configure mentor @zevorn', slug), parse('configure mentor @zevorn'));
+  assert.deepEqual(parseCommand('@mfcp-progress configure mentor @zevorn', slug), parse('mentor @zevorn'));
   assert.deepEqual(parseCommand('@mfcp-bot settle', 'mfcp-progress'), parse('settle'));
   assert.equal(parseCommand('@mfcp-bot settle', 'other-app'), null);
 });
@@ -34,6 +34,10 @@ test('task commands use only mentor or evidence arguments', () => {
   assert.deepEqual(parse('assigne @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
   assert.deepEqual(parse('assignee @hongquan-prog'), {action: 'assign', data: {assignees: ['hongquan-prog']}});
   assert.deepEqual(parse('configure mentor @zevorn'), {action: 'configure', data: {mentor: '@zevorn'}});
+  assert.deepEqual(parse('mentor @zevorn'), parse('configure mentor @zevorn'));
+  assert.deepEqual(parse('mentor 62325246'), parse('configure mentor 62325246'));
+  assert.throws(() => parse('mentor'));
+  assert.throws(() => parse('mentor @zevorn @hongquan-prog'));
   assert.equal(parse('configure mentor 62325246').data.mentor, '62325246');
   assert.deepEqual(parse(`accept reproduction ${notification}`).data, {stage: 'reproduced', evidence: [notification]});
   assert.equal(parse(`accept validation ${notification}`).data.stage, 'validated');

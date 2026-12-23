@@ -77,8 +77,8 @@ owners and recorded contributions, and uses assignment events to avoid
 replaying an old command after a later assignment change for the same person.
 
 Post a new plain-text comment starting with a command on its first line.
-For example, `@mfcp-bot configure mentor @zevorn` adds that mentor.
-A bare numeric GitHub ID is also accepted: `configure mentor 62325246`.
+For example, `@mfcp-bot mentor @zevorn` adds that mentor.
+You can also use a numeric GitHub ID with `@mfcp-bot mentor 62325246`.
 Mentor configuration requires a task issue and a registered active Mentor Team
 member with one mentor entry in the command year's
 `programs/<year>/governance.json`. The bot matches `mentors[].github_id` to the
@@ -113,7 +113,7 @@ and preserves edits to other issue fields made while validation runs.
 | Command after `@mfcp-bot` | Authorization |
 | --- | --- |
 | `assigne @username ...` (also `assign`, `assignee`, `configure assignee`) | L3/L4 contributor or active Mentor Team member. Each assignee must be registered and participating in this issue |
-| `configure mentor @username` | Active Mentor Team member or L3/L4 task creator appointing themselves or an active mentor |
+| `mentor @username` | Active Mentor Team member or L3/L4 task creator appointing themselves or an active mentor |
 | `settle [upstream-pr-url ...]` | Previously configured mentor for this task, independent of all assignees |
 | `endorse @candidate L3` or `endorse @candidate L4` | Independent Mentor Team member |
 | `interview @candidate L3 evidence-url` | Independent annual interviewer and Mentor Team member |

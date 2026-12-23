@@ -91,7 +91,7 @@ body:
     id: mentor
     attributes:
       label: Mentor / 导师
-      description: Describe guidance needs; configure mentor updates this field with the verified mentor, independently of Assignees / 描述指导需求；configure mentor 命令会在此记录已验证的导师，可以先于负责人分配执行
+      description: Describe guidance needs. Use `@mfcp-bot mentor @username` to record a mentor before or after assignment. / 描述指导需求。使用 `@mfcp-bot mentor @用户名` 指定导师，可在分配负责人之前或之后执行。
     validations:
       required: true
   - type: textarea

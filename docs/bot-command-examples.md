@@ -64,22 +64,22 @@ L3、L4 贡献者和 Mentors Team 成员可以使用这条命令，也可以直�
 负责人，也不转移已经保存的任务贡献。后续对某位负责人的分配变更会使该人此前的分配命令失效。
 负责人分配和 Mentor 配置可以按任意顺序完成。
 
-## 指定 Mentor：configure
+## 指定导师：mentor
 
 Mentors Team 成员可以配置导师。L3、L4 贡献者凭等级权限只能在自己创建的 Task 上指定自己或已有的活跃导师。
 
 ```text
-@mfcp-bot configure mentor @zevorn
+@mfcp-bot mentor @zevorn
 ```
 
 也支持真实 GitHub 数字 ID，以下写法选择同一账号；选择一种写法即可：
 
 ```text
-@mfcp-bot configure mentor 62325246
+@mfcp-bot mentor 62325246
 ```
 
 一个任务可以配置多位导师，每条命令添加一位导师。例如，已有 `zevorn`
-时执行 `@mfcp-bot configure mentor @hongquan-prog` 会保留两位导师。
+时执行 `@mfcp-bot mentor @hongquan-prog` 会保留两位导师。
 Bot 按 GitHub 数字 ID 去重。重复添加同一导师会刷新其登记信息和 DCO，
 保留原配置证据及其他导师；内容一致时跳过 Issue 正文更新。
 

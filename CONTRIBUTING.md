@@ -98,7 +98,7 @@ PR 修改代码作为数据读取，校验程序来自默认分支。
 1. 在开放的 Issue 中选择原生 Type 为 `Task` 的任务，再按项目和 `difficulty/level0` 至 `difficulty/level4` 标签筛选，阅读任务正文、Assignees 和最新讨论，确认导师已说明可以申领。难度依据见[任务难度](docs/levels.md#任务难度)。
 2. 在原任务下发表评论，介绍相关经验、可参与时间、开发条件和对任务的理解。
 3. 导师在评论中确认任务范围、验收条件、指导安排和约定目标；维护者设置一个 `difficulty/level0` 至 `difficulty/level4` 难度标签，以及一个四位数字年度标签，例如 `2026`。
-4. 维护者将各位参与者的 GitHub 账号加入 Assignees，即完成任务分配。使用 `@mfcp-bot configure mentor @导师用户名` 独立指定 Mentor，Bot 更新 Issue 的导师区域；首次结算时读取 Assignee 和标签，保存任务记录。完整操作见 [Bot 命令示例](docs/bot-command-examples.md)。
+4. 维护者将各位参与者的 GitHub 账号加入 Assignees，即完成任务分配。使用 `@mfcp-bot mentor @用户名` 指定导师，Bot 会更新 Issue 的导师区域。首次结算时，Bot 读取 Assignees 和标签，保存任务记录。完整操作见 [Bot 命令示例](docs/bot-command-examples.md)。
 
 申领通过 Issue 评论与 Assignee 完成。实际代码或文档修改通过对应仓库的 Pull Request 或上游规定的补丁流程提交。
 
@@ -113,7 +113,7 @@ L3、L4 贡献者和 Mentors Team 成员可以发表
 > 我做嵌入式仿真一年多，熟悉 Rockchip 板级资料，每周能投入 10 小时。想先补文档的映射表，再跑 qtest。需要确认 TRM 版本和 rock-5b-plus 的范围。
 
 导师与维护者在评论中确认任务范围、验收条件、沟通安排和参与申请链接。
-负责人以 Assignee 为准，难度和年度以标签为准，Mentor 通过 `configure`
+负责人以 Assignee 为准，难度和年度以标签为准，导师通过 `@mfcp-bot mentor @用户名`
 命令指定。GitHub 时间线记录分配及标签操作。
 
 多人协作时，导师明确各自负责的内容。共同完成任务的负责人列入同一 Issue 的 Assignees，结算时每人获得该任务的全额经验。
