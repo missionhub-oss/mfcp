@@ -22,16 +22,13 @@ const wzxzhuxiRaw = JSON.parse(await readFile(new URL('../participants/wzxzhuxi.
 
 function l1Snapshot(record, path) {
   const clone = normalizeProfile(structuredClone(record), path);
-  const v8Promo = clone.promotions.find(event => event.policy?.id === '2026.v8');
-  if (v8Promo?.proof?.at) {
-    const cutoff = Date.parse(v8Promo.proof.at);
-    clone.contributions = clone.contributions
-      .map(task => ({
-        ...task,
-        settlements: task.settlements.filter(settlement => Date.parse(settlement.proof.at) <= cutoff),
-      }))
-      .filter(task => task.settlements.length > 0);
-  }
+  const cutoff = Date.parse(v8.effective_at);
+  clone.contributions = clone.contributions
+    .map(task => ({
+      ...task,
+      settlements: task.settlements.filter(settlement => Date.parse(settlement.proof.at) <= cutoff),
+    }))
+    .filter(task => task.settlements.length > 0);
   clone.promotions = clone.promotions.filter(event => event.to <= 1);
   clone.level = clone.promotions.length ? 1 : 0;
   clone.experience = totals(clone).experience;
