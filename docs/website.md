@@ -193,6 +193,11 @@ articles under `blogs/` and their slide decks under `slides/`. The former
 
 ## Task Plaza and GitHub account view
 
+The [Needs review filter](https://missionhub-oss.github.io/mfcp/tasks/?status=needs-review)
+shows open tasks labeled `status/needs-review`. Signed-in mentors can select
+**Awaiting my review** (`?mine=review`) to see just their own pending tasks.
+Review status is independent of assignment and does not change claim counts.
+
 The highlighted Task Plaza call-to-action at the right end of the header
 navigation opens the independent `tasks/` page in a new browser tab and
 displays the count of currently available tasks. `scripts/lib/tasks.mjs`

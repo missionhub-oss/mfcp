@@ -1,4 +1,5 @@
 [
+  {"name":"status/needs-review","color":"D4A72C","description":"Awaiting a reply from a task mentor / 等待任务导师评审"},
   {"name":"kind/bug","color":"D73A4A","description":"Reproducible problem in MFCP resources / MFCP 资料或流程问题"},
   {"name":"kind/improvement","color":"A2EEEF","description":"Program or resource improvement / 培养机制或资料改进"},
   {"name":"kind/question","color":"D876E3","description":"Participation or technical question / 参与或技术求助"},

@@ -143,10 +143,14 @@ export function extractYear(issue) {
 }
 
 // 标签分两类：作者手写的 label 全保留，标题关键词只用来补最多 3 个主题标签
+export const REVIEW_LABEL = 'status/needs-review';
+export const needsReview = task => task.state === 'open' && task.labels.includes(REVIEW_LABEL);
+
 export function extractTaskTags(issue, resolvedProjects = extractProjects(issue)) {
   const rawLabels = labelNames(issue);
   const tagMap = new Map();
   for (const name of rawLabels) {
+    if (name === REVIEW_LABEL) continue;
     // 项目、难度、年份是结构标签，不当主题标签
     if (name.startsWith('project/') || /^difficulty\/level[0-4]$/.test(name) || /^20\d{2}$/.test(name)) continue;
     const slug = name.toLowerCase();

@@ -57,6 +57,13 @@ Usage:
             :selected="mine === 'mentored'"
             @selected-change="emit('selectMine', 'mentored')"
           >{{ t('tasks.mine.mentored') }} <span id="mine-mentored-count" class="task-account__count">{{ myTaskCounts.mentored }}</span></FilterChip>
+          <FilterChip
+            v-if="myTaskCounts.mentored"
+            size="sm"
+            data-mine="review"
+            :selected="mine === 'review'"
+            @selected-change="emit('selectMine', 'review')"
+          >{{ localized(taskCopy.myReviews) }} <span class="task-account__count">{{ myTaskCounts.review }}</span></FilterChip>
           <Button
             id="tasks-open-profile"
             variant="text"
@@ -75,6 +82,7 @@ import {NuxtLink} from '#components';
 import {Avatar, Button, FilterChip, Panel, PanelBody, Tag} from 'endfield-ui';
 import type {Participant} from '~~/shared/types';
 import type {MyTaskCounts} from './useTasksPage';
+import {taskCopy} from './tasks-copy';
 
 defineProps<{
   signedIn: boolean;
@@ -90,7 +98,7 @@ const emit = defineEmits<{
   selectMine: [mine: string];
 }>();
 
-const {t} = useI18n();
+const {t, localized} = useI18n();
 </script>
 
 <style scoped lang="scss">

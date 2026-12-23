@@ -1,0 +1,44 @@
+name: Task mentor review
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [closed]
+permissions:
+  contents: read
+jobs:
+  review:
+    if: >-
+      github.repository_id == '1428030862' && !github.event.issue.pull_request &&
+      (github.event.issue.type.name == 'Task' || !github.event.issue.type) &&
+      (github.event_name == 'issues' || github.event.comment.user.type == 'User')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: task-review-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        with:
+          app-id: ${{ vars.MFCP_APP_ID }}
+          private-key: ${{ secrets.MFCP_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: read
+          permission-issues: write
+          permission-members: read
+      - run: node scripts/task-review.mjs
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+          MFCP_APP_ID: ${{ vars.MFCP_APP_ID }}
+          MFCP_BOT_ID: ${{ vars.MFCP_BOT_ID }}
+          MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}

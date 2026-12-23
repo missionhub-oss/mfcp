@@ -12,6 +12,7 @@ Usage:
 
 import type {Participant, TaskGroupItem, TaskItem, TaskTag} from '~~/shared/types';
 import type {MyTasks} from '~/composables/useAccount';
+import {needsReview} from '@mfcp/shared/task-issue.mjs';
 import type {
   MyTaskCounts,
   ProjectFacet,
@@ -352,6 +353,7 @@ export const sampleMyTaskCounts: MyTaskCounts = {
   claimed: sampleMyTasks.claimed.length,
   completed: sampleMyTasks.completed.length,
   mentored: sampleMyTasks.mentored.length,
+  review: sampleMyTasks.mentored.filter(needsReview).length,
 };
 
 export const emptyMyTasks: MyTasks = {claimed: [], completed: [], mentored: []};   // empty-state demo

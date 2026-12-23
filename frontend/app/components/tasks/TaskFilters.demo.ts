@@ -17,8 +17,11 @@ import {
   sampleTasksPayload,
 } from '../../gallery/samples';
 
+import {needsReview} from '@mfcp/shared/task-issue.mjs';
+
 const baseProps = {
   statusCounts: {
+    review: sampleTasksPayload.items.filter(needsReview).length,
     all: sampleTasksPayload.items.length,
     available: sampleTasksPayload.items.filter(item => item.status === 'available').length,
     claimed: sampleTasksPayload.items.filter(item => item.status === 'claimed').length,

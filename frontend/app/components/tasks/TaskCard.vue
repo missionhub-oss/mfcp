@@ -23,6 +23,7 @@ Usage:
       <!-- Top: status, number, level, year -->
       <div class="task-entry__badges">
         <Tag :variant="statusVariant(task.status)" size="sm">{{ t(`tasks.status.${task.status}`) }}</Tag>
+        <Tag v-if="needsReview(task)" variant="accent" size="sm">{{ localized(taskCopy.needsReview) }}</Tag>
         <Tag variant="outline" size="sm" numeric>#{{ task.number }}</Tag>
         <Tag v-if="task.level !== null" variant="outline" size="sm">L{{ task.level }}</Tag>
         <Tag v-else variant="muted" size="sm">{{ t('tasks.filter.pendingLevel') }}</Tag>
@@ -116,6 +117,7 @@ Usage:
 
 <script setup lang="ts">
 import {computed} from 'vue';
+import {needsReview} from '@mfcp/shared/task-issue.mjs';
 import {Avatar, Button, FilterChip, Panel, Tag} from 'endfield-ui';
 import type {SearchTask} from './useTasksPage';
 import {statusVariant} from './task-status';

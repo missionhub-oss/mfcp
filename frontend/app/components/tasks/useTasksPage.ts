@@ -8,7 +8,7 @@ URL query and hash (#task-N / #group-N), sorting, grouped/flat views, pagination
 
 import {computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch} from 'vue';
 import type {Localized, Participant, TaskGroupItem, TaskItem, TaskTag} from '~~/shared/types';
-import {TASK_TOPIC_TAGS} from '@mfcp/shared/task-issue.mjs';
+import {needsReview, TASK_TOPIC_TAGS} from '@mfcp/shared/task-issue.mjs';
 import {myTasks, useAccount} from '~/composables/useAccount';
 import {profileUrl} from '~/utils/github';
 
@@ -78,6 +78,7 @@ export interface MyTaskCounts {
   claimed: number;
   completed: number;
   mentored: number;
+  review: number;
 }
 
 const PAGE_SIZE = 18;
@@ -172,6 +173,7 @@ export function useTasksPage(payload: TasksPayload) {
       claimed: new Set(mine.claimed.map(task => task.number)),
       completed: new Set(mine.completed.map(task => task.number)),
       mentored: new Set(mine.mentored.map(task => task.number)),
+      review: new Set(mine.mentored.filter(needsReview).map(task => task.number)),
     };
   });
 
@@ -179,6 +181,7 @@ export function useTasksPage(payload: TasksPayload) {
     claimed: myTaskNumbers.value.claimed.size,
     completed: myTaskNumbers.value.completed.size,
     mentored: myTaskNumbers.value.mentored.size,
+    review: myTaskNumbers.value.review.size,
   }));
 
   const profileHref = computed(() => {
@@ -211,8 +214,13 @@ export function useTasksPage(payload: TasksPayload) {
     return query ? query.split(/\s+/).filter(Boolean) : [];
   });
 
+  function matchesStatus(task: SearchTask) {
+    if (filters.status === 'needs-review') return needsReview(task);
+    return filters.status === 'all' || task.status === filters.status;
+  }
+
   function matchesFilters(task: SearchTask, tokens: string[], omit?: 'status' | 'project' | 'group' | 'tag') {
-    if (omit !== 'status' && filters.status !== 'all' && task.status !== filters.status) return false;
+    if (omit !== 'status' && !matchesStatus(task)) return false;
     if (omit !== 'project' && filters.project !== 'all' && !task.projects.includes(filters.project)) return false;
     if (omit !== 'group' && filters.group !== 'all') {
       if (filters.group === 'standalone') {
@@ -318,6 +326,7 @@ export function useTasksPage(payload: TasksPayload) {
     const list = scopedForStatus.value;
     return {
       all: list.length,
+      review: list.filter(needsReview).length,
       available: list.filter(task => task.status === 'available').length,
       claimed: list.filter(task => task.status === 'claimed').length,
       completed: list.filter(task => task.status === 'completed').length,
@@ -325,9 +334,7 @@ export function useTasksPage(payload: TasksPayload) {
   });
 
   const filteredTasks = computed(() => {
-    const matches = filters.status === 'all'
-      ? [...scopedForStatus.value]
-      : scopedForStatus.value.filter(task => task.status === filters.status);
+    const matches = scopedForStatus.value.filter(matchesStatus);
 
     if (filters.sort === 'updated') {
       matches.sort((a, b) => (b.updatedAt ? Date.parse(b.updatedAt) : 0) - (a.updatedAt ? Date.parse(a.updatedAt) : 0) || b.number - a.number);
@@ -448,6 +455,10 @@ export function useTasksPage(payload: TasksPayload) {
   }
 
   function selectMine(mine: string) {
+    if (mine === 'review') {
+      filters.status = 'all';
+      filters.readyOnly = false;
+    }
     filters.mine = mine !== 'all' && filters.mine === mine ? 'all' : mine;
     filters.page = 1;
   }
@@ -618,7 +629,7 @@ export function useTasksPage(payload: TasksPayload) {
       filters.page = 1;
     }
     const status = params.get('status')?.trim().toLowerCase();
-    if (status && ['all', 'available', 'claimed', 'completed'].includes(status)) filters.status = status;
+    if (status && ['all', 'available', 'claimed', 'completed', 'needs-review'].includes(status)) filters.status = status;
     const project = params.get('project')?.trim().toLowerCase();
     if (project && (project === 'all' || projectIds.includes(project))) filters.project = project;
     const group = params.get('group')?.trim().toLowerCase();
@@ -640,7 +651,7 @@ export function useTasksPage(payload: TasksPayload) {
     const sort = params.get('sort')?.trim().toLowerCase();
     if (sort && ['newest', 'updated', 'level-asc', 'level-desc'].includes(sort)) filters.sort = sort;
     const mine = params.get('mine')?.trim().toLowerCase();
-    if (mine && signedIn.value && ['all', 'claimed', 'completed', 'mentored'].includes(mine)) filters.mine = mine;
+    if (mine && signedIn.value && ['all', 'claimed', 'completed', 'mentored', 'review'].includes(mine)) filters.mine = mine;
     const q = params.get('q');
     if (q) filters.q = q;
   }
