@@ -9,6 +9,8 @@ Existing tasks.* entries still come from useI18n's t(); they are not duplicated 
 import type {Localized} from '~~/shared/types';
 
 export const taskCopy = {
+  needsReview: {zh: '待评审', en: 'Needs review'},
+  myReviews: {zh: '待我评审', en: 'Awaiting my review'},
   statGroup: {zh: '按任务状态筛选', en: 'Filter tasks by status'},
   statSelect: {zh: '筛选', en: 'Filter'},
   filtersTitle: {zh: '筛选条件', en: 'Filters'},

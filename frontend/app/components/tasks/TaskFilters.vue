@@ -233,7 +233,7 @@ import {taskCopy} from './tasks-copy';
 
 const props = defineProps<{
   filters: TaskFilterState;
-  statusCounts?: {all: number; available: number; claimed: number; completed: number};
+  statusCounts?: {all: number; available: number; claimed: number; completed: number; review: number};
   years: number[];
   projects: ProjectFacet[];
   levels: number[];
@@ -276,6 +276,7 @@ const statusOptions = computed(() => [
   {key: 'all', label: t('tasks.status.all'), count: props.statusCounts?.all ?? props.totalCount},
   {key: 'available', label: t('tasks.status.available'), count: props.statusCounts?.available ?? 0},
   {key: 'claimed', label: t('tasks.status.claimed'), count: props.statusCounts?.claimed ?? 0},
+  {key: 'needs-review', label: localized(taskCopy.needsReview), count: props.statusCounts?.review ?? 0},
   {key: 'completed', label: t('tasks.status.completed'), count: props.statusCounts?.completed ?? 0},
 ]);
 

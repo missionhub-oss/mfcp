@@ -54,6 +54,15 @@ can submit a registration PR from their fork that expands their own record to
 the complete, empty L0 schema. Historical achievements must be supported by
 actual merged PRs.
 
+## Task review reminders
+
+On a registered participant's new comment, the bot checks the open Task's
+mentor configuration and mentions all verified mentors in one reply.
+Further comments update that reply with the latest link. A regular reply
+from any assigned mentor or closing the issue resolves the reminder and
+removes `status/needs-review`. Bot comments and commands are ignored.
+Review reminders do not award XP or change assignees.
+
 ## Task commands
 
 Use GitHub Assignees to assign a task to one or more registered contributors.

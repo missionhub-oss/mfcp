@@ -211,6 +211,17 @@ await test('mixed-case profile redirects and unknown profile shows 404', async (
   });
 });
 
+await test('task review filter reflects the published review labels and survives reload', async () => {
+  const {page} = await openPage({path: '/tasks/'});
+  const filter = page.locator('#status-filter-group [data-status="needs-review"]');
+  await filter.click();
+  await wait(page, () => new URL(location.href).searchParams.get('status') === 'needs-review');
+  await page.reload();
+  await wait(page, () => document.querySelector('[data-status="needs-review"]')?.getAttribute('aria-pressed') === 'true');
+  const expected = siteData.program.taskCatalog.items.filter(task => task.state === 'open' && task.labels.includes('status/needs-review'));
+  assert.equal(Number(await filter.locator('.task-filter-row__count').innerText()), expected.length);
+});
+
 // --- Task deep link and page param ---
 await test('tasks ignores page query and opens task hashes', async () => {
   const {page} = await openPage({path: '/tasks/?page=2'});
