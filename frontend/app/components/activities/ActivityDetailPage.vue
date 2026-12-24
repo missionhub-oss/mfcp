@@ -23,18 +23,6 @@ KPI metrics, rendered program brief and 2-column ordered sub-task checklist.
         </div>
 
         <h1 class="activity-hero__title">{{ groupTitle }}</h1>
-        <p v-if="group.host" class="activity-hero__host">{{ group.host }}</p>
-
-        <dl v-if="group.audience || group.hardware" class="activity-hero__facts">
-          <div v-if="group.audience" class="activity-hero__fact">
-            <dt class="activity-hero__meta-label">{{ localized(copy.audienceLabel) }}</dt>
-            <dd class="activity-hero__fact-value">{{ group.audience }}</dd>
-          </div>
-          <div v-if="group.hardware" class="activity-hero__fact">
-            <dt class="activity-hero__meta-label">{{ localized(copy.hardwareLabel) }}</dt>
-            <dd class="activity-hero__fact-value">{{ group.hardware }}</dd>
-          </div>
-        </dl>
 
         <div v-if="group.mentorDetails.length" class="activity-hero__mentors">
           <span class="activity-hero__meta-label">{{ t('tasks.card.mentor') }}</span>
@@ -59,29 +47,29 @@ KPI metrics, rendered program brief and 2-column ordered sub-task checklist.
             {{ localized(taskCopy.openGroupGithub) }}
           </Button>
         </div>
+      </div>
 
-        <div v-if="communityLinks.length" class="activity-hero__community">
-          <span class="activity-hero__community-label">{{ localized(copy.communityTitle) }}</span>
-          <div class="activity-hero__community-links">
-            <a
-              v-for="link in communityLinks"
-              :key="link.href"
-              :href="link.href"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="activity-hero__community-link"
-            >
-              <span>{{ link.label }}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
+      <div v-if="communityLinks.length" class="activity-hero__community">
+        <span class="activity-hero__community-label">{{ localized(copy.communityTitle) }}</span>
+        <div class="activity-hero__community-links">
+          <a
+            v-for="link in communityLinks"
+            :key="link.href"
+            :href="link.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="activity-hero__community-link"
+          >
+            <span>{{ link.label }}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
 
       <aside class="activity-qr" :aria-label="localized(copy.shareTitle)">
         <span class="activity-qr__title">{{ localized(copy.shareTitle) }}</span>
         <div class="activity-qr__frame">
-          <img v-if="qrDataUrl" :src="qrDataUrl" :alt="localized(copy.qrAlt)" width="168" height="168" />
+          <img v-if="qrDataUrl" :src="qrDataUrl" :alt="localized(copy.qrAlt)" width="152" height="152" />
           <div v-else class="activity-qr__placeholder" aria-hidden="true">QR</div>
         </div>
         <div class="activity-qr__actions">
@@ -190,15 +178,12 @@ const {t, localized, locale} = useI18n();
 const copy = {
   openInPlaza: {zh: '前往任务广场认领', en: 'Claim in Task Plaza'},
   shareTitle: {zh: '扫码直达本活动页', en: 'Scan to open'},
-  shareHint: {zh: '支持微信 / 浏览器扫码分享', en: 'Direct shareable activity link'},
   qrAlt: {zh: '活动页面二维码', en: 'Activity page QR code'},
   copyLink: {zh: '复制链接', en: 'Copy link'},
   copied: {zh: '已复制', en: 'Copied'},
   downloadQr: {zh: '下载二维码', en: 'Download QR'},
   communityTitle: {zh: '交流与答疑群', en: 'Community & Q&A groups'},
   briefTitle: {zh: '活动说明与任务方向', en: 'Program overview'},
-  audienceLabel: {zh: '面向对象', en: 'Audience'},
-  hardwareLabel: {zh: '开发板申请', en: 'Hardware'},
 };
 
 const communityLinks = computed(() => {
@@ -321,8 +306,9 @@ watch(shareUrl, generateQr);
 
 .activity-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15.5rem;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 14.5rem;
+  align-items: center;
+  gap: 1.25rem 1.75rem;
   padding: 1.5rem;
   background: var(--ef-surface);
   border: 1px solid var(--ef-line-strong);
@@ -330,9 +316,11 @@ watch(shareUrl, generateQr);
 }
 
 .activity-hero__main {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.875rem;
   min-width: 0;
 }
 
@@ -341,13 +329,6 @@ watch(shareUrl, generateQr);
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
-}
-
-.activity-hero__host {
-  margin: 0;
-  font-size: var(--ef-text-sm);
-  font-weight: 600;
-  color: var(--ef-accent-ink);
 }
 
 .activity-hero__meta-label {
@@ -361,37 +342,6 @@ watch(shareUrl, generateQr);
   font-size: clamp(1.5rem, 2.8vw, 2.15rem);
   font-weight: 800;
   line-height: 1.25;
-  color: var(--ef-ink);
-}
-
-.activity-hero__summary {
-  margin: 0;
-  font-size: var(--ef-text-sm);
-  line-height: 1.65;
-  color: var(--ef-ink-secondary);
-}
-
-.activity-hero__facts {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0.625rem 0.75rem;
-  background: var(--ef-surface-sunken);
-  border: 1px solid var(--ef-line);
-}
-
-.activity-hero__fact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: var(--ef-text-xs);
-  line-height: 1.5;
-}
-
-.activity-hero__fact-value {
-  margin: 0;
   color: var(--ef-ink);
 }
 
@@ -424,11 +374,13 @@ watch(shareUrl, generateQr);
 }
 
 .activity-hero__community {
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  padding-top: 0.875rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--ef-line);
 }
 
@@ -465,20 +417,17 @@ watch(shareUrl, generateQr);
 }
 
 .activity-qr {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.625rem;
-  padding: 1rem;
+  padding: 0.875rem;
   background: var(--ef-surface-sunken);
   border: 1px solid var(--ef-line);
   text-align: center;
-}
-
-.activity-qr__head {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
 }
 
 .activity-qr__title {
@@ -487,17 +436,12 @@ watch(shareUrl, generateQr);
   color: var(--ef-ink);
 }
 
-.activity-qr__hint {
-  font-size: var(--ef-text-xs);
-  color: var(--ef-ink-secondary);
-}
-
 .activity-qr__frame {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 10.5rem;
-  height: 10.5rem;
+  width: 9.5rem;
+  height: 9.5rem;
   padding: 0.375rem;
   background: #ffffff;
   border: 1px solid var(--ef-line-strong);
@@ -513,16 +457,6 @@ watch(shareUrl, generateQr);
   font-family: var(--ef-font-tech);
   font-size: var(--ef-text-sm);
   color: #666666;
-}
-
-.activity-qr__url {
-  width: 100%;
-  font-family: var(--ef-font-tech);
-  font-size: 0.7rem;
-  color: var(--ef-ink-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .activity-qr__actions {
@@ -677,9 +611,21 @@ watch(shareUrl, generateQr);
   color: var(--ef-ink-secondary);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 760px) {
   .activity-hero {
     grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .activity-hero__main,
+  .activity-hero__community,
+  .activity-qr {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .activity-qr {
+    align-self: stretch;
   }
 }
 
