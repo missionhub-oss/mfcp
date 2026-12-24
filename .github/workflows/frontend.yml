@@ -12,7 +12,6 @@ on:
       - 'blogs/**'
       - 'jobs/**'
       - 'projects/**'
-      - 'participants/**'
       - '.github/workflows/frontend.yml'
   pull_request:
     paths:
@@ -24,7 +23,6 @@ on:
       - 'blogs/**'
       - 'jobs/**'
       - 'projects/**'
-      - 'participants/**'
       - '.github/workflows/frontend.yml'
   workflow_dispatch:
 
