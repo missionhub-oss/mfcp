@@ -1,4 +1,39 @@
 {
   "github_id": 44405114,
-  "github_login": "kaon-mxc"
+  "github_login": "kaon-mxc",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-569",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 569
+        },
+        "actor": 44405114,
+        "at": "2026-12-25T10:20:08Z",
+        "digest": "67f40f4dad55199944d694e37d68d537ca5ce726a72530f685085ca3ab820c24",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/569\",\"merge_commit\":\"2bcee7e226e08f7c5a37cf159b448c350e26b77c\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 569
+  },
+  "updated_at": "2026-12-25T10:20:08Z"
 }
