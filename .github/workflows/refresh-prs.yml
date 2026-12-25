@@ -2,14 +2,11 @@ name: Refresh open PR checks
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: ['PR check trigger']
-    types: [completed]
   issue_comment:
     types: [created]
   workflow_dispatch:
   schedule:
-    - cron: '3,13,23,33,43,53 * * * *'
+    - cron: '*/5 * * * *'
 permissions:
   contents: read
   issues: read
@@ -17,14 +14,13 @@ permissions:
   checks: write
 concurrency:
   group: mfcp-refresh-pr-checks
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   refresh:
     if: >-
       github.repository_id == '1428030862' &&
       (github.event_name != 'issue_comment' ||
-       (github.event.issue.pull_request != null && github.event.comment.user.type != 'Bot')) &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+       (github.event.issue.pull_request != null && github.event.comment.user.type != 'Bot'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -69,7 +65,7 @@ jobs:
           MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
           MFCP_PR_CHECK_STATE: .mfcp-runtime/pr-check-state.json
       - name: Save verified PR revisions
-        if: always() && steps.open_prs.outputs.count != '0' && hashFiles('.mfcp-runtime/pr-check-state.json') != ''
+        if: always() && github.event_name != 'issue_comment' && steps.open_prs.outputs.count != '0' && hashFiles('.mfcp-runtime/pr-check-state.json') != ''
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
         continue-on-error: true
         with:
