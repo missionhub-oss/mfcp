@@ -15,10 +15,12 @@ body:
         此 Issue 公开可见。个人联系方式、薪酬协议和访问凭据通过合适的私有渠道处理。
         You can join MFCP community technical weekly meetings for Q&A and technical discussion: https://missionhub-oss.github.io/website/meetings/
         可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见：https://missionhub-oss.github.io/website/meetings/
+        Titles, headings and text are shown in Chinese. English versions live in hidden Markdown comments: `<!-- mfcp:task ... -->` at the top holds the English title, and `<!-- mfcp:section <id> ... -->` under a heading holds that section in English. The website reads them when readers switch language. See https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md
+        标题、章节名和正文默认显示中文，英文版本写在页面不显示的 Markdown 注释里：正文顶部的 `<!-- mfcp:task ... -->` 登记英文标题，章节标题下方的 `<!-- mfcp:section <id> ... -->` 存放该章节的英文内容，网站切换语言时读取。格式见 https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md
   - type: dropdown
     id: project
     attributes:
-      label: Project
+      label: 实践项目
       description: Select Linux for openRuyi tasks / openRuyi 任务选择 Linux
       multiple: true
       options:
@@ -32,7 +34,7 @@ body:
   - type: dropdown
     id: difficulty
     attributes:
-      label: Suggested difficulty
+      label: 建议难度
       description: See docs/levels.md. A mentor confirms difficulty before a maintainer applies the label / 参阅 docs/levels.md，由导师确认后维护者设置标签
       options:
         - Pending mentor assessment / 待导师评定
@@ -46,61 +48,69 @@ body:
   - type: textarea
     id: difficulty-rationale
     attributes:
-      label: Difficulty rationale
+      label: 难度依据
       description: Explain uncertainty, affected scope, validation and collaboration needs; if pending, describe what needs assessment / 说明问题不确定性、涉及范围、验证与协作要求；待评定时说明需要导师判断的内容
     validations:
       required: true
   - type: textarea
     id: background
     attributes:
-      label: Background
+      label: 问题背景
       description: Describe the real problem and link upstream issues or discussions / 说明实际问题并关联上游 Issue 或讨论
     validations:
       required: true
   - type: textarea
     id: goals
     attributes:
-      label: Goals and deliverables
+      label: 目标与交付内容
       description: Define expected behavior, scope and outputs / 说明预期行为、涉及范围和交付内容
     validations:
       required: true
   - type: textarea
     id: prerequisites
     attributes:
-      label: Prerequisites
+      label: 实践条件
       description: Knowledge, hardware, environment and upstream versions / 知识要求、设备、开发环境与上游版本
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
+      label: 验收条件
       description: Preserve technical checks and evidence; specify the target repository's human co-author tags and DCO rules / 保留技术检查和验证证据，明确目标仓库的人类协作者标签、签署顺序与 DCO 要求及例外
     validations:
       required: true
   - type: textarea
     id: community
     attributes:
-      label: Community & Weekly Meetings
+      label: 交流群与每周交流会
       description: Keep the default community group and weekly meeting links / 保留默认交流群与每周交流会入口
       value: |
+        <!-- mfcp:section community
+        ### Community & Weekly Meetings
+
+        If you run into environment, design or review problems while working on the task, you are welcome to share your progress in the community groups at any time, or join the weekly meetings where mentors answer questions together:
+        - **Community groups**: [MFCP Feishu group](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f), [Discord community](https://discord.gg/xVs3eKXfKc), regional QQ groups ([Central China group](https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8), [South China group](https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk), [North China group](https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW))
+        - **Weekly meetings**: the **MFCP Meetup** open-source practice sharing session every Thursday at 20:00, and the **MFCP weekly progress Q&A** every Friday 14:00–15:00. See the [MFCP meetings page](https://missionhub-oss.github.io/website/meetings/mfcp/) for the calendar and how to join.
+        -->
+
         推进任务过程中遇到环境、设计或评审问题，欢迎随时在交流群同步进度或参加每周交流会获得导师集中答疑：
         - **交流群**：[MFCP 飞书总群](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f)、[Discord 社区](https://discord.gg/xVs3eKXfKc)、QQ 区域交流群（[华中群](https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8)、[华南群](https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk)、[华北群](https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW)）
         - **每周交流会**：每周四 20:00 **MFCP Meetup** 开源实践分享会、每周五 14:00–15:00 **MFCP 进展答疑周会**，日程与入会入口见 [MFCP 会议页面](https://missionhub-oss.github.io/website/meetings/mfcp/)。
   - type: input
     id: mentor
     attributes:
-      label: Mentor
+      label: 导师
       description: Describe guidance needs. Use `@mfcp-bot mentor @username` to record a mentor before or after assignment. / 描述指导需求。使用 `@mfcp-bot mentor @用户名` 指定导师，可在分配负责人之前或之后执行。
     validations:
       required: true
   - type: textarea
     id: schedule
     attributes:
-      label: Schedule
+      label: 时间安排
       description: Availability, dependencies and program period if known / 预计参与时间、依赖条件和已知期次
   - type: textarea
     id: references
     attributes:
-      label: References
+      label: 参考资料
       description: Documentation and source links / 文档与源码链接

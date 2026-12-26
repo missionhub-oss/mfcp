@@ -98,9 +98,9 @@ with a `Signed-off-by:` prefix in a copyable code block. Missing or duplicate
 mentor entries, empty signature lists and multiline signatures stop configuration
 with an explanatory error.
 Assignee, difficulty and year may be set later. The bot updates the existing
-`### Mentor` (or legacy `### Mentor / 导师`) issue field with the mentor account and DCO, preserving
+`### 导师` (or legacy `### Mentor` and `### Mentor / 导师`) issue field with the mentor account and DCO, preserving
 guidance and the rest of the body. The configuration command link is stored in a hidden HTML comment
-for authorization checks. It replaces the TBD placeholder. 👍 confirms the update. Keep the
+for authorization checks. It replaces the `待定` or `TBD` placeholder. 👍 confirms the update. Keep the
 immutable command as authorization evidence. Multiple mentors can be added
 through separate commands. Numeric GitHub IDs identify unique mentors, so
 repeated commands preserve the original evidence and other mentors while

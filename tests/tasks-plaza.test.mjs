@@ -105,7 +105,12 @@ test('buildTaskCatalog links Group sub-issues, prerequisite dependencies, and re
   assert.deepEqual(byNum.get(502).blocking.map(dep => dep.number), [503]);
 
   assert.equal(byNum.get(503).isBlocked, true);
-  assert.deepEqual(byNum.get(503).blockedBy, [{number: 502, title: 'QEMU: add MusePi Pro SDHCI model', status: 'available'}]);
+  assert.deepEqual(byNum.get(503).blockedBy, [{
+    number: 502,
+    title: 'QEMU: add MusePi Pro SDHCI model',
+    titleI18n: {zh: 'QEMU: add MusePi Pro SDHCI model', en: 'QEMU: add MusePi Pro SDHCI model'},
+    status: 'available',
+  }]);
   assert.equal(byNum.get(504).groupNumber, null);
 
   // Cross-project Group without explicit project labels derives projects from its sub-issues.
@@ -303,6 +308,76 @@ test('parseGroupMetaComment and parseGroupIssue resolve comment metadata, group/
   assert.equal(extractSummary(
     '<!-- mfcp:group\ntitle_zh: 忽略注释\n-->\n\n### Chinese title\n\n忽略旧元数据\n\n### Background and milestone goal\n\n干净提取首段。',
   ), '干净提取首段。');
+});
+
+test('Chinese issues take their English version and metadata from comments', () => {
+  const base = {
+    state: 'open',
+    state_reason: null,
+    assignees: [],
+    created_at: '2026-12-01T00:00:00Z',
+    updated_at: '2026-12-02T00:00:00Z',
+    comments: 0,
+  };
+  const task = {
+    ...base,
+    number: 801,
+    title: '[Task] Zephyr：新增 RK3568 PWM 驱动',
+    type: {name: 'Task'},
+    labels: [{name: '2026'}, {name: 'difficulty/level2'}],
+    parent_number: 800,
+    body: [
+      '<!-- mfcp:task', 'title_en: Zephyr: add RK3568 PWM driver', 'projects: zephyr, linux', 'difficulty: L2', '-->', '',
+      '### 导师', '',
+      '<!-- mfcp:section mentor', '### Mentor', '', 'Weekly reviews.', '-->', '',
+      '<!-- mfcp-mentor:start -->', '', 'Mentor: [@zevorn](https://github.com/zevorn)', '', '<!-- mfcp-mentor:end -->', '',
+      '每周评审。', '',
+      '### 问题背景', '',
+      '<!-- mfcp:section background', '### Background', '', 'The `a --&gt; b` path has no driver yet.', '-->', '',
+      '上游尚未包含 PWM 驱动。',
+    ].join('\n'),
+  };
+  const group = {
+    ...base,
+    number: 800,
+    title: '[Group] RK3568 平台支持',
+    type: {name: 'Group'},
+    labels: [{name: '2026'}],
+    sub_issue_numbers: [801],
+    body: [
+      '<!-- mfcp:group', 'title_en: RK3568 platform support', 'host: 主办方', 'host_en: Host',
+      'links:', '  - 交流群 | Chat group | https://example.com/group', '-->', '',
+      '### 背景与专题总目标', '',
+      '<!-- mfcp:section background', '### Background and milestone goal', '', 'Bring up the board.', '-->', '',
+      '完成开发板支持。',
+    ].join('\n'),
+  };
+  const catalog = buildTaskCatalog([group, task]);
+  const [item] = catalog.items;
+  assert.deepEqual(item.titleI18n, {zh: 'Zephyr：新增 RK3568 PWM 驱动', en: 'Zephyr: add RK3568 PWM driver'});
+  assert.deepEqual(item.projects, ['zephyr', 'linux']);
+  assert.deepEqual(item.mentors, ['zevorn']);
+
+  // The background comes first in both languages, and the bot's mentor block appears in both.
+  const zh = load(item.bodyHtml);
+  const en = load(item.bodyHtmlEn);
+  assert.deepEqual(zh('h3').toArray().map(node => zh(node).text()), ['问题背景', '导师']);
+  assert.deepEqual(en('h3').toArray().map(node => en(node).text()), ['Background', 'Mentor']);
+  assert.match(zh.text(), /上游尚未包含 PWM 驱动。[\s\S]*@zevorn[\s\S]*每周评审。/);
+  assert.match(en.text(), /The a --> b path has no driver yet\.[\s\S]*@zevorn[\s\S]*Weekly reviews\./);
+  assert.doesNotMatch(zh.text(), /driver yet|Weekly reviews/);
+  assert.doesNotMatch(en.text(), /\p{Script=Han}/u);
+
+  const [parent] = catalog.groups;
+  assert.deepEqual(parent.titleI18n, {zh: 'RK3568 平台支持', en: 'RK3568 platform support'});
+  assert.deepEqual(parent.hostI18n, {zh: '主办方', en: 'Host'});
+  assert.deepEqual(parent.summaryI18n, {zh: '完成开发板支持。', en: 'Bring up the board.'});
+  assert.deepEqual(parent.communityLinks, [{label: '交流群', labelEn: 'Chat group', href: 'https://example.com/group'}]);
+
+  // Without English comments the Chinese text is the only version.
+  const [untranslated] = buildTaskCatalog([{...task, parent_number: null, body: '### Background / 问题背景\n\n仅有中文。'}]).items;
+  assert.equal(untranslated.bodyHtmlEn, null);
+  assert.equal(load(untranslated.bodyHtml)('h3').text(), '问题背景');
 });
 
 test('Task Plaza and profile index build from real GitHub Task issues and repository records', async () => {

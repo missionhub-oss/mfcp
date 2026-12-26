@@ -11,33 +11,39 @@ body:
         Group 专题大单用于统筹多阶段或 L3/L4 复杂专题，支持跨项目组织（例如 QEMU 建模与 Zephyr 驱动协同推进），无需单独绑定项目，系统会自动汇总子任务所属项目。请通过 GitHub Sub-issues 挂载可执行子任务（type: Task），并通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖。
         Group issues are not claimed or settled for XP directly; each child Task is claimed, reviewed and settled independently.
         Group 本身不开放认领也不单独结算经验值；所有子任务均作为独立 Task 分别认领、验收与结算。
-        Web display metadata (bilingual titles, short labels, host, audience, hardware and community links) is maintained via the top `<!-- mfcp:group ... -->` comment block and the `group/partner` label.
-        中英文标题、短标签、主办方、面向对象、硬件申请与交流群等网页渲染元数据通过正文顶部 `<!-- mfcp:group ... -->` 注释块和 `group/partner` 标签维护。
+        Titles, headings and text are shown in Chinese. The `<!-- mfcp:group ... -->` comment at the top holds the English title, short labels, host, audience, hardware and community links; `<!-- mfcp:section <id> ... -->` under a heading holds that section in English. See https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md
+        标题、章节名和正文默认显示中文。英文标题、短标签、主办方、面向对象、硬件申请与交流群等信息写在正文顶部的 `<!-- mfcp:group ... -->` 注释里，各章节的英文内容写在标题下方的 `<!-- mfcp:section <id> ... -->` 注释里，合作活动另加 `group/partner` 标签。格式见 https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md
   - type: textarea
     id: background
     attributes:
-      label: Background and milestone goal
+      label: 背景与专题总目标
       description: Explain the end-to-end milestone, upstream context and why work is grouped here / 说明端到端目标、上游背景以及需要以专题统筹推进的原因
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
-      label: Scope and task categories
+      label: 任务范围与方向
       description: Shared design constraints, target platform, non-goals, and task categories or stage breakdown (link child Tasks via Sub-issues and Blocked by) / 共享设计约束、目标平台、非目标以及按任务类别或阶段组织的方向拆分（通过 Sub-issues 和 Blocked by 关联具体子任务）
     validations:
       required: true
   - type: input
     id: mentor
     attributes:
-      label: Mentor
+      label: 导师
       description: Lead mentor(s) coordinating this group (use @username) / 统筹本专题的主导导师（填写 @username）
     validations:
       required: true
   - type: textarea
     id: references
     attributes:
-      label: References
+      label: 参考资料
       description: Upstream tracking issues, TRM, specs, design docs and community links / 上游追踪 Issue、技术参考手册、规范与社区会议链接
       value: |
+        <!-- mfcp:section references
+        ### References
+
+        - The MFCP weekly technical meetings offer focused help and technical discussion; see the [MissionHub community meetings page](https://missionhub-oss.github.io/website/meetings/).
+        -->
+
         - 可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见 [MissionHub 社区会议页面](https://missionhub-oss.github.io/website/meetings/)。
