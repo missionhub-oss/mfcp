@@ -18,7 +18,7 @@ body:
   - type: dropdown
     id: project
     attributes:
-      label: Project / 实践项目
+      label: Project
       description: Select Linux for openRuyi tasks / openRuyi 任务选择 Linux
       multiple: true
       options:
@@ -32,7 +32,7 @@ body:
   - type: dropdown
     id: difficulty
     attributes:
-      label: Suggested difficulty / 建议难度
+      label: Suggested difficulty
       description: See docs/levels.md. A mentor confirms difficulty before a maintainer applies the label / 参阅 docs/levels.md，由导师确认后维护者设置标签
       options:
         - Pending mentor assessment / 待导师评定
@@ -46,42 +46,42 @@ body:
   - type: textarea
     id: difficulty-rationale
     attributes:
-      label: Difficulty rationale / 难度依据
+      label: Difficulty rationale
       description: Explain uncertainty, affected scope, validation and collaboration needs; if pending, describe what needs assessment / 说明问题不确定性、涉及范围、验证与协作要求；待评定时说明需要导师判断的内容
     validations:
       required: true
   - type: textarea
     id: background
     attributes:
-      label: Background / 问题背景
+      label: Background
       description: Describe the real problem and link upstream issues or discussions / 说明实际问题并关联上游 Issue 或讨论
     validations:
       required: true
   - type: textarea
     id: goals
     attributes:
-      label: Goals and deliverables / 目标与交付内容
+      label: Goals and deliverables
       description: Define expected behavior, scope and outputs / 说明预期行为、涉及范围和交付内容
     validations:
       required: true
   - type: textarea
     id: prerequisites
     attributes:
-      label: Prerequisites / 实践条件
+      label: Prerequisites
       description: Knowledge, hardware, environment and upstream versions / 知识要求、设备、开发环境与上游版本
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria / 验收条件
+      label: Acceptance criteria
       description: Preserve technical checks and evidence; specify the target repository's human co-author tags and DCO rules / 保留技术检查和验证证据，明确目标仓库的人类协作者标签、签署顺序与 DCO 要求及例外
     validations:
       required: true
   - type: textarea
     id: community
     attributes:
-      label: Community & Weekly Meetings / 交流群与每周交流会
+      label: Community & Weekly Meetings
       description: Keep the default community group and weekly meeting links / 保留默认交流群与每周交流会入口
       value: |
         推进任务过程中遇到环境、设计或评审问题，欢迎随时在交流群同步进度或参加每周交流会获得导师集中答疑：
@@ -90,17 +90,17 @@ body:
   - type: input
     id: mentor
     attributes:
-      label: Mentor / 导师
+      label: Mentor
       description: Describe guidance needs. Use `@mfcp-bot mentor @username` to record a mentor before or after assignment. / 描述指导需求。使用 `@mfcp-bot mentor @用户名` 指定导师，可在分配负责人之前或之后执行。
     validations:
       required: true
   - type: textarea
     id: schedule
     attributes:
-      label: Schedule / 时间安排
+      label: Schedule
       description: Availability, dependencies and program period if known / 预计参与时间、依赖条件和已知期次
   - type: textarea
     id: references
     attributes:
-      label: References / 参考资料
+      label: References
       description: Documentation and source links / 文档与源码链接

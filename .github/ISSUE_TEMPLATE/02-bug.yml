@@ -15,42 +15,42 @@ body:
   - type: input
     id: resource
     attributes:
-      label: Affected resource / 受影响资料
+      label: Affected resource
       description: Link the MFCP document, example or task / 提供 MFCP 文档、示例或任务链接
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Environment / 使用环境
+      label: Environment
       description: Versions, hardware and tools; for documentation, identify the file and section / 版本、设备与工具；文档问题注明文件及位置
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce / 复现步骤
+      label: Steps to reproduce
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior / 预期行为
+      label: Expected behavior
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior / 实际行为
+      label: Actual behavior
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Evidence / 证据
+      label: Evidence
       description: Logs or screenshots with private information removed / 已检查敏感信息的日志或截图
   - type: input
     id: upstream
     attributes:
-      label: Upstream issue / 上游问题
+      label: Upstream issue
       description: Link an existing upstream report if applicable / 如适用，关联已有上游报告

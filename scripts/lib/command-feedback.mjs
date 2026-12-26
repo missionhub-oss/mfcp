@@ -37,8 +37,8 @@ export function formatCommandFeedback(comment, outcome, repository) {
       success = true;
       titleZh = '✅ 导师已配置';
       titleEn = '✅ Mentor configured';
-      detail = `导师：\`${inline(outcome.mentor)}\`。Issue 正文中的「Mentor / 导师」字段已记录该配置，结算前请先分配任务负责人。\n` +
-        `Mentor: \`${inline(outcome.mentor)}\`. The Mentor / 导师 field in the issue body records this configuration. Assign a contributor before settlement.`;
+      detail = `导师：\`${inline(outcome.mentor)}\`。Issue 正文中的「Mentor」字段已记录该配置，结算前请先分配任务负责人。\n` +
+        `Mentor: \`${inline(outcome.mentor)}\`. The Mentor field in the issue body records this configuration. Assign a contributor before settlement.`;
       break;
     case 'assigned': {
       success = true;

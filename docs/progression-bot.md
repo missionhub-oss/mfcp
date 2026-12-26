@@ -98,7 +98,7 @@ with a `Signed-off-by:` prefix in a copyable code block. Missing or duplicate
 mentor entries, empty signature lists and multiline signatures stop configuration
 with an explanatory error.
 Assignee, difficulty and year may be set later. The bot updates the existing
-`### Mentor / 导师` issue field with the mentor account and DCO, preserving
+`### Mentor` (or legacy `### Mentor / 导师`) issue field with the mentor account and DCO, preserving
 guidance and the rest of the body. The configuration command link is stored in a hidden HTML comment
 for authorization checks. It replaces the TBD placeholder. 👍 confirms the update. Keep the
 immutable command as authorization evidence. Multiple mentors can be added

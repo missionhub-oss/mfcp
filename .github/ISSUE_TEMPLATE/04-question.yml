@@ -15,7 +15,7 @@ body:
   - type: dropdown
     id: topic
     attributes:
-      label: Topic / 求助主题
+      label: Topic
       options:
         - Participation / 参与流程
         - Environment setup / 环境准备
@@ -27,20 +27,20 @@ body:
   - type: textarea
     id: context
     attributes:
-      label: Context / 相关上下文
+      label: Context
       description: Link the related project, task or document / 关联项目、任务或文档
     validations:
       required: true
   - type: textarea
     id: question
     attributes:
-      label: Question / 具体问题
+      label: Question
     validations:
       required: true
   - type: textarea
     id: attempts
     attributes:
-      label: Attempts / 已尝试的操作
+      label: Attempts
       description: Resources read, commands run and actual results / 阅读的资料、执行的命令与实际结果
     validations:
       required: true
