@@ -15,7 +15,7 @@ body:
   - type: dropdown
     id: area
     attributes:
-      label: Area / 改进范围
+      label: Area
       options:
         - Learning resources / 学习资料
         - Program rules / 培养规则
@@ -27,26 +27,26 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem / 当前需求
+      label: Problem
       description: Who is affected, what they need and links to related resources / 说明受影响的人、具体需求与相关资料
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed change / 建议修改
+      label: Proposed change
       description: Describe the desired behavior / 说明希望实现的具体行为
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance / 完成条件
+      label: Acceptance
       description: How to verify the need has been met / 如何确认需求得到满足
     validations:
       required: true
   - type: textarea
     id: participation
     attributes:
-      label: Participation / 参与意愿
+      label: Participation
       description: Describe any help you can provide / 说明可以提供的协助

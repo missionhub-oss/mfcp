@@ -52,8 +52,21 @@ test('command evidence stays in an HTML comment and visible references migrate s
 });
 
 test('a missing form field is added once and code examples are preserved', () => {
-  const existing = '```markdown\n### Mentor / 导师\nTBD\n```\n';
+  const existing = '```markdown\n### Mentor\nTBD\n```\n';
   const updated = updateMentorSection(existing, configurations);
   assert.ok(updated.startsWith(existing));
+  assert.ok(updated.includes('\n\n### Mentor\n\n'));
   assert.equal(updateMentorSection(updated, configurations), updated);
+});
+
+test('english-only Mentor heading works and rejects mixed duplicates with legacy heading', () => {
+  const enSchedule = '### Schedule\n\nOpen for 2027.\n';
+  const enBody = `### Mentor\n\nTBD. ${guidance}\n\n${enSchedule}`;
+  const updated = updateMentorSection(enBody, configurations);
+  assert.equal(updated.split('### Mentor').length, 2);
+  assert.ok(updated.includes(guidance));
+  assert.ok(updated.endsWith(enSchedule));
+  assert.deepEqual(readMentorCommands(updated), [command]);
+  assert.doesNotThrow(() => assertMentorSection(updated, configurations));
+  assert.throws(() => updateMentorSection(`${enBody}\n### Mentor / 导师\n\n@zevorn\n`, configurations), /duplicate/);
 });

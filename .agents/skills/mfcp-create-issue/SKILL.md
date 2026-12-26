@@ -83,7 +83,15 @@ QEMU 使用 `project/qemu`，`2026.v6` 接受 `processmission/qemu` 默认分支
 1. 使用 GitHub 连接工具读取目标仓库信息、默认分支的 `CONTRIBUTING.md`、`docs/levels.md`、`.github/labels.json`、所选年度规则和选定表单。优先使用连接工具检索开放与关闭的相关 Issue；缺少所需能力时使用 `gh api`。找到已有同一任务时读取其正文和评论，避免重复创建。
 2. 本技能的 `scripts/prepare.rb` 使用已认证的 GitHub CLI 获取默认分支提交，并从该提交读取表单和标签目录。运行 `--inspect` 查看真实字段、说明、必填标记和选项。需要 Ruby、Psych YAML 库及 GitHub CLI；缺少依赖时安装对应依赖或说明阻碍。
 3. 在当前工作目录创建本次专用的中间目录；位于 Git 仓库时先加入 `.git/info/exclude`。使用文件编辑工具写入答案 JSON，以表单字段 `id` 为键。单选为选项完整原文字符串，多选为完整原文字符串数组，文本字段为字符串。只使用所选表单的字段。
-4. 根据用户确认的信息、仓库资料和真实问题记录填写字段。年度作为原生标签传给脚本，不在正文额外增加年度字段。导师未确定时按表单要求填写需要的指导。可选字段可以省略，正文使用用户选择的语言。实践任务（`01-task.yml`）在 `### Mentor / 导师` 之前固定包含 `### Community & Weekly Meetings / 交流群与每周交流会` 段落（纯 Markdown 正文，不使用 `[!TIP]` 提示框；默认已内置飞书总群、Discord、区域 QQ 群及每周四 MFCP Meetup / 每周五进展答疑周会入口，`answers.json` 无需覆盖该字段）。
+4. 根据用户确认的信息、仓库资料和真实问题记录填写字段。年度作为原生标签传给脚本，不在正文额外增加年度字段。导师未确定时按表单要求填写需要的指导。可选字段可以省略，正文使用用户选择的语言。实践任务（`01-task.yml`）在 `### Mentor` 之前固定包含 `### Community & Weekly Meetings` 段落（纯 Markdown 正文，不使用 `[!TIP]` 提示框；默认已内置飞书总群、Discord、区域 QQ 群及每周四 MFCP Meetup / 每周五进展答疑周会入口，`answers.json` 无需覆盖该字段）。
+
+## 正文撰写风格与排版规范
+
+创建或更新实践任务（`01-task.yml`）与专题大单（`00-group.yml`）时，遵循以下表达与排版规范：
+
+1. **小节标题统一使用英文**：表单字段生成的 `###` 标题（如 `### Project`、`### Suggested difficulty`、`### Difficulty rationale`、`### Background`、`### Goals and deliverables`、`### Prerequisites`、`### Acceptance criteria`、`### Community & Weekly Meetings`、`### Mentor`、`### Schedule`、`### References`）统一使用纯英文，不再保留 `/ 中文` 双语后缀。
+2. **问题背景通俗易懂、富有人文关怀**：撰写 `### Background` 与 `### Background and milestone goal` 时，避免冰冷、枯燥、堆砌参数的纯报告腔；站在第一次打开 Issue 的同学与开发者视角，用平实自然的日常语言先讲清“大家在开发或使用中遇到了什么真实不便、为什么这件事值得做、做完后会带来怎样让人欣喜的变化”，语气真诚温和、包容鼓励，让人有亲近感和动手的意愿，再顺畅衔接到代码位置与技术边界。
+3. **涉及目录结构时使用 Markdown `tree` 代码块**：在专题介绍或任务说明中介绍仓库模块划分与源码层级时，不要把一串路径挤在段落或括号里，改用 Markdown 代码块以 `tree` 命令树形结构展开，并在关键目录旁附简短单行注释，方便读者一眼看清整体脉络。
 
 技能随仓库保存在 `.agents/skills/mfcp-create-issue/`。命令中的技能目录使用本次实际加载的目录：
 
@@ -115,6 +123,7 @@ title_zh: 中文专题名称
 short_zh: 中文短标签
 short_en: English short label
 category: partner
+badge: 🔥
 host: 主办方 · 协办方
 audience: 面向对象说明
 hardware: 开发板申请流程与联络人

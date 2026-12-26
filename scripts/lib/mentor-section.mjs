@@ -15,11 +15,13 @@ function section(body) {
   return {tokens, first: starts[0], last: ends[0]};
 }
 
+const MENTOR_HEADINGS = new Set(['Mentor', 'Mentor / 导师']);
+
 function mentorField(body) {
   const tokens = marked.lexer(body);
   if (tokens.map(token => token.raw).join('') !== body) throw new Error('Issue Markdown cannot be safely updated without changing its formatting.');
-  const headings = tokens.flatMap((token, index) => token.type === 'heading' && token.depth === 3 && token.text === 'Mentor / 导师' ? [index] : []);
-  if (headings.length > 1) throw new Error('The issue has duplicate Mentor / 导师 fields.');
+  const headings = tokens.flatMap((token, index) => token.type === 'heading' && token.depth === 3 && MENTOR_HEADINGS.has(token.text) ? [index] : []);
+  if (headings.length > 1) throw new Error('The issue has duplicate Mentor fields.');
   if (!headings.length) return null;
   const first = headings[0];
   let last = first + 1;
@@ -55,7 +57,7 @@ export function updateMentorSection(body, configurations) {
   const current = section(body);
   const replacement = mentorSection(configurations);
   if (!current) {
-    if (!field) return `${body}${body ? '\n\n' : ''}### Mentor / 导师\n\n${replacement}`;
+    if (!field) return `${body}${body ? '\n\n' : ''}### Mentor\n\n${replacement}`;
     let notes = body.slice(field.offset, field.offset + field.length).trim();
     if (notes === 'TBD' || notes === 'TBD.' || notes === '_No response_') notes = '';
     else if (notes.startsWith('TBD. ')) notes = notes.slice(5);
@@ -64,7 +66,7 @@ export function updateMentorSection(body, configurations) {
   const {tokens, first, last} = current;
   const offset = tokens.slice(0, first).reduce((sum, token) => sum + token.raw.length, 0);
   const length = tokens.slice(first, last + 1).reduce((sum, token) => sum + token.raw.length, 0);
-  if (!field || offset < field.offset || offset + length > field.offset + field.length) throw new Error('Bot-managed mentor details must stay inside Mentor / 导师.');
+  if (!field || offset < field.offset || offset + length > field.offset + field.length) throw new Error('Bot-managed mentor details must stay inside Mentor.');
   const trailing = tokens[last].raw.slice(tokens[last].raw.indexOf(end) + end.length);
   return body.slice(0, offset) + replacement.trimEnd() + trailing + body.slice(offset + length);
 }
