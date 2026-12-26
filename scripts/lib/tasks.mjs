@@ -180,6 +180,7 @@ export function buildTaskCatalog(issues, options = {}) {
       task.groupTitleI18n = group.titleI18n;
       task.groupShortLabelI18n = group.shortLabelI18n;
       task.groupCategory = group.category;
+      task.groupBadge = group.badge ?? null;
       const explicitIdx = group.subIssueNumbers.indexOf(task.number);
       task.groupOrder = explicitIdx >= 0 ? explicitIdx : null;
       if (!task.projects.length && group.projects.length) {
@@ -191,6 +192,7 @@ export function buildTaskCatalog(issues, options = {}) {
       task.groupTitleI18n = null;
       task.groupShortLabelI18n = null;
       task.groupCategory = null;
+      task.groupBadge = null;
       task.groupOrder = null;
     }
   }
@@ -296,6 +298,7 @@ export function buildTaskCatalog(issues, options = {}) {
     .sort((a, b) => {
       if (a.state !== b.state) return a.state === 'open' ? -1 : 1;
       if (a.category !== b.category) return a.category === 'partner' ? -1 : 1;
+      if (Boolean(a.badge) !== Boolean(b.badge)) return a.badge ? -1 : 1;
       return b.number - a.number;
     });
 

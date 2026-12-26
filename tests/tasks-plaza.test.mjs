@@ -277,6 +277,7 @@ test('parseGroupMetaComment and parseGroupIssue resolve comment metadata, group/
       '<!-- mfcp:group',
       'title_zh: 注释优先标题',
       'category: track',
+      'badge: 🔥',
       'host: 注释主办方',
       '-->',
       '',
@@ -295,6 +296,7 @@ test('parseGroupMetaComment and parseGroupIssue resolve comment metadata, group/
     sub_issue_numbers: [],
   });
   assert.equal(parsedOverride.category, 'track');
+  assert.equal(parsedOverride.badge, '🔥');
   assert.equal(parsedOverride.titleI18n.zh, '注释优先标题');
   assert.equal(parsedOverride.host, '注释主办方');
   assert.equal(extractSummary(parsedOverride.summary), '正文首段内容。');

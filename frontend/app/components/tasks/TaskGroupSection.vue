@@ -15,7 +15,7 @@ Usage:
     <div class="task-group__head">
       <div class="task-group__lead">
         <div class="task-group__badges">
-          <Tag variant="accent" size="sm">{{ group.category === 'partner' ? localized(taskCopy.groupPartnerBadge) : 'GROUP' }}</Tag>
+          <Tag variant="accent" size="sm">{{ group.category === 'partner' ? localized(taskCopy.groupPartnerBadge) : (group.badge ? `${group.badge} GROUP` : 'GROUP') }}</Tag>
           <Tag variant="outline" size="sm" numeric>#{{ group.number }}</Tag>
           <Tag v-if="levelRangeLabel" variant="outline" size="sm" numeric>{{ levelRangeLabel }}</Tag>
           <Tag v-for="project in group.projects" :key="project" variant="muted" size="sm">{{ projectName(project) }}</Tag>

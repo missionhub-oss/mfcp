@@ -12,7 +12,7 @@ TEMPLATES = %w[00-group.yml 01-task.yml 02-bug.yml 03-improvement.yml 04-questio
 PROJECT_LABELS = {'Zephyr' => 'project/zephyr', 'Linux' => 'project/linux', 'Yocto Project' => 'project/yocto', 'Humanize' => 'project/humanize', 'QEMU' => 'project/qemu'}.freeze
 GROUP_CATEGORIES = %w[track partner].freeze
 GROUP_PARTNER_LABEL = 'group/partner'.freeze
-GROUP_METADATA_KEYS = %w[title_zh short_zh short_en category host audience hardware links].freeze
+GROUP_METADATA_KEYS = %w[title_zh short_zh short_en category badge host audience hardware links].freeze
 GROUP_LEGACY_FIELD_IDS = %w[category title_zh short_label host].freeze
 GROUP_CATEGORY_ALIASES = {
   'track' => 'track',
