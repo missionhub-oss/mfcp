@@ -16,9 +16,7 @@ import {
 
 const baseProps = {
   projectName: sampleFacetProjectName,
-  projectFilter: 'all',
-  tagFilter: 'all',
-};   // project name and filter highlight shared by the three variants
+};   // project name lookup shared by the three variants
 
 export const demo: Demo = {
   component: TaskBoard,

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 /*
-TaskFilters component demo: shows the default filters, the roadmap banner after selecting a project, and a filtered state with a search term and tag.
+TaskFilters component demo: shows the default filters, a selected project with its guide link, and several removable conditions.
 New variant example:
-  {id: 'label', label: {zh: 'ZH label', en: 'Label'}, props: {filters: {...filters, label: 'good first issue'}, hasFilters: true}}
+  {id: 'label', label: {zh: 'ZH label', en: 'Label'}, props: {...baseProps, filters, items: [{key: 'label', group: 'GitHub', label: 'good first issue'}]}}
 */
 
 import TaskFilters from './TaskFilters.vue';
@@ -12,29 +12,19 @@ import type {Demo} from '../../gallery/types';
 import {
   sampleFilters,
   sampleProjects,
-  sampleTagFacets,
   sampleTaskGroups,
   sampleTasksPayload,
 } from '../../gallery/samples';
 
-import {needsReview} from '@mfcp/shared/task-issue.mjs';
-
 const baseProps = {
-  statusCounts: {
-    review: sampleTasksPayload.items.filter(needsReview).length,
-    all: sampleTasksPayload.items.length,
-    available: sampleTasksPayload.items.filter(item => item.status === 'available').length,
-    claimed: sampleTasksPayload.items.filter(item => item.status === 'claimed').length,
-    completed: sampleTasksPayload.items.filter(item => item.status === 'completed').length,
-  },
   years: sampleTasksPayload.facets.years,
   projects: sampleProjects,
   levels: sampleTasksPayload.facets.levels,
-  projectCounts: Object.fromEntries(sampleProjects.map(project => [project.id, project.count])),   // counts come from the project facets only
   groupFacets: sampleTaskGroups.map(group => ({
     number: group.number,
     title: group.displayTitle,
     titleI18n: group.titleI18n,
+    shortLabelI18n: group.shortLabelI18n,
     projects: group.projects,
     state: group.state,
     count: group.stats.total,
@@ -42,30 +32,24 @@ const baseProps = {
   })),
   standaloneCount: 4,
   hasGroups: true,
-  effectiveView: 'groups' as const,
-  tagFacets: sampleTagFacets,
-  totalCount: sampleTasksPayload.items.length,
+  hasBlockedTasks: true,
+  effectiveView: 'flat' as const,
+  activeProject: null,
 };   // filter facets shared by the three variants
 
 export const demo: Demo = {
   component: TaskFilters,
   group: 'tasks',
   summary: {
-    zh: '任务筛选区：搜索、年份、排序、状态、项目、专题、难度和结果计数；选中项目时追加开源贡献指南提示。',
-    en: 'Task filters: search, year, sort, status, project, group, level and result count, plus a contribution guide banner when a project is selected.',
+    zh: '任务筛选条：搜索、项目、专题、难度、年份和排序排在一行，不常用的开关收进“更多”，已选条件可以逐个移除。',
+    en: 'Task filter bar: search, project, group, level, year and sorting on one line, rarely used switches under More, and removable active conditions.',
   },
   frame: 'mfcp-container',
   variants: [
     {
       id: 'default',
       label: {zh: '默认', en: 'Default'},
-      props: {
-        ...baseProps,
-        filters: sampleFilters,
-        filteredCount: 6,
-        hasFilters: false,
-        activeProject: null,
-      },
+      props: {...baseProps, filters: sampleFilters, items: [], filteredCount: 6},
     },
     {
       id: 'project-active',
@@ -73,20 +57,24 @@ export const demo: Demo = {
       props: {
         ...baseProps,
         filters: {...sampleFilters, project: 'zephyr'},
+        items: [{key: 'project', group: '项目', label: 'Zephyr'}],
         filteredCount: 2,
-        hasFilters: true,
         activeProject: sampleProjects[0],
       },
     },
     {
       id: 'filtered',
-      label: {zh: '搜索与状态', en: 'Search and status'},
+      label: {zh: '多个条件', en: 'Several conditions'},
       props: {
         ...baseProps,
-        filters: {...sampleFilters, status: 'available', q: 'zephyr'},
+        filters: {...sampleFilters, project: 'zephyr', level: '3', year: '2025', q: 'zephyr'},
+        items: [
+          {key: 'year', group: '年份', label: '2025'},
+          {key: 'project', group: '项目', label: 'Zephyr'},
+          {key: 'level', group: '难度', label: 'L3'},
+        ],
         filteredCount: 1,
-        hasFilters: true,
-        activeProject: null,
+        activeProject: sampleProjects[0],
       },
     },
   ],

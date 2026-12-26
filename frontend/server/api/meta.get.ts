@@ -13,6 +13,7 @@ export default defineEventHandler(async () => {
     rulesUrl: site.program.rulesUrl,
     stats: site.program.stats,   // the last three of the four home-page figures
     taskStats: site.program.taskCatalog.stats,
+    availableByYear: site.availableByYear,
     repository: site.program.repository,
     taskCount: site.program.taskCatalog.items.length,
   };

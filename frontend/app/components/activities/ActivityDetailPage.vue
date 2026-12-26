@@ -117,7 +117,7 @@ KPI metrics, rendered program brief and 2-column ordered sub-task checklist.
     <Panel v-if="group.bodyHtml" class="activity-brief">
       <PanelHeader variant="line">{{ localized(copy.briefTitle) }}</PanelHeader>
       <PanelBody>
-        <ProseBody :html="group.bodyHtml" :lang="bodyLang" />
+        <ProseBody :html="bodyHtml" :lang="bodyLang" />
       </PanelBody>
     </Panel>
 
@@ -130,7 +130,7 @@ KPI metrics, rendered program brief and 2-column ordered sub-task checklist.
             <div class="activity-subtasks__main">
               <button type="button" class="activity-subtasks__link" @click="activeTaskNumber = task.number">
                 <span class="activity-subtasks__num">#{{ task.number }}</span>
-                <span>{{ task.displayTitle }}</span>
+                <span>{{ localized(task.titleI18n) }}</span>
               </button>
               <div class="activity-subtasks__tags">
                 <Tag :variant="statusVariant(task.status)" size="sm">{{ t(`tasks.status.${task.status}`) }}</Tag>
@@ -174,6 +174,7 @@ const props = defineProps<{
 }>();
 
 const {t, localized, locale} = useI18n();
+const {html: bodyHtml, lang: bodyLang} = useIssueBody(() => props.group);
 
 const copy = {
   openInPlaza: {zh: '前往任务广场认领', en: 'Claim in Task Plaza'},
@@ -187,7 +188,9 @@ const copy = {
 };
 
 const communityLinks = computed(() => {
-  if (props.group.communityLinks?.length) return props.group.communityLinks;
+  if (props.group.communityLinks?.length) {
+    return props.group.communityLinks.map(({label, labelEn, href}) => ({label: localized({zh: label, en: labelEn ?? label}), href}));
+  }
   const html = props.group.bodyHtml ?? '';
   const match = html.match(/<li>[\s\S]*?(?:交流与答疑群|交流群)[\s\S]*?<\/li>/i);
   if (match) {
@@ -222,8 +225,6 @@ const progressPercent = computed(() => {
   if (!props.group.stats.total) return 0;
   return Math.round((props.group.stats.completed / props.group.stats.total) * 100);
 });
-
-const bodyLang = computed(() => (locale.value === 'en' ? 'en' : 'zh-CN'));
 
 const shareUrl = computed(() => {
   const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;

@@ -1,14 +1,14 @@
 <!--
-Task group detail dialog: shows a Group issue's milestone brief, progress, ordered sub-tasks (clicking any jumps to #task-N)
+Task group detail drawer: shows a Group issue's milestone brief, progress, ordered sub-tasks (clicking any jumps to #task-N)
 and rendered Markdown body. Opened via #group-N deep link or a Group brief button.
 Usage:
   <TaskGroupDetail :active-group="activeGroup" :subtasks="activeGroupTasks" :project-name="projectName"
-    @close="closeGroupDetail" @open-task="openTaskDetail" />
+    @close="closeDetail" @open-task="openTaskDetail" />
 -->
 <template>
-  <Dialog
+  <Drawer
     id="task-group-detail-dialog"
-    size="lg"
+    size="xl"
     :open="Boolean(activeGroup)"
     :title="activeGroupTitle"
     :close-label="t('tasks.detail.close')"
@@ -29,10 +29,10 @@ Usage:
 
           <div v-if="activeGroup.host" class="group-detail__partner-host">
             <span class="group-detail__partner-eyebrow">{{ localized(taskCopy.groupHostLabel) }}</span>
-            <strong class="group-detail__partner-host-name">{{ activeGroup.host }}</strong>
+            <strong class="group-detail__partner-host-name">{{ localized(activeGroup.hostI18n) }}</strong>
           </div>
 
-          <p v-if="activeGroup.summary" class="group-detail__partner-summary">{{ activeGroup.summary }}</p>
+          <p v-if="activeGroup.summary" class="group-detail__partner-summary">{{ localized(activeGroup.summaryI18n) }}</p>
         </div>
 
         <div class="group-detail__kpi-grid">
@@ -67,18 +67,7 @@ Usage:
         <div v-if="activeGroup.mentorDetails.length || activeGroup.updatedAt" class="group-detail__partner-meta">
           <div v-if="activeGroup.mentorDetails.length" class="group-detail__partner-mentors">
             <span class="group-detail__partner-meta-label">{{ t('tasks.card.mentor') }}</span>
-            <span class="group-detail__people">
-              <a
-                v-for="mentor in activeGroup.mentorDetails"
-                :key="mentor.login"
-                :href="mentor.url"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Avatar :name="mentor.login" :src="mentor.avatarUrl" size="sm" alt="" />
-                <span>@{{ mentor.login }}</span>
-              </a>
-            </span>
+            <TaskPeople :people="activeGroup.mentorDetails" />
           </div>
           <span v-if="activeGroup.updatedAt" class="group-detail__partner-updated">
             {{ t('tasks.card.updated') }} · {{ formatDate(activeGroup.updatedAt) }}
@@ -99,7 +88,7 @@ Usage:
           <PanelHeader variant="line">{{ localized(taskCopy.groupRecordTitle) }}</PanelHeader>
           <PanelRows>
             <PanelRow v-if="activeGroup.host" :label="localized(taskCopy.groupHostLabel)">
-              <strong>{{ activeGroup.host }}</strong>
+              <strong>{{ localized(activeGroup.hostI18n) }}</strong>
             </PanelRow>
             <PanelRow :label="localized(taskCopy.groupProgress)">
               <strong>{{ activeGroup.stats.completed }} / {{ activeGroup.stats.total }}</strong>
@@ -111,18 +100,7 @@ Usage:
               <strong>{{ activeGroup.stats.blocked }}</strong>
             </PanelRow>
             <PanelRow v-if="activeGroup.mentorDetails.length" :label="t('tasks.card.mentor')">
-              <span class="group-detail__people">
-                <a
-                  v-for="mentor in activeGroup.mentorDetails"
-                  :key="mentor.login"
-                  :href="mentor.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Avatar :name="mentor.login" :src="mentor.avatarUrl" size="sm" alt="" />
-                  <span>@{{ mentor.login }}</span>
-                </a>
-              </span>
+              <TaskPeople :people="activeGroup.mentorDetails" />
             </PanelRow>
             <PanelRow v-if="activeGroup.updatedAt" :label="t('tasks.card.updated')">
               <span>{{ formatDate(activeGroup.updatedAt) }}</span>
@@ -131,7 +109,7 @@ Usage:
         </Panel>
       </template>
 
-      <ProseBody v-if="activeGroup.bodyHtml" class="group-detail__body" :html="activeGroup.bodyHtml" :lang="bodyLang" />
+      <ProseBody v-if="bodyHtml" class="group-detail__body" :html="bodyHtml" :lang="bodyLang" />
 
       <Panel class="group-detail__subtasks">
         <PanelHeader variant="line">{{ localized(taskCopy.groupSubtasksTitle) }}</PanelHeader>
@@ -142,7 +120,7 @@ Usage:
               <div class="group-detail__item-main">
                 <button type="button" class="group-detail__link" @click="emit('openTask', task.number)">
                   <span class="group-detail__num">#{{ task.number }}</span>
-                  <span>{{ task.displayTitle }}</span>
+                  <span>{{ localized(task.titleI18n) }}</span>
                 </button>
                 <div class="group-detail__item-tags">
                   <Tag :variant="statusVariant(task.status)" size="sm">{{ t(`tasks.status.${task.status}`) }}</Tag>
@@ -172,15 +150,16 @@ Usage:
         rel="noopener noreferrer"
       >{{ localized(taskCopy.openGroupGithub) }}</Button>
     </template>
-  </Dialog>
+  </Drawer>
 </template>
 
 <script setup lang="ts">
 import {computed} from 'vue';
-import {Avatar, Button, Dialog, Panel, PanelBody, PanelHeader, PanelRow, PanelRows, Tag} from 'endfield-ui';
+import {Button, Drawer, Panel, PanelBody, PanelHeader, PanelRow, PanelRows, Tag} from 'endfield-ui';
 import type {TaskGroupItem, TaskItem} from '~~/shared/types';
 import ProseBody from '~/components/content/ProseBody.vue';
 import {repositoryUrl} from '~/utils/content';
+import TaskPeople from './TaskPeople.vue';
 import {statusVariant} from './task-status';
 import {taskCopy} from './tasks-copy';
 
@@ -195,7 +174,8 @@ const emit = defineEmits<{
   openTask: [number: number];
 }>();
 
-const {t, localized, formatDate, locale} = useI18n();
+const {t, localized, formatDate} = useI18n();
+const {html: bodyHtml, lang: bodyLang} = useIssueBody(() => props.activeGroup);
 
 const activeGroupTitle = computed(() => {
   if (!props.activeGroup) return '';
@@ -215,8 +195,6 @@ const levelRangeLabel = computed(() => {
   if (!range) return '';
   return range[0] === range[1] ? `L${range[0]}` : `L${range[0]}–L${range[1]}`;
 });
-
-const bodyLang = computed(() => locale.value === 'en' ? 'en' : 'zh-CN');
 
 function blockedRefText(task: TaskItem) {
   const openDeps = (task.blockedBy ?? []).filter(dep => dep.status !== 'completed');
@@ -393,26 +371,6 @@ function onOpenChange(open: boolean) {
 .group-detail__record,
 .group-detail__subtasks {
   margin-bottom: 1rem;
-}
-
-.group-detail__people {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    color: var(--ef-ink);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--ef-accent-ink);
-      text-decoration: underline;
-    }
-  }
 }
 
 .group-detail__list {

@@ -17,8 +17,6 @@ import {
 const cardProps = (task: (typeof sampleSearchTasks)[number]) => ({
   task,
   projectName: sampleFacetProjectName,
-  projectFilter: 'all',
-  tagFilter: 'all',
 });   // the three cards differ only in the task; all other props are the same
 
 export const demo: Demo = {
@@ -27,8 +25,8 @@ export const demo: Demo = {
   shared: true,   // task card: reuses real task data
   canvasOrder: 30,   // task cards after the people cards
   summary: {
-    zh: '单张任务卡片：状态、编号、难度、年份、项目、标签、标题、认领人、导师和操作按钮。',
-    en: 'A single task card: status, number, level, year, projects, tags, title, assignee, mentor and action buttons.',
+    zh: '单张任务卡片：状态、难度、编号、标题、所属专题或项目、联系人和更新日期，整张卡片打开详情。',
+    en: 'A single task card: status, level, number, title, group or project, contact and update date. The whole card opens the detail.',
   },
   frame: 'mfcp-container',
   variants: [

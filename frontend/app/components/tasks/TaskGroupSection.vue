@@ -3,7 +3,7 @@ Collapsible task group section: renders a Group header (title, level range, prog
 and its ordered child TaskCards. Clicking the group title or brief button opens TaskGroupDetail.
 Usage:
   <TaskGroupSection :group="section.group" :tasks="section.tasks" :project-name="projectName"
-    project-filter="all" tag-filter="all" @open-group="openGroupDetail" />
+    @open-group="openGroupDetail" @open-task="openTaskDetail" />
 -->
 <template>
   <Panel
@@ -30,8 +30,8 @@ Usage:
           >{{ group.titleI18n ? localized(group.titleI18n) : group.displayTitle }}</a>
         </h3>
 
-        <p v-if="group.host" class="task-group__host">{{ group.host }}</p>
-        <p v-if="group.summary" class="task-group__summary">{{ group.summary }}</p>
+        <p v-if="group.host" class="task-group__host">{{ localized(group.hostI18n) }}</p>
+        <p v-if="group.summary" class="task-group__summary">{{ localized(group.summaryI18n) }}</p>
       </div>
 
       <div class="task-group__aside">
@@ -73,9 +73,8 @@ Usage:
         :key="task.number"
         :task="task"
         :project-name="projectName"
-        :project-filter="projectFilter"
-        :tag-filter="tagFilter"
-        hide-group-chip
+        hide-group
+        @open="emit('openTask', $event)"
       />
     </div>
   </Panel>
@@ -92,13 +91,12 @@ const props = defineProps<{
   group: TaskGroupItem;
   tasks: SearchTask[];
   projectName: (id: string) => string;
-  projectFilter: string;
-  tagFilter: string;
   defaultExpanded?: boolean;
 }>();
 
 const emit = defineEmits<{
   openGroup: [number: number];
+  openTask: [number: number];
 }>();
 
 const {localized} = useI18n();

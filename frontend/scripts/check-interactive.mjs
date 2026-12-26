@@ -70,6 +70,7 @@ async function openPage(options = {}) {
     }, {locale: options.locale ?? 'zh', theme: options.theme ?? 'dark'});
   }
   contexts.push(context);   // register first so goto failures still close it in finally
+  if (options.now) await context.clock.setFixedTime(new Date(options.now));
   const page = await context.newPage();
   const localOrigin = `http://127.0.0.1:${port}`;
   await page.route('**/*', async route => {
@@ -212,24 +213,93 @@ await test('mixed-case profile redirects and unknown profile shows 404', async (
 });
 
 await test('task review filter reflects the published review labels and survives reload', async () => {
-  const {page} = await openPage({path: '/tasks/'});
-  const filter = page.locator('#status-filter-group [data-status="needs-review"]');
-  await filter.click();
-  await wait(page, () => new URL(location.href).searchParams.get('status') === 'needs-review');
+  // A link that names only the status covers every year
+  const {page} = await openPage({path: '/tasks/?status=needs-review'});
+  const selected = () => document.querySelector('#status-filter-group [data-status="needs-review"]')?.getAttribute('aria-selected') === 'true';
+  await wait(page, selected);
   await page.reload();
-  await wait(page, () => document.querySelector('[data-status="needs-review"]')?.getAttribute('aria-pressed') === 'true');
+  await wait(page, selected);
   const expected = siteData.program.taskCatalog.items.filter(task => task.state === 'open' && task.labels.includes('status/needs-review'));
-  assert.equal(Number(await filter.locator('.task-filter-row__count').innerText()), expected.length);
+  assert.equal(Number(await page.locator('#status-filter-group [data-status="needs-review"] .ef-tab__count').innerText()), expected.length);
 });
 
-// --- Task deep link and page param ---
-await test('tasks ignores page query and opens task hashes', async () => {
-  const {page} = await openPage({path: '/tasks/?page=2'});
-  await wait(page, () => document.querySelectorAll('#tasks-grid .task-entry, #tasks-grid .ef-panel').length > 0);
-  await wait(page, () => !new URL(location.href).searchParams.has('page'));
+// --- Default scope: available tasks of the visitor's current program year (Beijing time) ---
+await test('tasks default to available tasks of the current year and follow the calendar', async () => {
+  const available = year => tasks.items.filter(task => task.status === 'available' && task.year === year).length;
+  for (const [now, year] of [['2026-12-31T15:59:00Z', 2026], ['2026-12-31T16:01:00Z', 2027]]) {
+    const {page} = await openPage({path: '/tasks/', now});
+    await wait(page, label => document.querySelector('#task-year-filter')?.textContent?.includes(label), String(year));
+    assert.equal(Number(await page.locator('#tasks-visible-count').innerText()), available(year));
+    assert.equal(Number(await page.locator('.app-header__tasks .ef-tag').first().innerText()), available(year), 'the header counts the same tasks');
+    assert.equal(new URL(page.url()).search, '', 'the default view keeps a clean URL');
+  }
+});
+
+await test('task conditions are removable and stay in the URL', async () => {
+  const project = tasks.facets.projects[0];
+  const {page} = await openPage({path: `/tasks/?project=${project.id}`});
+  const chip = page.locator('.ef-filter-bar__item[data-key="project"]');
+  await chip.waitFor();
+  const expected = tasks.items.filter(task => task.projects.includes(project.id)).length;
+  assert.equal(Number(await page.locator('#tasks-visible-count').innerText()), expected, 'a project link covers every status and year');
+  await page.locator('#status-filter-group [data-status="completed"]').click();
+  await wait(page, () => new URL(location.href).searchParams.get('status') === 'completed');
+  await chip.click();
+  await wait(page, () => !new URL(location.href).searchParams.has('project'));
+  assert.equal(new URL(page.url()).searchParams.get('status'), 'completed', 'removing a condition keeps the status tab');
+});
+
+// --- Issue language: titles, headings and text come from the matching version, original text without a translation ---
+await test('task details follow the interface language', async () => {
+  const task = tasks.items.find(item => item.bodyHtmlEn) ?? openTask;
+  for (const locale of ['zh', 'en']) {
+    const {page} = await openPage({path: `/tasks/#task-${task.number}`, locale});
+    const body = page.locator('#task-detail-body');
+    await body.waitFor();
+    assert.equal((await page.locator('#task-detail-title').innerText()).trim(), task.titleI18n[locale]);
+    const html = locale === 'en' && task.bodyHtmlEn ? task.bodyHtmlEn : task.bodyHtml;
+    const expected = await page.evaluate(source => {
+      const parsed = new DOMParser().parseFromString(source, 'text/html');
+      return [...parsed.querySelectorAll('h3')].map(heading => heading.textContent.trim());
+    }, html);
+    assert.deepEqual((await body.locator('h3').allTextContents()).map(text => text.trim()), expected);
+  }
+});
+
+// --- Mascot: speaks by herself, and a tap brings another tip ---
+await test('the mascot gives short tips and another one on tap', async () => {
+  const {page} = await openPage({path: '/tasks/'});
+  const bubble = page.locator('.mascot-bubble');
+  await bubble.waitFor({timeout: 10000});
+  const first = await bubble.first().innerText();
+  await page.locator('.mh-pet-body').first().dispatchEvent('click');
+  await wait(page, text => {
+    const tips = [...document.querySelectorAll('.mascot-bubble')].map(node => node.textContent.trim());
+    return tips.length > 0 && !tips.includes(text);
+  }, first.trim());
+});
+
+// --- Task deep link, page param and Back ---
+await test('tasks keep the page in the URL and Back closes the detail', async () => {
+  const {page} = await openPage({path: '/tasks/?status=all&page=2'});
+  await wait(page, () => document.querySelector('#tasks-pagination')?.textContent?.includes('2'));
+  await wait(page, () => new URL(location.href).searchParams.get('page') === '2');
+  const card = page.locator('#tasks-grid .task-entry').last();
+  const number = await card.getAttribute('data-number');
+  await card.scrollIntoViewIfNeeded();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  await card.click();
+  await wait(page, value => location.hash === `#task-${value}` && Boolean(document.querySelector('#task-detail-badges')), number);
+  await page.goBack();
+  await wait(page, () => location.hash === '' && !document.querySelector('#task-detail-badges'));
+  assert.equal(new URL(page.url()).searchParams.get('page'), '2', 'Back returns to the same list page');
+  assert.equal(await page.evaluate(() => window.scrollY), scrollY, 'Back returns to the same scroll position');
+
   await page.goto(`${base}/tasks/#task-${openTask.number}`, {waitUntil: 'domcontentloaded'});
-  await wait(page, number => document.querySelector('#task-detail-badges')?.textContent?.includes(`#${number}`), openTask.number);
-  assert.ok(await page.locator('#task-detail-title').textContent(), 'task dialog title should not be empty');
+  await wait(page, value => document.querySelector('#task-detail-badges')?.textContent?.includes(`#${value}`), openTask.number);
+  assert.ok(await page.locator('#task-detail-title').textContent(), 'task detail title should not be empty');
+  await page.keyboard.press('Escape');
+  await wait(page, () => location.hash === '' && !document.querySelector('#task-detail-badges'));
 });
 
 // --- Contribution guide entry in Task Plaza & breadcrumb back-navigation on project guides ---

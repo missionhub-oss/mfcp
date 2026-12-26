@@ -41,7 +41,7 @@
             <template #start>
               <span class="dossier-mentoring__number">#{{ task.number }}</span>
             </template>
-            <span class="dossier-mentoring__title">{{ task.displayTitle || task.title }}</span>
+            <span class="dossier-mentoring__title">{{ localized(task.titleI18n) }}</span>
             <template #description>
               <span v-if="task.assignees?.length" class="dossier-mentoring__peer">
                 {{ t('account.mentoring.assignee') }} @{{ task.assignees?.[0]?.login }}
@@ -91,7 +91,7 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{select: [id: string]; page: [delta: number]}>();
-const {t} = useI18n();
+const {t, localized} = useI18n();
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 </script>
 

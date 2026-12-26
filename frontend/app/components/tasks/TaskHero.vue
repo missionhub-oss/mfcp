@@ -1,15 +1,12 @@
 <!--
-Task page header: PageHeader holds the title, description and "Propose a task".
-Rendered at the top of Tasks.vue.
+Task page header: title, description, "Propose a task" and one line of contribution guide links.
+Rendered at the top of Tasks.vue; the guide line links to the overall guide and to each project's guide.
 Usage:
-  <TaskHero />
+  <TaskHero :projects="projects" />
 -->
 <template>
   <section class="task-hero">
-    <PageHeader
-      divider
-      :description="t('tasks.description')"
-    >
+    <PageHeader :description="t('tasks.description')">
       <template #title><span id="tasks-title" tabindex="-1">{{ t('tasks.title') }}</span></template>
       <template #actions>
         <Button
@@ -20,12 +17,30 @@ Usage:
         >{{ t('tasks.propose') }}</Button>
       </template>
     </PageHeader>
+
+    <nav id="tasks-guide-entry" class="task-hero__guides" :aria-label="t('projects.title')">
+      <NuxtLink id="tasks-guide-overview-link" to="/projects/" class="task-hero__guide task-hero__guide--overview">
+        {{ t('projects.title') }}
+      </NuxtLink>
+      <NuxtLink
+        v-for="project in projects"
+        :key="project.id"
+        :to="`/projects/${project.id}/`"
+        class="task-hero__guide"
+        :data-guide-project="project.id"
+      >{{ project.name }}</NuxtLink>
+    </nav>
   </section>
 </template>
 
 <script setup lang="ts">
 import {Button, PageHeader} from 'endfield-ui';
 import {repositoryUrl} from '~/utils/content';
+import type {ProjectFacet} from './useTasksPage';
+
+defineProps<{
+  projects: ProjectFacet[];
+}>();
 
 const {t} = useI18n();
 </script>
@@ -34,5 +49,35 @@ const {t} = useI18n();
 .task-hero {
   display: flex;
   flex-direction: column;
+  gap: 0.75rem;
+}
+
+.task-hero__guides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 1rem;
+  font-size: var(--ef-text-sm);
+}
+
+.task-hero__guide {
+  color: var(--ef-ink-secondary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ef-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ef-focus);
+    outline-offset: 2px;
+  }
+}
+
+.task-hero__guide--overview {
+  font-weight: 600;
+  color: var(--ef-accent-ink);
 }
 </style>

@@ -42,6 +42,13 @@ const [program, community, hallOfFame, jobs, blogs, roadmaps] = await Promise.al
 
 const projectTaskStats = program.taskCatalog.projectStats;   // per-project task stats for project pages
 
+// Claimable tasks per program year; the header picks the current year in the browser
+const availableByYear = {};
+for (const task of program.taskCatalog.items) {
+  if (task.status !== 'available' || task.year === null) continue;
+  availableByYear[task.year] = (availableByYear[task.year] ?? 0) + 1;
+}
+
 // --- Keep only the asset fields needed for rendering; path and original size are enough to build an <img> ---
 const stripAsset = asset => ({src: asset.src, width: asset.width, height: asset.height, alt: asset.alt});
 const cleanBlogs = blogs.map(post => ({...post, cover: stripAsset(post.cover)}));
@@ -78,6 +85,7 @@ const site = {
   blogs: cleanBlogs,
   roadmaps: cleanRoadmaps,
   projectTaskStats,
+  availableByYear,
   program,
 };
 
@@ -124,6 +132,7 @@ const siteMeta = {
   rulesUrl: program.rulesUrl,
   stats: program.stats,
   taskStats: program.taskCatalog.stats,
+  availableByYear,
   repository: program.repository,
   taskCount: program.taskCatalog.items.length,
 };

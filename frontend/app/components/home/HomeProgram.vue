@@ -1,5 +1,5 @@
 <!--
-Home "growth path": intro and rules links on the left, four-stage growth timeline in the middle, project cards at the bottom.
+Home "growth path": title with intro and rules links, the four growth stages side by side, project cards at the bottom.
 Rendered by pages/index.vue; project names come from /api/meta and stage copy lives in the copy table.
 Usage: <HomeProgram />
 -->
@@ -8,7 +8,7 @@ Usage: <HomeProgram />
     <div class="mfcp-container">
       <!-- Title and intro: section title on the left, description and two external links on the right -->
       <div class="home-program__intro">
-        <SectionTitle latin="Growth Path" meta="// MFCP PROGRAM" :level="2">
+        <SectionTitle latin="Growth Path" :level="2">
           {{ t('program.title') }}
         </SectionTitle>
 
@@ -25,51 +25,31 @@ Usage: <HomeProgram />
         </div>
       </div>
 
-      <!-- Growth timeline: four stages with four keywords each; the first stage is the entry point -->
+      <!-- Growth stages: four steps with four keywords each; the first one is the entry point -->
       <Panel class="home-program__roadmap">
-        <PanelHeader variant="line" :level="3">
-          {{ words.stages }}
-          <template #extra>
-            <Tag variant="outline" size="sm" numeric>{{ pad(stagesList.length) }}</Tag>
-          </template>
-        </PanelHeader>
+        <PanelHeader variant="line" :level="3">{{ words.stages }}</PanelHeader>
 
-        <div class="home-program__roadmap-body">
-          <div class="home-program__timeline">
-            <Timeline line="dashed" :aria-label="t('roadmap.aria')">
-              <TimelineItem
-                v-for="(stage, index) in stagesList"
-                :key="stage.badge"
-                :status="index === 0 ? 'current' : 'upcoming'"
-                :date="t(stage.badge)"
-                :title="t(stage.title)"
-              >
-                <div class="home-program__stage">
-                  <p class="home-program__stage-sub">{{ t(stage.sub) }}</p>
-                  <ul class="home-program__tags">
-                    <li v-for="tag in stage.tags" :key="tag.key">
-                      <NuxtLink v-if="tag.to" class="home-program__tag-link" :to="tag.to">
-                        <Tag variant="outline" size="sm">{{ t(tag.key) }}</Tag>
-                      </NuxtLink>
-                      <Tag v-else variant="outline" size="sm">{{ t(tag.key) }}</Tag>
-                    </li>
-                  </ul>
-                </div>
-              </TimelineItem>
-            </Timeline>
-          </div>
-
-          <!-- Level scale on the right: decorative only; it stretches the panel and gives L0→L4 depth -->
-          <aside class="home-program__levels" aria-hidden="true">
-            <GhostText variant="outline" class="home-program__levels-mark">L0—L4</GhostText>
-            <ol class="home-program__levels-scale">
-              <li v-for="(stage, index) in stagesList" :key="stage.badge">
-                <span class="home-program__levels-bar" :style="{'--level': index + 1}"></span>
-                <span>{{ t(stage.badge) }}</span>
-              </li>
-            </ol>
-          </aside>
-        </div>
+        <Steps class="home-program__steps" :current="0" :status-labels="{current: ''}" :aria-label="t('roadmap.aria')">
+          <Step v-for="stage in stagesList" :key="stage.badge">
+            <template #title>
+              <span class="home-program__stage-badge">{{ t(stage.badge) }}</span>
+              <span class="home-program__stage-title">{{ t(stage.title) }}</span>
+            </template>
+            <template #description>
+              <div class="home-program__stage">
+                <p class="home-program__stage-sub">{{ t(stage.sub) }}</p>
+                <ul class="home-program__tags">
+                  <li v-for="tag in stage.tags" :key="tag.key">
+                    <NuxtLink v-if="tag.to" class="home-program__tag-link" :to="tag.to">
+                      <Tag variant="outline" size="sm">{{ t(tag.key) }}</Tag>
+                    </NuxtLink>
+                    <Tag v-else variant="outline" size="sm">{{ t(tag.key) }}</Tag>
+                  </li>
+                </ul>
+              </div>
+            </template>
+          </Step>
+        </Steps>
       </Panel>
 
       <!-- Project cards: the id also sets the detail page URL; the whole card is clickable -->
@@ -87,12 +67,9 @@ Usage: <HomeProgram />
             <span class="home-program__project-index" aria-hidden="true">{{ pad(index + 1) }}</span>
             <h4 class="home-program__project-name">{{ project.name }}</h4>
             <p class="home-program__project-copy">{{ t(`tracks.${project.id}`) }}</p>
-            <span class="home-program__project-meta">
-              <Tag variant="muted" size="sm">{{ words.track }}</Tag>
-              <span class="home-program__project-cta">
-                {{ t('tracks.roadmapCta') }}
-                <ArrowCorner />
-              </span>
+            <span class="home-program__project-cta">
+              {{ t('tracks.roadmapCta') }}
+              <ArrowCorner />
             </span>
           </NuxtLink>
         </div>
@@ -102,11 +79,11 @@ Usage: <HomeProgram />
 </template>
 
 <script setup lang="ts">
-// --- endfield components: section title, panel, timeline and tags ---
-import {ArrowCorner, Button, ButtonGroup, GhostText, Panel, PanelHeader, SectionTitle, Tag, Timeline, TimelineItem} from 'endfield-ui';
+// --- endfield components: section title, panel, steps and tags ---
+import {ArrowCorner, Button, ButtonGroup, Panel, PanelHeader, SectionTitle, Step, Steps, Tag} from 'endfield-ui';
 import {repositoryUrl} from '~/utils/content';   // practice guide lives at docs/program.md in the repository
 
-// All timeline copy comes from the copy table; this only sets the order and three internal links
+// All stage copy comes from the copy table; this only sets the order and three internal links
 type StageTag = {key: string; to?: string};
 type Stage = {badge: string; title: string; sub: string; tags: StageTag[]};
 const stagesList = computed<Stage[]>(() => [
@@ -156,10 +133,10 @@ const guideUrl = `${repositoryUrl}/blob/main/docs/program.md`;
 
 // Panel title and project subheading are new UI copy, used directly after localization
 const words = computed(() => locale.value === 'en'
-  ? {stages: 'Growth stages', projects: 'Open projects', track: 'Track'}
-  : {stages: '成长阶段', projects: '参与项目', track: '赛道'});
+  ? {stages: 'Growth stages', projects: 'Open projects'}
+  : {stages: '成长阶段', projects: '参与项目'});
 
-// Stage and project numbers share zero padding so one place never shows 1 and another 01
+// Zero-padded like the step numbers above
 const pad = (value: number) => String(value).padStart(2, '0');
 </script>
 
@@ -192,7 +169,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
   color: var(--ef-ink-secondary);
 }
 
-/* --- Growth timeline --- */
+/* --- Growth stages --- */
 .home-program__roadmap {
   margin-top: clamp(2rem, 4vw, 3rem);
 }
@@ -202,66 +179,32 @@ const pad = (value: number) => String(value).padStart(2, '0');
   padding-block: 0.75rem;
 }
 
-.home-program__roadmap-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(1rem, 3vw, 2.5rem);
-}
-
-.home-program__timeline {
-  min-width: 0;
+.home-program__steps {
   padding: clamp(1rem, 2.6vw, 2rem);
 }
 
-/* --- Level scale on the right --- */
-.home-program__levels {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: clamp(1rem, 2.6vw, 2rem);
-  border-left: 1px solid var(--ef-line);
-}
-
-.home-program__levels-mark {
-  font-size: clamp(2.25rem, 4.6vw, 4.25rem);
-}
-
-.home-program__levels-scale {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-program__levels-scale li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1rem;
-  align-items: center;
-  padding-block: 0.625rem;
-  border-top: 1px solid var(--ef-line);
+.home-program__stage-badge {
+  display: block;
+  margin-top: 0.25rem;
   font-family: var(--ef-font-tech);
   font-size: var(--ef-text-xs);
+  font-weight: 400;
+  line-height: 1.25rem;
   color: var(--ef-ink-secondary);
 }
 
-.home-program__levels-bar {
-  width: calc(var(--level) * 25%);
-  height: 0.375rem;
-  background: var(--ef-line-strong);
-}
-
-.home-program__levels-scale li:first-child .home-program__levels-bar {
-  background: var(--ef-action);
+.home-program__stage-title {
+  display: block;
+  font-size: var(--ef-text-lg);
+  font-weight: 700;
+  line-height: 1.75rem;
+  color: var(--ef-ink);
 }
 
 .home-program__stage {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.75rem;
 }
 
 .home-program__stage-sub {
@@ -301,7 +244,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 }
 
 .home-program__project-grid {
-  --project-cols: 3;
+  --project-cols: 5;
   --project-gap: clamp(0.75rem, 1.6vw, 1.125rem);
   display: flex;
   flex-wrap: wrap;
@@ -317,7 +260,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
   min-width: 0;
   flex-direction: column;
   gap: 0.5rem;
-  padding: clamp(1rem, 2vw, 1.5rem);
+  padding: 1.125rem;
   border: 1px solid var(--ef-line);
   background: var(--ef-surface);
   color: var(--ef-ink);
@@ -365,9 +308,9 @@ const pad = (value: number) => String(value).padStart(2, '0');
 .home-program__project-name {
   margin: 0;
   font-family: var(--ef-font-display);
-  font-size: var(--ef-text-2xl);
+  font-size: var(--ef-text-xl);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.2;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
@@ -379,21 +322,12 @@ const pad = (value: number) => String(value).padStart(2, '0');
   color: var(--ef-ink-secondary);
 }
 
-.home-program__project-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid var(--ef-line);
-}
-
 .home-program__project-cta {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.375rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
   font-size: var(--ef-text-sm);
   color: var(--ef-ink-secondary);
 }
@@ -403,19 +337,16 @@ const pad = (value: number) => String(value).padStart(2, '0');
   color: var(--ef-ink);
 }
 
-/* --- Narrow screens: intro wraps below the title, timeline tags keep wrapping --- */
+/* --- Narrow screens: intro wraps below the title, project cards take fewer columns --- */
+@media (max-width: 1120px) {
+  .home-program__project-grid {
+    --project-cols: 3;
+  }
+}
+
 @media (max-width: 900px) {
   .home-program__intro {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-program__roadmap-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-program__levels {
-    border-top: 1px solid var(--ef-line);
-    border-left: 0;
   }
 
   .home-program__project-grid {
@@ -424,20 +355,8 @@ const pad = (value: number) => String(value).padStart(2, '0');
 }
 
 @media (max-width: 640px) {
-  .home-program__timeline {
-    padding: 1rem;
-  }
-
-  .home-program__levels {
-    display: none;
-  }
-
   .home-program__project-grid {
     --project-cols: 1;
-  }
-
-  .home-program__project-name {
-    font-size: var(--ef-text-xl);
   }
 }
 </style>
