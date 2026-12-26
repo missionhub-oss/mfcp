@@ -12,8 +12,30 @@ TEMPLATES = %w[00-group.yml 01-task.yml 02-bug.yml 03-improvement.yml 04-questio
 PROJECT_LABELS = {'Zephyr' => 'project/zephyr', 'Linux' => 'project/linux', 'Yocto Project' => 'project/yocto', 'Humanize' => 'project/humanize', 'QEMU' => 'project/qemu'}.freeze
 GROUP_CATEGORIES = %w[track partner].freeze
 GROUP_PARTNER_LABEL = 'group/partner'.freeze
-GROUP_METADATA_KEYS = %w[title_zh short_zh short_en category badge host audience hardware links].freeze
+GROUP_METADATA_KEYS = %w[short_zh short_en category badge host host_en audience hardware links].freeze
 GROUP_LEGACY_FIELD_IDS = %w[category title_zh short_label host].freeze
+# Task fields recorded in the mfcp:task comment
+TASK_METADATA_FIELD_IDS = %w[project difficulty].freeze
+# Form field ids double as the section ids in docs/issue-format.md
+ENGLISH_HEADINGS = {
+  '01-task.yml' => {
+    'difficulty-rationale' => 'Difficulty rationale',
+    'background' => 'Background',
+    'goals' => 'Goals and deliverables',
+    'prerequisites' => 'Prerequisites',
+    'acceptance' => 'Acceptance criteria',
+    'community' => 'Community & Weekly Meetings',
+    'mentor' => 'Mentor',
+    'schedule' => 'Schedule',
+    'references' => 'References',
+  },
+  '00-group.yml' => {
+    'background' => 'Background and milestone goal',
+    'scope' => 'Scope and task categories',
+    'mentor' => 'Mentor',
+    'references' => 'References',
+  },
+}.freeze
 GROUP_CATEGORY_ALIASES = {
   'track' => 'track',
   'Technical track / 技术专题' => 'track',
@@ -82,40 +104,118 @@ def resolve_group_category(cli_category, answers)
   [cli || answer || 'track', !answer.nil?]
 end
 
+def chinese?(text)
+  text.match?(/\p{Han}/)
+end
+
+def comment_line(value, name)
+  raise "#{name} must be a non-empty single-line string" unless value.is_a?(String)
+  line = value.strip
+  raise "#{name} must be a non-empty single-line string" if line.empty? || line.match?(/[\r\n]/)
+  raise "#{name} cannot contain -->" if line.include?('-->')
+  line
+end
+
 def normalize_group_link(item)
   if item.is_a?(Hash)
-    extra = item.keys - %w[label url]
+    extra = item.keys - %w[label label_en url]
     raise "Unexpected group link keys: #{extra.join(', ')}" unless extra.empty?
-    label = item['label']
-    url = item['url']
+    label, label_en, url = item.values_at('label', 'label_en', 'url')
   elsif item.is_a?(String)
-    parts = item.split('|', 2)
-    raise 'String group link must use "label | url" format' unless parts.length == 2
-    label, url = parts
+    parts = item.split('|')
+    raise 'String group link must use "label | English label | url" format' unless [2, 3].include?(parts.length)
+    label = parts.first
+    label_en = parts[1] if parts.length == 3
+    url = parts.last
   else
-    raise 'Group links must be {label, url} objects or "label | url" strings'
+    raise 'Group links must be {label, label_en, url} objects or "label | English label | url" strings'
   end
 
-  raise 'Group link label must be a non-empty single-line string' unless label.is_a?(String)
-  label = label.strip
-  raise 'Group link label must be a non-empty single-line string' if label.empty? || label.match?(/[\r\n]/)
-  raise 'Group link label cannot contain -->' if label.include?('-->')
+  label = comment_line(label, 'Group link label')
+  raise "Provide an English label for the group link: #{label}" if label_en.nil? && chinese?(label)
+  labels = [label]
+  labels << comment_line(label_en, 'Group link English label') if label_en
+  raise 'Group link labels cannot contain |' if labels.any? { |name| name.include?('|') }
 
-  raise 'Group link url must be a non-empty single-line string' unless url.is_a?(String)
-  url = url.strip
-  raise 'Group link url must be a non-empty single-line string' if url.empty? || url.match?(/[\r\n]/)
-  raise 'Group link url cannot contain -->' if url.include?('-->')
-
+  url = comment_line(url, 'Group link url')
   uri = URI.parse(url)
   unless uri.is_a?(URI::HTTP) && !uri.host.to_s.empty?
     raise "Group link url must be an http/https URL: #{url}"
   end
 
-  {'label' => label, 'url' => url}
+  [*labels, url].join(' | ')
 end
 
-def build_group_comment(answers, group_category, explicit_answer_category)
-  meta = {}
+def english_title(value, prefix)
+  title = comment_line(value, '--title-en').delete_prefix(prefix.strip).strip
+  raise 'Provide a specific English title' if title.empty?
+  raise '--title-en must be in English' if chinese?(title)
+  title
+end
+
+def build_task_comment(answers, title_en)
+  projects = answers.fetch('project').map { |project| PROJECT_LABELS.fetch(project).delete_prefix('project/') }
+  <<~COMMENT.strip
+    <!-- mfcp:task
+    title_en: #{title_en}
+    projects: #{projects.join(', ')}
+    difficulty: #{answers.fetch('difficulty')[/\AL[0-4]/]}
+    -->
+  COMMENT
+end
+
+# A text answer is {"zh": ..., "en": ...}; text without Chinese, such as "@username", may be a plain string for both.
+def bilingual_answer(id, value)
+  if value.is_a?(Hash)
+    raise "Expected only zh and en: #{id}" unless value.keys.sort == %w[en zh]
+    raise "Expected text in zh and en: #{id}" unless value.values.all? { |text| text.is_a?(String) && !text.strip.empty? }
+    raise "The English version contains Chinese: #{id}" if chinese?(value['en'])
+    return [value['zh'].strip, value['en'].strip]
+  end
+  raise "Expected text or {zh, en}: #{id}" unless value.is_a?(String)
+  raise "Provide both zh and en: #{id}" if chinese?(value)
+  [value.strip, nil]
+end
+
+def section_comment(id, heading, english)
+  "<!-- mfcp:section #{id}\n### #{heading}\n\n#{english.gsub('-->', '--&gt;')}\n-->"
+end
+
+def render_section(template, field, value)
+  id = field.fetch('id')
+  attributes = field.fetch('attributes')
+  bilingual = ENGLISH_HEADINGS[template]
+  empty = value.nil? || (value.is_a?(String) && value.strip.empty?) || value == []
+  raise "Missing required field: #{id}" if empty && field.fetch('validations', {})['required']
+  default_value = attributes['value'].to_s.strip
+  return nil if empty && bilingual && default_value.empty?
+  answer = if empty
+    default_value.empty? ? '_No response_' : default_value
+  elsif field['type'] == 'dropdown'
+    choices = attributes.fetch('options')
+    if attributes['multiple']
+      raise "Expected an array: #{id}" unless value.is_a?(Array) && value.all? { |item| item.is_a?(String) }
+      raise "Duplicate selections: #{id}" unless value.uniq == value
+      raise "Invalid selection: #{id}" unless (value - choices).empty?
+      value.join(', ')
+    else
+      raise "Invalid selection: #{id}" unless value.is_a?(String) && choices.include?(value)
+      value
+    end
+  else
+    raise "Expected text: #{id}" unless value.is_a?(String) || bilingual
+    text, english = bilingual ? bilingual_answer(id, value) : [value.strip, nil]
+    raise "Input must be one line: #{id}" if field['type'] == 'input' && [text, english].compact.any? { |part| part.match?(/[\r\n]/) }
+    english ? "#{section_comment(id, bilingual.fetch(id), english)}\n\n#{text}" : text
+  end
+  "### #{attributes.fetch('label')}\n\n#{answer}"
+end
+
+def build_group_comment(answers, group_category, explicit_answer_category, title_en)
+  if answers['host'].is_a?(String) && chinese?(answers['host']) && answers['host_en'].to_s.strip.empty?
+    raise 'Provide host_en, the English version of host'
+  end
+  meta = {'title_en' => title_en}
   GROUP_METADATA_KEYS.each do |key|
     case key
     when 'category'
@@ -133,19 +233,16 @@ def build_group_comment(answers, group_category, explicit_answer_category)
     else
       next unless answers.key?(key) && !answers[key].nil?
       value = answers[key]
-      raise "Group #{key} must be a string" unless value.is_a?(String)
-      trimmed = value.strip
-      next if trimmed.empty?
-      raise "Group #{key} must be one line" if trimmed.match?(/[\r\n]/)
-      raise "Group #{key} cannot contain -->" if trimmed.include?('-->')
-      meta[key] = trimmed
+      next if value.is_a?(String) && value.strip.empty?
+      meta[key] = comment_line(value, "Group #{key}")
     end
   end
-  return nil if meta.empty?
 
-  yaml = YAML.dump(meta, line_width: -1).sub(/\A---\s*\n/, '').rstrip
-  raise 'Group metadata cannot contain -->' if yaml.include?('-->')
-  "<!-- mfcp:group\n#{yaml}\n-->"
+  # The website reads plain "key: value" lines, without YAML quoting
+  lines = meta.flat_map do |key, value|
+    value.is_a?(Array) ? ["#{key}:", *value.map { |link| "  - #{link}" }] : ["#{key}: #{value}"]
+  end
+  "<!-- mfcp:group\n#{lines.join("\n")}\n-->"
 end
 
 def group_labels(defaults, catalog, year, group_category)
@@ -221,40 +318,12 @@ def prepare(options)
   unknown = answers.keys - allowed_keys
   raise "Unknown fields: #{unknown.join(', ')}" unless unknown.empty?
 
-  if template == '00-group.yml'
-    group_category, explicit_answer_category = resolve_group_category(options[:category], answers)
-    group_comment = build_group_comment(answers, group_category, explicit_answer_category)
-  end
-
-  sections = render_fields.map do |field|
-    id = field.fetch('id')
-    attributes = field.fetch('attributes')
-    value = answers[id]
-    empty = value.nil? || (value.is_a?(String) && value.strip.empty?) || value == []
-    raise "Missing required field: #{id}" if empty && field.fetch('validations', {})['required']
-    answer = if empty
-      default_value = attributes['value']
-      default_value.is_a?(String) && !default_value.strip.empty? ? default_value.strip : '_No response_'
-    elsif field['type'] == 'dropdown'
-      choices = attributes.fetch('options')
-      if attributes['multiple']
-        raise "Expected an array: #{id}" unless value.is_a?(Array) && value.all? { |item| item.is_a?(String) }
-        raise "Duplicate selections: #{id}" unless value.uniq == value
-        raise "Invalid selection: #{id}" unless (value - choices).empty?
-        value.join(', ')
-      else
-        raise "Invalid selection: #{id}" unless value.is_a?(String) && choices.include?(value)
-        value
-      end
-    else
-      raise "Expected text: #{id}" unless value.is_a?(String)
-      raise "Input must be one line: #{id}" if field['type'] == 'input' && value.match?(/[\r\n]/)
-      value.strip
-    end
-    "### #{attributes.fetch('label')}\n\n#{answer}"
-  end
+  sections = render_fields.to_h { |field| [field.fetch('id'), render_section(template, field, answers[field.fetch('id')])] }
   title = options.fetch(:title).strip
   prefix = form.fetch('title')
+  bilingual = ENGLISH_HEADINGS.key?(template)
+  raise '--title-en applies to practice tasks and groups only' if options[:title_en] && !bilingual
+  title_en = english_title(options[:title_en], prefix) if bilingual
   title = prefix + title unless title.start_with?(prefix)
   raise 'Provide a specific single-line title' if title.delete_prefix(prefix).strip.empty? || title.match?(/[\r\n]/)
   raise 'Title exceeds 256 characters' if title.length > 256
@@ -264,7 +333,11 @@ def prepare(options)
   if template == '01-task.yml'
     labels = task_labels(labels, answers, catalog, options[:year])
     validate_published_rules(options.fetch(:year), commit)
+    metadata_comment = build_task_comment(answers, title_en)
+    TASK_METADATA_FIELD_IDS.each { |id| sections.delete(id) }
   elsif template == '00-group.yml'
+    group_category, explicit_answer_category = resolve_group_category(options[:category], answers)
+    metadata_comment = build_group_comment(answers, group_category, explicit_answer_category, title_en)
     labels = group_labels(labels, catalog, options[:year], group_category)
     validate_published_rules(options.fetch(:year), commit)
   elsif options[:year]
@@ -277,8 +350,7 @@ def prepare(options)
       api("repos/#{REPO}/labels/#{URI.encode_www_form_component(label)}")
     end
   end
-  body_parts = group_comment ? [group_comment, *sections] : sections
-  body = body_parts.join("\n\n") + "\n"
+  body = [metadata_comment, *sections.values].compact.join("\n\n") + "\n"
   raise 'Body exceeds GitHub limit' if body.length > 65_536
   payload = {title: title, body: body, labels: labels}
   issue_type = case template
@@ -303,11 +375,12 @@ end
 if $PROGRAM_NAME == __FILE__
   options = {}
   parser = OptionParser.new do |p|
-    p.banner = 'Usage: ruby prepare.rb --template FILE --inspect | --answers FILE --title TEXT [--year YYYY] [--category track|partner] --output DIR'
+    p.banner = 'Usage: ruby prepare.rb --template FILE --inspect | --answers FILE --title TEXT [--title-en TEXT] [--year YYYY] [--category track|partner] --output DIR'
     p.on('--template FILE') { |v| options[:template] = v }
     p.on('--inspect') { options[:inspect] = true }
     p.on('--answers FILE') { |v| options[:answers] = v }
     p.on('--title TEXT') { |v| options[:title] = v }
+    p.on('--title-en TEXT') { |v| options[:title_en] = v }
     p.on('--year YYYY') { |v| options[:year] = v }
     p.on('--category CATEGORY') { |v| options[:category] = v }
     p.on('--assignee USER') do |v|

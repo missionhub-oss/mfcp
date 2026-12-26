@@ -25,8 +25,8 @@ import {
   knownProjectIds,
   parseGroupIssue as parseGroupFields,
   parseTaskIssue as parseTaskFields,
-  stripGroupMetaSections,
 } from '../../shared/task-issue.mjs';
+import {localizedBody} from './issue-body.mjs';
 
 export {
   TASK_TOPIC_TAGS,
@@ -84,12 +84,20 @@ export function renderTaskBody(body) {
 
 export function parseTaskIssue(issue, {rules, repositoryUrl = 'https://github.com/missionhub-oss/mfcp', knownUsers = new Map()} = {}) {
   const fields = parseTaskFields(issue, {rulesPoints: rules?.points, repositoryUrl, knownUsers});
-  return {...fields, bodyHtml: renderTaskBody(issue.body ?? '')};
+  const {zh, en} = localizedBody(issue.body, 'task');
+  return {...fields, ...renderBodies(zh, en)};
 }
 
 export function parseGroupIssue(issue, {repositoryUrl = 'https://github.com/missionhub-oss/mfcp', knownUsers = new Map()} = {}) {
   const fields = parseGroupFields(issue, {repositoryUrl, knownUsers});
-  return {...fields, bodyHtml: renderTaskBody(stripGroupMetaSections(issue.body ?? ''))};
+  const {zh, en} = localizedBody(issue.body, 'group');
+  const {summary} = fields;
+  return {...fields, summaryI18n: {zh: summary, en: (en && extractSummary(en)) || summary}, ...renderBodies(zh, en)};
+}
+
+// bodyHtmlEn is null when the issue has no English version; the page then shows the original text
+function renderBodies(zh, en) {
+  return {bodyHtml: renderTaskBody(zh), bodyHtmlEn: en ? renderTaskBody(en) : null};
 }
 
 function dependencyStatus(dep, taskByNumber) {
@@ -99,10 +107,10 @@ function dependencyStatus(dep, taskByNumber) {
   return 'available';
 }
 
-function dependencyTitle(dep, taskByNumber) {
+function dependencyTitles(dep, taskByNumber) {
   const target = taskByNumber.get(dep.number);
-  if (target) return target.displayTitle;
-  return cleanTaskTitle(dep.title, dep.number);
+  const title = target?.displayTitle ?? cleanTaskTitle(dep.title, dep.number);
+  return {title, titleI18n: target?.titleI18n ?? {zh: title, en: title}};
 }
 
 export function detectDependencyCycle(items) {
@@ -232,7 +240,7 @@ export function buildTaskCatalog(issues, options = {}) {
     const blockedBy = [...blockedBySets.get(task.number).values()]
       .map(dep => ({
         number: dep.number,
-        title: dependencyTitle(dep, taskByNumber),
+        ...dependencyTitles(dep, taskByNumber),
         status: dependencyStatus(dep, taskByNumber),
       }))
       .sort((a, b) => a.number - b.number);
@@ -240,7 +248,7 @@ export function buildTaskCatalog(issues, options = {}) {
     const blocking = [...blockingSets.get(task.number).values()]
       .map(target => ({
         number: target.number,
-        title: dependencyTitle(target, taskByNumber),
+        ...dependencyTitles(target, taskByNumber),
         status: dependencyStatus(target, taskByNumber),
       }))
       .sort((a, b) => a.number - b.number);

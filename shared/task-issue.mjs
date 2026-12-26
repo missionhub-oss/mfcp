@@ -86,6 +86,11 @@ function labelNames(issue) {
   return (issue.labels ?? []).map(label => typeof label === 'string' ? label : label.name);
 }
 
+// 注释里放着英文版本和标识，按标题找正文之前先去掉
+function stripComments(body) {
+  return (body ?? '').replace(/<!--[\s\S]*?-->/g, ' ');
+}
+
 // 从 Issue 正文里截取匹配标题的那一节，直到下一个同级/更高级标题为止
 function extractSection(body, pattern) {
   if (!body) return '';
@@ -106,7 +111,7 @@ function extractSection(body, pattern) {
   return collected.join('\n').trim();
 }
 
-// 项目归属：先看 project/<id> 标签；完全没有项目标签时，才去正文"项目"一节找别名
+// 项目归属：先看 project/<id> 标签，再看 mfcp:task 注释里的 projects，最后才去正文"项目"一节找别名
 export function extractProjects(issue) {
   const names = labelNames(issue);
   const found = new Set();
@@ -116,7 +121,8 @@ export function extractProjects(issue) {
     if (knownProjectIds.includes(id)) found.add(id);
   }
   if (!found.size && issue.body) {
-    const section = extractSection(issue.body, /^project\b|实践项目/i);
+    const section = parseTaskMetaComment(issue.body).projects
+      ?? extractSection(stripComments(issue.body), /^project\b|实践项目/i);
     for (const [id, matcher] of projectMatchers) {
       if (matcher.test(section)) found.add(id);
     }
@@ -159,7 +165,8 @@ export function extractTaskTags(issue, resolvedProjects = extractProjects(issue)
       tagMap.set(slug, {id: slug, label: known ? known.label : {zh: name, en: name}, source: 'label'});
     }
   }
-  const titleText = cleanTaskTitle(issue.title, issue.number);
+  // 关键词按英文匹配，中文标题要用注释里登记的英文标题
+  const titleText = taskTitleI18n(issue).en;
   for (const topic of TASK_TOPIC_TAGS) {
     if (topic.projects && !topic.projects.some(pid => resolvedProjects.includes(pid))) continue;
     if (topic.pattern.test(titleText) && !tagMap.has(topic.id)) {
@@ -182,7 +189,7 @@ export function extractMentors(body) {
     }
   }
   if (!mentors.size) {
-    const section = extractSection(body, /^mentor\b|导师/i).replace(/<!--[\s\S]*?-->/g, ' ');
+    const section = extractSection(stripComments(body), /^mentor\b|导师/i);
     // 只认独立出现的 @login，跳过邮箱和机器人账号
     for (const match of section.matchAll(/(?:^|[\s(（【,，;；:：])@([a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38})\b/gi)) {
       const login = match[1];
@@ -269,10 +276,10 @@ export function extractSummary(body) {
 // 任务卡上的两个目标：优先"目标与交付"，没有就看"验收条件"
 export function extractObjectives(body) {
   if (!body) return [];
-  const raw = extractSection(body, /^goals?\b|目标与交付/i) || extractSection(body, /^acceptance\b|验收条件/i);
+  const visible = stripComments(body);
+  const raw = extractSection(visible, /^goals?\b|目标与交付/i) || extractSection(visible, /^acceptance\b|验收条件/i);
   if (!raw) return [];
   const lines = raw
-    .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/```[\s\S]*?```/g, '')
     .replace(/\r\n/g, '\n')
     .split('\n');
@@ -305,16 +312,29 @@ export function cleanTaskTitle(title, number) {
   return title.replace(/^\[task\]\s*/i, '').trim() || title;
 }
 
-const GROUP_META_SCALAR_KEYS = new Set([
+/** The issue title is Chinese and the comment holds the English one; older issues do it the other way round with `title_zh`. */
+function taskTitleI18n(issue) {
+  const {title_en: en, title_zh: zh} = parseTaskMetaComment(issue.body);
+  const title = cleanTaskTitle(issue.title, issue.number);
+  return {
+    zh: zh ? cleanTaskTitle(zh, issue.number) : title,
+    en: en ? cleanTaskTitle(en, issue.number) : title,
+  };
+}
+
+const TASK_META_KEYS = ['title_en', 'title_zh', 'projects', 'difficulty'];
+const GROUP_META_KEYS = [
+  'title_en',
   'title_zh',
   'short_zh',
   'short_en',
   'category',
   'badge',
   'host',
+  'host_en',
   'audience',
   'hardware',
-]);
+];
 
 function stripOuterQuotes(value) {
   if (value.length >= 2) {
@@ -327,21 +347,21 @@ function stripOuterQuotes(value) {
   return value;
 }
 
-// Parse structured web display metadata from a top-level `<!-- mfcp:group ... -->` comment block.
+/** Task metadata from the `<!-- mfcp:task ... -->` comment: the English title, the projects and the suggested difficulty. */
+export function parseTaskMetaComment(body) {
+  const {links: _links, ...meta} = parseMetaComment(body, 'task', TASK_META_KEYS);
+  return meta;
+}
+
+/** Group metadata from the `<!-- mfcp:group ... -->` comment, including community links. */
 export function parseGroupMetaComment(body) {
-  const result = {
-    title_zh: null,
-    short_zh: null,
-    short_en: null,
-    category: null,
-    badge: null,
-    host: null,
-    audience: null,
-    hardware: null,
-    links: [],
-  };
+  return parseMetaComment(body, 'group', GROUP_META_KEYS);
+}
+
+function parseMetaComment(body, kind, keys) {
+  const result = {...Object.fromEntries(keys.map(key => [key, null])), links: []};
   if (!body) return result;
-  const match = /<!--\s*mfcp:group\b([\s\S]*?)-->/i.exec(body);
+  const match = new RegExp(`<!--\\s*mfcp:${kind}\\b([\\s\\S]*?)-->`, 'i').exec(body);
   if (!match) return result;
 
   const lines = (match[1] ?? '').replaceAll('\r\n', '\n').split('\n');
@@ -353,14 +373,12 @@ export function parseGroupMetaComment(body) {
     if (inLinks) {
       const itemMatch = /^-\s+(.+)$/.exec(trimmed);
       if (itemMatch) {
-        const entry = itemMatch[1];
-        const sepIdx = entry.lastIndexOf('|');
-        if (sepIdx > 0) {
-          const label = entry.slice(0, sepIdx).trim();
-          const href = entry.slice(sepIdx + 1).trim();
-          if (label && /^https?:\/\/\S+$/i.test(href)) {
-            result.links.push({label, href});
-          }
+        // "Chinese label | English label | URL"; the English label is optional
+        const parts = itemMatch[1].split('|').map(part => part.trim());
+        const href = parts.pop();
+        const [label, labelEn] = parts;
+        if (label && /^https?:\/\/\S+$/i.test(href)) {
+          result.links.push(labelEn ? {label, labelEn, href} : {label, href});
         }
         continue;
       }
@@ -375,7 +393,7 @@ export function parseGroupMetaComment(body) {
       inLinks = true;
       continue;
     }
-    if (GROUP_META_SCALAR_KEYS.has(key) && rawValue) {
+    if (keys.includes(key) && rawValue) {
       result[key] = rawValue;
     }
   }
@@ -392,10 +410,9 @@ function normalizeGroupCategory(value) {
 // Extract optional single-line metadata value from a named Group Issue section.
 function extractGroupMetaLine(body, headingPattern) {
   if (!body) return '';
-  const section = extractSection(body, headingPattern);
+  const section = extractSection(stripComments(body), headingPattern);
   if (!section) return '';
   const firstLine = section
-    .replace(/<!--[\s\S]*?-->/g, '')
     .split('\n')
     .map(line => stripMarkdown(line).trim())
     .find(line => line && line !== '_No response_' && line !== 'TBD');
@@ -428,7 +445,7 @@ export function extractGroupHost(body) {
 const GROUP_META_HEADING = /^(?:chinese\s+title\b|中文标题|category\b|专题类型|short\s+label\b|短标签|host(?:\s+and\s+partners?)?\b|主办|合作方|year\b|任务年度|projects?\b|所属项目|mentors?\b|导师)/i;
 
 // Strip structured Group metadata sections already rendered in badges, header and mentor bars.
-export function stripGroupMetaSections(body) {
+function stripGroupMetaSections(body) {
   if (!body) return '';
   const lines = body.replaceAll('\r\n', '\n').split('\n');
   const kept = [];
@@ -500,6 +517,7 @@ export function parseTaskIssue(issue, {
     number: issue.number,
     title: issue.title ?? `Task #${issue.number}`,
     displayTitle: cleanTaskTitle(issue.title, issue.number),
+    titleI18n: taskTitleI18n(issue),
     url,
     state: issue.state,
     stateReason: issue.state_reason ?? null,
@@ -519,7 +537,7 @@ export function parseTaskIssue(issue, {
     createdAt: issue.created_at ?? null,
     updatedAt: issue.updated_at ?? null,
     closedAt: issue.closed_at ?? null,
-    summary: extractSummary(stripGroupMetaSections(issue.body ?? '')),
+    summary: extractSummary(issue.body ?? ''),
     objectives: extractObjectives(issue.body ?? ''),
     groupNumber: typeof issue.parent_number === 'number' ? issue.parent_number : null,
     groupTitle: null,
@@ -572,7 +590,7 @@ export function parseGroupIssue(issue, {
   const displayTitle = cleanGroupTitle(issue.title, issue.number);
   const commentTitleZh = meta.title_zh ? meta.title_zh.replace(/^\[group\]\s*/i, '').trim() : '';
   const titleZh = commentTitleZh || extractGroupChineseTitle(body) || displayTitle;
-  const titleI18n = {zh: titleZh, en: displayTitle};
+  const titleI18n = {zh: titleZh, en: meta.title_en ? cleanGroupTitle(meta.title_en, issue.number) : displayTitle};
   const category = normalizeGroupCategory(meta.category)
     ?? (hasPartnerLabel ? 'partner' : extractGroupCategory(body));
   const shortLabelI18n = (meta.short_zh || meta.short_en)
@@ -593,6 +611,7 @@ export function parseGroupIssue(issue, {
     category,
     badge,
     host,
+    hostI18n: host ? {zh: host, en: meta.host_en || host} : null,
     audience,
     hardware,
     communityLinks,

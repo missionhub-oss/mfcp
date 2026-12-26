@@ -15,7 +15,10 @@ function section(body) {
   return {tokens, first: starts[0], last: ends[0]};
 }
 
-const MENTOR_HEADINGS = new Set(['Mentor', 'Mentor / 导师']);
+const MENTOR_HEADINGS = new Set(['导师', 'Mentor', 'Mentor / 导师']);
+// English version of the guidance, kept right under the heading
+const SECTION_COMMENT = /^<!--\s*mfcp:section\b[\s\S]*?-->\s*/;
+const PENDING_COMMENT = /\n\nTBD\.?\s*-->\s*$/;
 
 function mentorField(body) {
   const tokens = marked.lexer(body);
@@ -57,11 +60,15 @@ export function updateMentorSection(body, configurations) {
   const current = section(body);
   const replacement = mentorSection(configurations);
   if (!current) {
-    if (!field) return `${body}${body ? '\n\n' : ''}### Mentor\n\n${replacement}`;
-    let notes = body.slice(field.offset, field.offset + field.length).trim();
-    if (notes === 'TBD' || notes === 'TBD.' || notes === '_No response_') notes = '';
-    else if (notes.startsWith('TBD. ')) notes = notes.slice(5);
-    return body.slice(0, field.offset) + '\n' + replacement + '\n' + (notes ? notes + '\n\n' : '') + body.slice(field.offset + field.length);
+    if (!field) return `${body}${body ? '\n\n' : ''}### 导师\n\n${replacement}`;
+    const content = body.slice(field.offset, field.offset + field.length).trim();
+    const comment = SECTION_COMMENT.exec(content)?.[0] ?? '';
+    const english = PENDING_COMMENT.test(comment) ? '' : comment.trim().replace(/\n\nTBD\. /, '\n\n');
+    let notes = content.slice(comment.length);
+    if (['TBD', 'TBD.', '待定', '待定。', '_No response_'].includes(notes)) notes = '';
+    else notes = notes.replace(/^(?:TBD\. |待定。)/, '').trim();
+    return body.slice(0, field.offset) + '\n' + (english ? english + '\n\n' : '') + replacement + '\n'
+      + (notes ? notes + '\n\n' : '') + body.slice(field.offset + field.length);
   }
   const {tokens, first, last} = current;
   const offset = tokens.slice(0, first).reduce((sum, token) => sum + token.raw.length, 0);
