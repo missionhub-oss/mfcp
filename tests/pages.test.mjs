@@ -40,9 +40,9 @@ test('trusted site rendering publishes real records from a separate data directo
       href: $(element).attr('href'),
       text: $(element).text().trim(),
     })).get(), [
-      {href: 'leaderboard/', text: '开源道场'},
       {href: 'jobs/', text: '招聘'},
       {href: 'blogs/', text: '博客'},
+      {href: 'leaderboard/', text: '开源道场'},
     ]);
     assert.equal($('#main-nav a[href="https://missionhub-oss.github.io/website/"]').text().trim(), '社区门户');
     assert.equal($('#main-nav a.nav-tasks-cta').attr('href'), 'tasks/');
