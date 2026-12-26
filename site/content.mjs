@@ -440,7 +440,11 @@ export const repositoryUrl = `https://github.com/${repositorySlug}`;
 export const siteUrl = 'https://missionhub-oss.github.io/mfcp/';
 export const reservedRoutes = ['activities', 'assets', 'blogs', 'events', 'gallery', 'jobs', 'leaderboard', 'news', 'profile', 'projects', 'slides', 'tasks'];
 export const projects = [
-  {id: 'zephyr', name: 'Zephyr', aliases: ['zephyr'], repositories: ['zephyrproject-rtos/zephyr']},
+  {id: 'zephyr', name: 'Zephyr', aliases: ['zephyr'], repositories: [
+    'zephyrproject-rtos/zephyr',
+    'missionhub-oss/zllm',
+    'missionhub-oss/llm-on-zephyr',
+  ]},
   {id: 'linux', name: 'Linux', aliases: ['linux', 'openruyi'], repositories: [
     'torvalds/linux',
     'elisa-tech/wg-aerospace',
