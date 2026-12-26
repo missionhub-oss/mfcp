@@ -17,7 +17,6 @@ import type {
   MyTaskCounts,
   ProjectFacet,
   SearchTask,
-  TagFacet,
   TaskFilterState,
   TasksPayload,
 } from '~/components/tasks/useTasksPage';
@@ -64,8 +63,9 @@ export const sampleTasks: TaskItem[] = [
   {
     ...baseTask,
     number: 410,
-    title: '[Task] Zephyr: optimize OS runtime and model operator performance in llm-on-zephyr',
-    displayTitle: 'Zephyr: optimize OS runtime and model operator performance',
+    title: '[Task] Zephyr：优化操作系统运行时与模型算子性能',
+    displayTitle: 'Zephyr：优化操作系统运行时与模型算子性能',
+    titleI18n: {zh: 'Zephyr：优化操作系统运行时与模型算子性能', en: 'Zephyr: optimize OS runtime and model operator performance'},
     url: 'https://github.com/missionhub-oss/mfcp/issues/410',
     status: 'available',
     level: 3,
@@ -87,17 +87,24 @@ export const sampleTasks: TaskItem[] = [
     groupTitle: 'Zephyr: llm-on-zephyr on RK3588',
     groupOrder: 1,
     blockedBy: [
-      {number: 406, title: 'Zephyr: add RK3588 hardware CPU support to llm-on-zephyr', status: 'claimed'},
+      {
+        number: 406,
+        title: 'Zephyr：为 llm-on-zephyr 新增 RK3588 硬件 CPU 支持',
+        titleI18n: {zh: 'Zephyr：为 llm-on-zephyr 新增 RK3588 硬件 CPU 支持', en: 'Zephyr: add RK3588 hardware CPU support to llm-on-zephyr'},
+        status: 'claimed',
+      },
     ],
     blocking: [],
     isBlocked: true,
-    bodyHtml: '<h3>Project / 实践项目</h3><p>Zephyr</p><p>围绕 OS 运行时和模型算子两条主线做性能优化，并提交可复现的基准报告。</p>',
+    bodyHtml: '<h3>问题背景</h3><p>围绕 OS 运行时和模型算子两条主线做性能优化，并提交可复现的基准报告。</p>',
+    bodyHtmlEn: '<h3>Background</h3><p>Optimize the OS runtime and the model operators, and submit a reproducible benchmark report.</p>',
   },
   {
     ...baseTask,
     number: 406,
-    title: '[Task] Zephyr: add RK3588 hardware CPU support to llm-on-zephyr',
-    displayTitle: 'Zephyr: add RK3588 hardware CPU support to llm-on-zephyr',
+    title: '[Task] Zephyr：为 llm-on-zephyr 新增 RK3588 硬件 CPU 支持',
+    displayTitle: 'Zephyr：为 llm-on-zephyr 新增 RK3588 硬件 CPU 支持',
+    titleI18n: {zh: 'Zephyr：为 llm-on-zephyr 新增 RK3588 硬件 CPU 支持', en: 'Zephyr: add RK3588 hardware CPU support to llm-on-zephyr'},
     url: 'https://github.com/missionhub-oss/mfcp/issues/406',
     status: 'claimed',
     level: 3,
@@ -120,17 +127,24 @@ export const sampleTasks: TaskItem[] = [
     groupOrder: 0,
     blockedBy: [],
     blocking: [
-      {number: 410, title: 'Zephyr: optimize OS runtime and model operator performance', status: 'available'},
+      {
+        number: 410,
+        title: 'Zephyr：优化操作系统运行时与模型算子性能',
+        titleI18n: {zh: 'Zephyr：优化操作系统运行时与模型算子性能', en: 'Zephyr: optimize OS runtime and model operator performance'},
+        status: 'available',
+      },
     ],
     isBlocked: false,
     summary: '在真实 RK3588 硬件上让 Qwen3-0.6B 推理引擎稳定运行。',
-    bodyHtml: '<h3>Project / 实践项目</h3><p>Zephyr</p><p>新增 RK3588 板级配置、内存布局和异构八核调度，完成真机基准验证。</p>',
+    bodyHtml: '<h3>问题背景</h3><p>新增 RK3588 板级配置、内存布局和异构八核调度，完成真机基准验证。</p>',
+    bodyHtmlEn: '<h3>Background</h3><p>Add the RK3588 board configuration, memory layout and eight-core scheduling, then benchmark on a real board.</p>',
   },
   {
     ...baseTask,
     number: 390,
-    title: '[Task] Linux: add driver smoke tests for the new sensor bus',
-    displayTitle: 'Linux: add driver smoke tests for the new sensor bus',
+    title: '[Task] Linux：为新的传感器总线补充驱动冒烟测试',
+    displayTitle: 'Linux：为新的传感器总线补充驱动冒烟测试',
+    titleI18n: {zh: 'Linux：为新的传感器总线补充驱动冒烟测试', en: 'Linux: add driver smoke tests for the new sensor bus'},
     url: 'https://github.com/missionhub-oss/mfcp/issues/390',
     status: 'claimed',
     level: 2,
@@ -144,13 +158,15 @@ export const sampleTasks: TaskItem[] = [
     author: person(62325246, 'zevorn'),
     comments: 2,
     summary: '为新的传感器总线补一组可重复运行的内核驱动冒烟测试。',
-    bodyHtml: '<h3>Project / 实践项目</h3><p>Linux</p><p>补齐传感器总线驱动的冒烟测试，覆盖探测、读数和卸载路径。</p>',
+    bodyHtml: '<h3>问题背景</h3><p>补齐传感器总线驱动的冒烟测试，覆盖探测、读数和卸载路径。</p>',
+    bodyHtmlEn: '<h3>Background</h3><p>Cover the probe, read and remove paths of the sensor bus driver with smoke tests.</p>',
   },
   {
     ...baseTask,
     number: 356,
-    title: '[Task] Humanize: rewrite the agent guide with bilingual examples',
-    displayTitle: 'Humanize: rewrite the agent guide with bilingual examples',
+    title: '[Task] Humanize：用双语示例重写 Agent 指南',
+    displayTitle: 'Humanize：用双语示例重写 Agent 指南',
+    titleI18n: {zh: 'Humanize：用双语示例重写 Agent 指南', en: 'Humanize: rewrite the agent guide with bilingual examples'},
     url: 'https://github.com/missionhub-oss/mfcp/issues/356',
     status: 'completed',
     level: 2,
@@ -173,13 +189,15 @@ export const sampleTasks: TaskItem[] = [
     state: 'closed',
     stateReason: 'completed',
     summary: '重写 Agent 指南，补上中英双语示例和可复制的调用片段。',
-    bodyHtml: '<h3>Project / 实践项目</h3><p>Humanize</p><p>把 Agent 指南改成双语示例，并补齐每个示例的运行结果。</p>',
+    bodyHtml: '<h3>问题背景</h3><p>把 Agent 指南改成双语示例，并补齐每个示例的运行结果。</p>',
+    bodyHtmlEn: '<h3>Background</h3><p>Give the agent guide bilingual examples and show what each of them prints.</p>',
   },
   {
     ...baseTask,
     number: 342,
-    title: '[Task] Yocto: translate the layer creation tutorial',
-    displayTitle: 'Yocto: translate the layer creation tutorial',
+    title: '[Task] Yocto：翻译层创建教程',
+    displayTitle: 'Yocto：翻译层创建教程',
+    titleI18n: {zh: 'Yocto：翻译层创建教程', en: 'Yocto: translate the layer creation tutorial'},
     url: 'https://github.com/missionhub-oss/mfcp/issues/342',
     status: 'completed',
     level: 1,
@@ -199,13 +217,15 @@ export const sampleTasks: TaskItem[] = [
     state: 'closed',
     stateReason: 'completed',
     summary: '把 Yocto 层创建教程翻译成中文，并校对命令输出。',
-    bodyHtml: '<h3>Project / 实践项目</h3><p>Yocto Project</p><p>翻译层创建教程，保持命令、路径和输出和英文版一致。</p>',
+    bodyHtml: '<h3>问题背景</h3><p>翻译层创建教程，保持命令、路径和输出和英文版一致。</p>',
+    bodyHtmlEn: '<h3>Background</h3><p>Translate the layer creation tutorial and keep commands, paths and output identical to the English version.</p>',
   },
   {
     ...baseTask,
     number: 301,
-    title: '[Task] QEMU: retire the old tracing probe',
-    displayTitle: 'QEMU: retire the old tracing probe',
+    title: '[Task] QEMU：移除旧的跟踪探针',
+    displayTitle: 'QEMU：移除旧的跟踪探针',
+    titleI18n: {zh: 'QEMU：移除旧的跟踪探针', en: 'QEMU: retire the old tracing probe'},
     url: 'https://github.com/missionhub-oss/mfcp/issues/301',
     status: 'closed',
     level: 1,
@@ -222,13 +242,14 @@ export const sampleTasks: TaskItem[] = [
     state: 'closed',
     stateReason: 'not_planned',
     summary: '移除已经被新跟踪器取代的旧调试探针。',
-    bodyHtml: '<h3>Project / 实践项目</h3><p>QEMU</p><p>删除旧调试探针和对应文档，确认新的跟踪器覆盖同样的事件。</p>',
+    bodyHtml: '<h3>问题背景</h3><p>删除旧调试探针和对应文档，确认新的跟踪器覆盖同样的事件。</p>',
+    bodyHtmlEn: '<h3>Background</h3><p>Remove the old probe and its documentation once the new tracer covers the same events.</p>',
   },
 ];
 
 export const sampleSearchTasks: SearchTask[] = sampleTasks.map(task => ({
   ...task,
-  _searchText: `${task.number} ${task.displayTitle} ${task.summary}`.toLowerCase(),   // prebuilt text for page search
+  _searchText: `${task.number} ${task.titleI18n.zh} ${task.titleI18n.en}`.toLowerCase(),   // prebuilt text for page search
 }));
 
 // --- Facets, stats and snapshots the tasks page needs ---
@@ -243,15 +264,6 @@ export const sampleProjects: ProjectFacet[] = [
 
 export const sampleFacetProjectName = (id: string) =>
   sampleProjects.find(project => project.id === id)?.name ?? id;   // project name lookup shared by cards and facets
-
-export const sampleTagFacets: TagFacet[] = [
-  {id: 'docs', label: {zh: '文档与译文', en: 'Docs & i18n'}, count: 2},
-  {id: 'npu-accel', label: {zh: '加速与仿真', en: 'NPU & Accel'}, count: 2},
-  {id: 'board-soc', label: {zh: '板级与 SoC', en: 'Board & SoC'}, count: 1},
-  {id: 'driver', label: {zh: '驱动与外设', en: 'Drivers'}, count: 1},
-  {id: 'testing', label: {zh: '测试与验证', en: 'Testing & CI'}, count: 1},
-  {id: 'web-remote', label: {zh: '界面与远程', en: 'Web & Remote'}, count: 1},
-];
 
 export const sampleTaskGroups: TaskGroupItem[] = [
   {
@@ -276,7 +288,12 @@ export const sampleTaskGroups: TaskGroupItem[] = [
     updatedAt: '2026-11-28T10:00:00Z',
     closedAt: null,
     summary: '分阶段推进 llm-on-zephyr 在 RK3588 真机上的板级支持与性能优化。',
+    summaryI18n: {
+      zh: '分阶段推进 llm-on-zephyr 在 RK3588 真机上的板级支持与性能优化。',
+      en: 'Bring llm-on-zephyr to real RK3588 boards in stages: board support first, then performance.',
+    },
     bodyHtml: '<h3>背景与专题总目标</h3><p>串联 RK3588 硬件支持与推理算子性能优化两个阶段。</p>',
+    bodyHtmlEn: '<h3>Background and milestone goal</h3><p>Connect two stages: RK3588 hardware support and faster inference operators.</p>',
     taskNumbers: [406, 410],
     levelRange: [3, 3],
     stats: {total: 2, ready: 0, blocked: 1, claimed: 1, completed: 0, closed: 0},
@@ -292,6 +309,10 @@ export const sampleTaskGroups: TaskGroupItem[] = [
     shortLabelI18n: {zh: '华科 RTOS SIG · RK3568', en: 'HUST RTOS SIG · RK3568'},
     category: 'partner',
     host: '华中科技大学开放原子开源俱乐部 RTOS SIG 主办 · MissionHub 开源社区协办',
+    hostI18n: {
+      zh: '华中科技大学开放原子开源俱乐部 RTOS SIG 主办 · MissionHub 开源社区协办',
+      en: 'Hosted by the HUST OpenAtom Open Source Club RTOS SIG · Co-organized by the MissionHub community',
+    },
     url: 'https://github.com/missionhub-oss/mfcp/issues/501',
     state: 'open',
     year: 2026,
@@ -305,6 +326,11 @@ export const sampleTaskGroups: TaskGroupItem[] = [
     updatedAt: '2026-12-16T08:00:00Z',
     closedAt: null,
     summary: '面向华中科技大学同学开放，依托 RK3568 开发板完成 Zephyr 上游基础底座与外设驱动贡献。',
+    summaryI18n: {
+      zh: '面向华中科技大学同学开放，依托 RK3568 开发板完成 Zephyr 上游基础底座与外设驱动贡献。',
+      en: 'Open to HUST students: contribute RK3568 platform support and peripheral drivers to upstream Zephyr.',
+    },
+    bodyHtmlEn: '<h3>About the program</h3><p>Hosted by the HUST RTOS SIG with MFCP, moving RK3568 support in upstream Zephyr forward in stages.</p>',
     bodyHtml: '<h3>活动说明</h3><p>由华中科技大学开放原子开源俱乐部 RTOS SIG 主办、MFCP 协办，按阶段推进 Zephyr RK3568 上游支持。</p>',
     taskNumbers: [406, 410],
     levelRange: [1, 3],
@@ -326,7 +352,7 @@ export const sampleFilters: TaskFilterState = {
   view: 'auto',
   q: '',
   page: 1,
-};   // default filters: all tasks, newest task number first
+};   // no conditions: all tasks, newest task number first
 
 export const sampleTasksPayload: TasksPayload = {
   builtAt: '2026-12-03T14:30:00Z',                                   // snapshot time, shown in the page header sync bar
@@ -336,7 +362,14 @@ export const sampleTasksPayload: TasksPayload = {
     years: [2026, 2025],
     levels: [1, 2, 3, 4],
     projects: sampleProjects,
-    tags: sampleTagFacets.map(({id, label, count}) => ({id, label, count})),
+    tags: [
+      tag('docs', '文档与译文', 'Docs & i18n'),
+      tag('npu-accel', '加速与仿真', 'NPU & Accel'),
+      tag('board-soc', '板级与 SoC', 'Board & SoC'),
+      tag('driver', '驱动与外设', 'Drivers'),
+      tag('testing', '测试与验证', 'Testing & CI'),
+      tag('web-remote', '界面与远程', 'Web & Remote'),
+    ],
   },
   groups: sampleTaskGroups,
   items: sampleTasks,

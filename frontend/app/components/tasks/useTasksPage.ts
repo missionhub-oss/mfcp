@@ -4,13 +4,20 @@
 /*
 Task page state: initial snapshot, filters (including project -> group -> task hierarchy & ready-only),
 URL query and hash (#task-N / #group-N), sorting, grouped/flat views, pagination and counts.
+
+Default view: tasks available to claim in the current program year. "/tasks/" always means that view, so it moves to
+the next year by itself; as soon as any condition is set, the URL states status and year explicitly, and a link that
+names a condition without them (e.g. ?group=469) covers every status and every year.
 */
 
 import {computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch} from 'vue';
+import type {FilterBarItem} from 'endfield-ui';
 import type {Localized, Participant, TaskGroupItem, TaskItem, TaskTag} from '~~/shared/types';
 import {needsReview, TASK_TOPIC_TAGS} from '@mfcp/shared/task-issue.mjs';
+import {programYearAt} from '@mfcp/shared/time.mjs';
 import {myTasks, useAccount} from '~/composables/useAccount';
 import {profileUrl} from '~/utils/github';
+import {taskCopy} from './tasks-copy';
 
 export interface TasksPayload {
   builtAt: string;
@@ -69,12 +76,6 @@ export interface GroupedTaskSection {
   tasks: SearchTask[];
 }
 
-export interface TagFacet {
-  id: string;
-  label: Localized;
-  count: number;
-}
-
 export interface MyTaskCounts {
   claimed: number;
   completed: number;
@@ -82,9 +83,25 @@ export interface MyTaskCounts {
   review: number;
 }
 
+export interface StatusCounts {
+  all: number;
+  available: number;
+  claimed: number;
+  review: number;
+  completed: number;
+}
+
 const PAGE_SIZE = 18;
 
-function stripTags(html: string) {
+const DEFAULT_STATUS = 'available';
+const STATUSES = ['all', 'available', 'claimed', 'completed', 'needs-review'];
+const CONDITION_KEYS = ['status', 'project', 'group', 'ready', 'level', 'tag', 'label', 'year', 'mine', 'q'];
+const VIEW_KEYS = ['view', 'sort', 'page'];
+
+/** Marks the history entry added when a detail opens, so closing it can go back instead of adding another entry. */
+const DETAIL_ENTRY = 'mfcpTaskDetail';
+
+function stripTags(html: string | null) {
   return String(html ?? '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
@@ -101,9 +118,8 @@ function hydrateSearchIndex(items: TaskItem[], projectMap: Map<string, string>):
     _searchText: [
       `#${item.number}`,
       String(item.number),
-      item.title,
-      item.displayTitle,
-      item.summary,
+      item.titleI18n.zh,
+      item.titleI18n.en,
       item.groupNumber ? `#${item.groupNumber} ${item.groupNumber}` : '',
       item.groupTitle ?? '',
       item.groupTitleI18n?.zh ?? '',
@@ -118,12 +134,13 @@ function hydrateSearchIndex(items: TaskItem[], projectMap: Map<string, string>):
       item.level !== null ? `l${item.level}` : '',
       item.year ? String(item.year) : '',
       stripTags(item.bodyHtml),
+      stripTags(item.bodyHtmlEn),
     ].join(' ').toLowerCase(),
   }));
 }
 
 export function useTasksPage(payload: TasksPayload) {
-  const {locale} = useI18n();
+  const {t, locale, localized} = useI18n();
   const route = useRoute();
   const router = useRouter();
   const {session} = useAccount();
@@ -144,21 +161,28 @@ export function useTasksPage(payload: TasksPayload) {
     }
   }
 
-  const filters = reactive<TaskFilterState>({
-    status: 'all',
-    project: 'all',
-    group: 'all',
-    level: 'all',
-    tag: 'all',
-    label: '',
-    year: 'all',
-    sort: 'newest',
-    mine: 'all',
-    readyOnly: false,
-    view: 'auto',
-    q: '',
-    page: 1,
-  });
+  const programYear = useProgramYear(() => payload.builtAt);
+  const currentYear = computed(() => programYear.value ?? programYearAt(payload.builtAt));
+
+  function defaultFilters(): TaskFilterState {
+    return {
+      status: DEFAULT_STATUS,
+      project: 'all',
+      group: 'all',
+      level: 'all',
+      tag: 'all',
+      label: '',
+      year: String(currentYear.value),
+      sort: 'newest',
+      mine: 'all',
+      readyOnly: false,
+      view: 'auto',
+      q: '',
+      page: 1,
+    };
+  }
+
+  const filters = reactive<TaskFilterState>(defaultFilters());
 
   // --- Account ---
 
@@ -191,24 +215,16 @@ export function useTasksPage(payload: TasksPayload) {
     return profileUrl(login, Boolean(accountProfile.value));
   });
 
-  // --- Stats and filter options ---
-
-  const stats = computed(() => {
-    const list = tasks.value;
-    return {
-      total: list.length,
-      available: list.filter(task => task.status === 'available').length,
-      claimed: list.filter(task => task.status === 'claimed').length,
-      completed: list.filter(task => task.status === 'completed').length,
-    };
-  });
+  // --- Filter options ---
 
   const hasBlockedTasks = computed(() => tasks.value.some(task => Boolean(task.isBlocked)));
   const hasGroups = computed(() => groups.value.length > 0);
 
-  const years = computed(() => [...new Set(
-    tasks.value.map(task => task.year).filter((year): year is number => year !== null),
-  )].sort((a, b) => b - a));
+  // The current year stays selectable even before its first task is published.
+  const years = computed(() => [...new Set([
+    currentYear.value,
+    ...tasks.value.map(task => task.year).filter((year): year is number => year !== null),
+  ])].sort((a, b) => b - a));
 
   const searchTokens = computed(() => {
     const query = filters.q.trim().toLowerCase();
@@ -220,7 +236,7 @@ export function useTasksPage(payload: TasksPayload) {
     return filters.status === 'all' || task.status === filters.status;
   }
 
-  function matchesFilters(task: SearchTask, tokens: string[], omit?: 'status' | 'project' | 'group' | 'tag') {
+  function matchesFilters(task: SearchTask, tokens: string[], omit?: 'status' | 'project' | 'group') {
     if (omit !== 'status' && !matchesStatus(task)) return false;
     if (omit !== 'project' && filters.project !== 'all' && !task.projects.includes(filters.project)) return false;
     if (omit !== 'group' && filters.group !== 'all') {
@@ -232,7 +248,7 @@ export function useTasksPage(payload: TasksPayload) {
     }
     if (filters.readyOnly && !(task.status === 'available' && !task.isBlocked)) return false;
     if (filters.level !== 'all' && String(task.level ?? '') !== filters.level) return false;
-    if (omit !== 'tag' && filters.tag !== 'all' && !(task.tags ?? []).includes(filters.tag)) return false;
+    if (filters.tag !== 'all' && !(task.tags ?? []).includes(filters.tag)) return false;
     if (filters.label && !(task.labels ?? []).some(label => label.toLowerCase() === filters.label)) return false;
     if (filters.year !== 'all' && String(task.year ?? '') !== filters.year) return false;
     if (filters.mine !== 'all' && signedIn.value) {
@@ -286,35 +302,14 @@ export function useTasksPage(payload: TasksPayload) {
           count: list.length,
           ready: list.filter(task => task.status === 'available' && !task.isBlocked).length,
         };
-      });
+      })
+      .filter(facet => facet.count > 0 || String(facet.number) === filters.group);
   });
 
   const standaloneCount = computed(() => {
     if (!groups.value.length) return 0;
     const tokens = searchTokens.value;
     return tasks.value.filter(task => !task.groupNumber && matchesFilters(task, tokens, 'group')).length;
-  });
-
-  const tagFacets = computed<TagFacet[]>(() => {
-    const tokens = searchTokens.value;
-    const scoped = tasks.value.filter(task => matchesFilters(task, tokens, 'tag'));
-    const map = new Map<string, TagFacet>();
-    for (const task of scoped) {
-      for (const tag of task.tagDetails ?? []) {
-        if (!map.has(tag.id)) map.set(tag.id, {id: tag.id, label: tag.label, count: 0});
-        map.get(tag.id)!.count += 1;
-      }
-    }
-    const facets = [...map.values()].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id, 'en'));
-    if (filters.tag !== 'all' && !facets.some(facet => facet.id === filters.tag)) {
-      const known = topicTagMap.get(filters.tag);
-      facets.push({
-        id: filters.tag,
-        label: known ? known.label : {zh: filters.tag, en: filters.tag},
-        count: 0,
-      });
-    }
-    return facets;
   });
 
   // --- Filter, sort, view mode, pagination ---
@@ -324,7 +319,7 @@ export function useTasksPage(payload: TasksPayload) {
     return tasks.value.filter(task => matchesFilters(task, tokens, 'status'));
   });
 
-  const statusCounts = computed(() => {
+  const statusCounts = computed<StatusCounts>(() => {
     const list = scopedForStatus.value;
     return {
       all: list.length,
@@ -394,10 +389,55 @@ export function useTasksPage(payload: TasksPayload) {
 
   const activeProject = computed(() => projects.value.find(project => project.id === filters.project) ?? null);
 
-  const hasFilters = computed(() => filters.status !== 'all' || filters.project !== 'all'
-    || filters.group !== 'all' || filters.readyOnly
-    || filters.level !== 'all' || filters.tag !== 'all' || Boolean(filters.label)
-    || filters.year !== 'all' || filters.mine !== 'all' || Boolean(filters.q.trim()));
+  // --- Active conditions, shown as removable chips ---
+
+  const MINE_LABELS: Record<string, () => string> = {
+    claimed: () => t('tasks.mine.claimed'),
+    completed: () => t('tasks.mine.completed'),
+    mentored: () => t('tasks.mine.mentored'),
+    review: () => localized(taskCopy.myReviews),
+  };
+
+  function groupLabel(value: string) {
+    if (value === 'standalone') return localized(taskCopy.standaloneGroup);
+    const group = groups.value.find(item => String(item.number) === value);
+    if (!group) return `#${value}`;
+    return localized(group.shortLabelI18n ?? group.titleI18n) || group.displayTitle;
+  }
+
+  // Status, search text and the current year already have a visible control, so they get no chip.
+  const activeItems = computed<FilterBarItem[]>(() => {
+    const items: FilterBarItem[] = [];
+    if (filters.year !== 'all' && filters.year !== String(currentYear.value)) {
+      items.push({key: 'year', group: localized(taskCopy.filterYear), label: filters.year});
+    }
+    if (filters.project !== 'all') {
+      items.push({key: 'project', group: localized(taskCopy.filterProject), label: projectName(filters.project)});
+    }
+    if (filters.group !== 'all') {
+      items.push({key: 'group', group: localized(taskCopy.filterGroup), label: groupLabel(filters.group)});
+    }
+    if (filters.level !== 'all') {
+      items.push({key: 'level', group: localized(taskCopy.filterLevel), label: `L${filters.level}`});
+    }
+    if (filters.tag !== 'all') {
+      items.push({key: 'tag', group: t('tasks.filter.tag'), label: localized(topicTagMap.get(filters.tag)?.label) || filters.tag});
+    }
+    if (filters.label) items.push({key: 'label', group: 'GitHub', label: filters.label});
+    if (filters.readyOnly) items.push({key: 'ready', label: localized(taskCopy.readyOnly)});
+    if (filters.mine !== 'all') items.push({key: 'mine', label: MINE_LABELS[filters.mine]?.() ?? filters.mine});
+    return items;
+  });
+
+  function removeItem(key: string) {
+    const defaults = defaultFilters();
+    if (key === 'ready') filters.readyOnly = false;
+    else if (key === 'mine') selectMine('all');
+    else if (key === 'year' || key === 'project' || key === 'group' || key === 'level' || key === 'tag' || key === 'label') {
+      filters[key] = defaults[key];
+    }
+    filters.page = 1;
+  }
 
   const paginationStatus = computed(() => locale.value === 'en'
     ? `Page ${currentPage.value} of ${pageCount.value}`
@@ -410,12 +450,12 @@ export function useTasksPage(payload: TasksPayload) {
   // --- Filter actions ---
 
   function selectStatus(status: string) {
-    filters.status = status !== 'all' && filters.status === status ? 'all' : status;
+    filters.status = status;
     filters.page = 1;
   }
 
   function selectProject(project: string) {
-    filters.project = project !== 'all' && filters.project === project ? 'all' : project;
+    filters.project = project;
     if (filters.group !== 'all' && filters.group !== 'standalone') {
       const selectedGroup = groups.value.find(g => String(g.number) === filters.group);
       if (selectedGroup && filters.project !== 'all' && !selectedGroup.projects.includes(filters.project)) {
@@ -426,12 +466,13 @@ export function useTasksPage(payload: TasksPayload) {
   }
 
   function selectGroup(group: string) {
-    filters.group = group !== 'all' && filters.group === group ? 'all' : group;
+    filters.group = group;
     filters.page = 1;
   }
 
-  function toggleReadyOnly() {
-    filters.readyOnly = !filters.readyOnly;
+  function setReadyOnly(value: boolean) {
+    filters.readyOnly = value;
+    if (value) filters.status = 'available';   // only available tasks can be ready to claim
     filters.page = 1;
   }
 
@@ -441,27 +482,29 @@ export function useTasksPage(payload: TasksPayload) {
   }
 
   function selectLevel(level: string) {
-    filters.level = level !== 'all' && filters.level === level ? 'all' : level;
+    filters.level = level;
     filters.page = 1;
   }
 
-  function selectTag(tag: string) {
-    filters.tag = tag !== 'all' && filters.tag === tag ? 'all' : tag;
-    if (tag === 'all') filters.label = '';
-    filters.page = 1;
-  }
-
-  function clearLabel() {
-    filters.label = '';
-    filters.page = 1;
-  }
-
-  function selectMine(mine: string) {
-    if (mine === 'review') {
-      filters.status = 'all';
-      filters.readyOnly = false;
+  /** L1 tasks open to newcomers; selecting it again clears the level. */
+  function toggleBeginner() {
+    if (filters.level === '1') {
+      selectLevel('all');
+      return;
     }
-    filters.mine = mine !== 'all' && filters.mine === mine ? 'all' : mine;
+    filters.status = 'available';
+    selectLevel('1');
+  }
+
+  /** My tasks span every status and year, matching the counts on the buttons; leaving them restores the default view. */
+  function selectMine(mine: string) {
+    const next = filters.mine === mine ? 'all' : mine;
+    if (next === filters.mine) return;
+    const defaults = defaultFilters();
+    filters.status = next === 'all' ? defaults.status : 'all';
+    filters.year = next === 'all' ? defaults.year : 'all';
+    if (next !== 'all') filters.readyOnly = false;
+    filters.mine = next;
     filters.page = 1;
   }
 
@@ -480,63 +523,29 @@ export function useTasksPage(payload: TasksPayload) {
     filters.page = 1;
   }
 
-  function resetAllFilters() {
-    filters.status = 'all';
-    filters.project = 'all';
-    filters.group = 'all';
-    filters.level = 'all';
-    filters.tag = 'all';
-    filters.label = '';
-    filters.year = 'all';
-    filters.mine = 'all';
-    filters.readyOnly = false;
-    filters.q = '';
-    filters.page = 1;
+  /** Clears every condition; the selected status tab, sorting and view stay as they are. */
+  function resetFilters() {
+    const {status, sort, view} = filters;
+    Object.assign(filters, defaultFilters(), {status, sort, view});
   }
 
-  function changePage(delta: number) {
+  /** Way out of an empty result: every task, whatever its status or year. */
+  function showAllTasks() {
+    resetFilters();
+    filters.status = 'all';
+    filters.year = 'all';
+  }
+
+  async function changePage(delta: number) {
     filters.page = Math.max(1, Math.min(currentPage.value + delta, pageCount.value));
     if (!import.meta.client) return;
-    const title = document.getElementById('tasks-title');
-    title?.scrollIntoView({block: 'start'});
-    title?.focus({preventScroll: true});
+    await nextTick();
+    const board = document.getElementById('tasks-board');
+    board?.scrollIntoView({block: 'start'});
+    board?.focus({preventScroll: true});
   }
 
-  function toggleTagPill(id: string) {
-    filters.tag = filters.tag === id ? 'all' : id;
-    filters.page = 1;
-    if (import.meta.client) {
-      nextTick(() => {
-        const target = document.querySelector<HTMLElement>(`#tag-filter-group [data-tag="${CSS.escape(filters.tag)}"]`);
-        target?.focus({preventScroll: true});
-      });
-    }
-  }
-
-  function toggleProjectPill(id: string) {
-    filters.project = filters.project === id ? 'all' : id;
-    filters.page = 1;
-    if (import.meta.client) {
-      nextTick(() => {
-        const target = document.querySelector<HTMLElement>(`#project-filter-group [data-project="${CSS.escape(filters.project)}"]`);
-        target?.focus({preventScroll: true});
-      });
-    }
-  }
-
-  function toggleGroupPill(groupNumber: number) {
-    const key = String(groupNumber);
-    filters.group = filters.group === key ? 'all' : key;
-    filters.page = 1;
-    if (import.meta.client) {
-      nextTick(() => {
-        const target = document.querySelector<HTMLElement>(`#group-filter-group [data-group="${CSS.escape(filters.group)}"]`);
-        target?.focus({preventScroll: true});
-      });
-    }
-  }
-
-  // --- Detail dialogs (#task-N and #group-N) ---
+  // --- Detail drawers (#task-N and #group-N) ---
 
   const activeDetailNumber = ref<number | null>(null);
   const activeGroupNumber = ref<number | null>(null);
@@ -557,47 +566,59 @@ export function useTasksPage(payload: TasksPayload) {
       .filter((task): task is SearchTask => Boolean(task));
   });
 
-  function replaceHash(hash: string) {
-    if (!import.meta.client) return;
+  function detailOpen() {
+    return activeDetailNumber.value !== null || activeGroupNumber.value !== null;
+  }
+
+  /** Opening from the list adds one history entry, so the browser's Back closes the detail; moving between details reuses it. */
+  function showDetailHash(hash: string, wasOpen: boolean) {
+    if (!import.meta.client || location.hash === hash) return;
+    const url = `${location.pathname}${location.search}${hash}`;
     try {
-      history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
+      if (wasOpen) history.replaceState(history.state, '', url);
+      else history.pushState({...history.state, [DETAIL_ENTRY]: true}, '', url);
     } catch {}
   }
 
   function openTaskDetail(number: number) {
     if (!tasks.value.some(task => task.number === number)) return;
+    const wasOpen = detailOpen();
     activeGroupNumber.value = null;
     activeDetailNumber.value = number;
-    replaceHash(`#task-${number}`);
-  }
-
-  function closeTaskDetail() {
-    activeDetailNumber.value = null;
-    if (import.meta.client && location.hash.startsWith('#task-')) replaceHash('');
+    showDetailHash(`#task-${number}`, wasOpen);
   }
 
   function openGroupDetail(number: number) {
     if (!groups.value.some(group => group.number === number)) return;
+    const wasOpen = detailOpen();
     activeDetailNumber.value = null;
     activeGroupNumber.value = number;
-    replaceHash(`#group-${number}`);
+    showDetailHash(`#group-${number}`, wasOpen);
   }
 
-  function closeGroupDetail() {
+  function closeDetail() {
+    if (!detailOpen()) return;
+    activeDetailNumber.value = null;
     activeGroupNumber.value = null;
-    if (import.meta.client && location.hash.startsWith('#group-')) replaceHash('');
-  }
-
-  function checkHashDeepLink(hash = '') {
-    if (!import.meta.client) return;
-    const target = hash || location.hash;
-    const taskMatch = /^#task-(\d+)$/.exec(target);
-    if (taskMatch) {
-      openTaskDetail(Number(taskMatch[1]));
+    if (!import.meta.client || !/^#(?:task|group)-/.test(location.hash)) return;
+    if (history.state?.[DETAIL_ENTRY]) {
+      history.back();
       return;
     }
-    const groupMatch = /^#group-(\d+)$/.exec(target);
-    if (groupMatch) openGroupDetail(Number(groupMatch[1]));
+    try {
+      history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+    } catch {}
+  }
+
+  /** Makes the open detail follow the address bar: deep links, in-page links and Back / Forward. */
+  function followHash(hash: string) {
+    const match = /^#(task|group)-(\d+)$/.exec(hash);
+    if (match?.[1] === 'task') openTaskDetail(Number(match[2]));
+    else if (match) openGroupDetail(Number(match[2]));
+    else {
+      activeDetailNumber.value = null;
+      activeGroupNumber.value = null;
+    }
   }
 
   // --- Address bar query params ---
@@ -613,25 +634,15 @@ export function useTasksPage(payload: TasksPayload) {
     return params;
   }
 
-  function readFiltersFromUrl(params = new URLSearchParams(), reset = false) {
+  function readFiltersFromUrl(params = new URLSearchParams()) {
     if (!import.meta.client) return;
-    if (reset) {
+    Object.assign(filters, defaultFilters());
+    if (CONDITION_KEYS.some(key => params.get(key)?.trim())) {
       filters.status = 'all';
-      filters.project = 'all';
-      filters.group = 'all';
-      filters.level = 'all';
-      filters.tag = 'all';
-      filters.label = '';
       filters.year = 'all';
-      filters.sort = 'newest';
-      filters.mine = 'all';
-      filters.readyOnly = false;
-      filters.view = 'auto';
-      filters.q = '';
-      filters.page = 1;
     }
     const status = params.get('status')?.trim().toLowerCase();
-    if (status && ['all', 'available', 'claimed', 'completed', 'needs-review'].includes(status)) filters.status = status;
+    if (status && STATUSES.includes(status)) filters.status = status;
     const project = params.get('project')?.trim().toLowerCase();
     if (project && (project === 'all' || projectIds.includes(project))) filters.project = project;
     const group = params.get('group')?.trim().toLowerCase();
@@ -656,15 +667,25 @@ export function useTasksPage(payload: TasksPayload) {
     if (mine && signedIn.value && ['all', 'claimed', 'completed', 'mentored', 'review'].includes(mine)) filters.mine = mine;
     const q = params.get('q');
     if (q) filters.q = q;
+    const page = Number(params.get('page'));
+    if (Number.isInteger(page) && page > 1) filters.page = page;
+  }
+
+  function isDefaultScope() {
+    const defaults = defaultFilters();
+    return !filters.q.trim() && !filters.readyOnly
+      && (['status', 'year', 'project', 'group', 'level', 'tag', 'label', 'mine'] as const)
+        .every(key => filters[key] === defaults[key]);
   }
 
   function syncUrlFromFilters() {
     if (!import.meta.client) return;
     const params = new URLSearchParams(location.search);
-    for (const key of ['status', 'project', 'group', 'ready', 'view', 'level', 'tag', 'label', 'year', 'sort', 'mine', 'q', 'page']) {
-      params.delete(key);
+    for (const key of [...CONDITION_KEYS, ...VIEW_KEYS]) params.delete(key);
+    if (!isDefaultScope()) {
+      params.set('status', filters.status);
+      params.set('year', filters.year);
     }
-    if (filters.status !== 'all') params.set('status', filters.status);
     if (filters.project !== 'all') params.set('project', filters.project);
     if (filters.group !== 'all') params.set('group', filters.group);
     if (filters.readyOnly) params.set('ready', '1');
@@ -672,10 +693,10 @@ export function useTasksPage(payload: TasksPayload) {
     if (filters.level !== 'all') params.set('level', filters.level);
     if (filters.tag !== 'all') params.set('tag', filters.tag);
     if (filters.label) params.set('label', filters.label);
-    if (filters.year !== 'all') params.set('year', filters.year);
     if (filters.sort !== 'newest') params.set('sort', filters.sort);
     if (filters.mine !== 'all') params.set('mine', filters.mine);
     if (filters.q.trim()) params.set('q', filters.q.trim());
+    if (currentPage.value > 1) params.set('page', String(currentPage.value));
     const qs = params.toString();
     try {
       history.replaceState(history.state, '', `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`);
@@ -697,20 +718,15 @@ export function useTasksPage(payload: TasksPayload) {
       }
     }
     filters.page = Math.min(filters.page, pageCount.value);
-    if (activeDetailNumber.value !== null && !tasks.value.some(task => task.number === activeDetailNumber.value)) {
-      closeTaskDetail();
-    }
-    if (activeGroupNumber.value !== null && !groups.value.some(group => group.number === activeGroupNumber.value)) {
-      closeGroupDetail();
-    }
+    if (detailOpen() && !activeTask.value && !activeGroup.value) closeDetail();
   }
 
   watch(years, list => {
-    if (filters.year !== 'all' && !list.map(String).includes(filters.year)) filters.year = 'all';
+    if (filters.year !== 'all' && !list.map(String).includes(filters.year)) filters.year = String(currentYear.value);
   });
 
   watch(signedIn, value => {
-    if (!value && filters.mine !== 'all') filters.mine = 'all';
+    if (!value) selectMine('all');
   });
 
   watch(filters, () => {
@@ -719,44 +735,33 @@ export function useTasksPage(payload: TasksPayload) {
 
   watch(() => route.query, query => {
     if (!urlReady || !import.meta.client) return;
-    readFiltersFromUrl(queryToParams(query), true);
+    readFiltersFromUrl(queryToParams(query));
   }, {deep: true});
 
   watch(() => route.hash, hash => {
-    if (!urlReady || !import.meta.client) return;
-    if (hash.startsWith('#task-') || hash.startsWith('#group-')) checkHashDeepLink(hash);
+    if (urlReady && import.meta.client && hash) followHash(hash);
   });
 
   function handleHashChange() {
-    if (location.hash.startsWith('#task-') || location.hash.startsWith('#group-')) checkHashDeepLink();
+    followHash(location.hash);
   }
 
   onMounted(async () => {
     await router.isReady();
     readFiltersFromUrl(queryToParams(route.query));
-    filters.page = Math.max(1, filters.page);
     await nextTick();
     urlReady = true;
     syncUrlFromFilters();
-    checkHashDeepLink(route.hash);
+    followHash(route.hash || location.hash);
     window.addEventListener('hashchange', handleHashChange);
   });
 
   onNuxtReady(() => {
     if (urlReady) syncUrlFromFilters();
   });
-  const stopAfterEach = import.meta.client
-    ? router.afterEach(to => {
-      if (to.query.page === undefined) return;
-      const query = {...to.query};
-      delete query.page;
-      void router.replace({path: to.path, query, hash: to.hash});
-    })
-    : null;
 
   onBeforeUnmount(() => {
     if (import.meta.client) window.removeEventListener('hashchange', handleHashChange);
-    stopAfterEach?.();
   });
 
   return {
@@ -764,16 +769,13 @@ export function useTasksPage(payload: TasksPayload) {
     groups,
     filters,
     levels,
-    stats,
     hasGroups,
     hasBlockedTasks,
     statusCounts,
     years,
     projects,
-    projectCounts,
     groupFacets,
     standaloneCount,
-    tagFacets,
     myTaskCounts,
     profileHref,
     filteredTasks,
@@ -783,7 +785,7 @@ export function useTasksPage(payload: TasksPayload) {
     pageCount,
     currentPage,
     activeProject,
-    hasFilters,
+    activeItems,
     paginationStatus,
     activeTask,
     activeGroup,
@@ -795,24 +797,21 @@ export function useTasksPage(payload: TasksPayload) {
     selectStatus,
     selectProject,
     selectGroup,
-    toggleReadyOnly,
+    setReadyOnly,
     setView,
     selectLevel,
-    selectTag,
-    clearLabel,
+    toggleBeginner,
     selectMine,
     setSearch,
     setYear,
     setSort,
-    resetAllFilters,
+    removeItem,
+    resetFilters,
+    showAllTasks,
     changePage,
-    toggleTagPill,
-    toggleProjectPill,
-    toggleGroupPill,
     openTaskDetail,
-    closeTaskDetail,
     openGroupDetail,
-    closeGroupDetail,
+    closeDetail,
     knownUsers,
     replaceTasks,
   };

@@ -202,21 +202,39 @@ Review status is independent of assignment and does not change claim counts.
 
 The highlighted Task Plaza call-to-action at the right end of the header
 navigation opens the independent `tasks/` page in a new browser tab and
-displays the count of currently available tasks. `scripts/lib/tasks.mjs`
+displays the count of tasks available in the visitor's current program year,
+the same number the page opens with. `scripts/lib/tasks.mjs`
 classifies every native `Task` issue from the GitHub Issues API into
 `available` (open with no assignees), `claimed` (open with assignees),
 `completed` (closed as completed) or `closed`, resolves difficulty level,
 program year, project tracks (from `project/*` labels with a fallback to
-the `Project / 实践项目` section) and mentors, and renders sanitized
+the `mfcp:task` comment) and mentors, and renders sanitized
 issue Markdown into `site-dist/tasks/index.html` and
 `site-dist/tasks/tasks-data.json`.
 
-Visitors can filter tasks by status, difficulty level (`L1`–`L4`), topic/label tag, year,
-project track, keyword search and sort order, open the full synced issue
-content in a detail dialog (with `#task-<number>` deep links), or click
-live sync to fetch the latest GitHub Issues state directly in the browser.
-Filtering by a project displays a contextual banner linking to that project's
-standalone learning roadmap under `projects/<id>/`.
+Issues show Chinese on GitHub and keep their English title, headings and text
+in HTML comments. The language switch changes the title, headings and body of
+every task and group; an issue without English comments shows its Chinese text
+in both languages. The comment format is described in
+[Issue body format](issue-format.md), and `scripts/lib/issue-body.mjs` reads it.
+
+`/tasks/` opens on the tasks still available to claim in the current program
+year, taken from the visitor's date in Beijing time, so it moves to the next
+year by itself. Status tabs carry the counts; the filter bar below them narrows
+by keyword, project, group, difficulty level (`L1`–`L4`) and year, sets the sort
+order, and lists active conditions as removable chips. A link that names any
+condition without `status` or `year`, such as `?project=zephyr`, covers every
+status and every year. Conditions and the page number stay in the URL.
+
+Selecting a card opens the full synced issue in a side drawer with a
+`#task-<number>` deep link; the browser's Back button closes it. Selecting a
+project adds a link to its contribution guide under `projects/<id>/`.
+
+MissionHub-chan stands in the lower right corner and shows a random short tip
+for the current page: once shortly after it opens, now and then afterwards, and
+whenever she is tapped. The tips live in
+`frontend/app/components/mascot/mascot-tips.ts`, grouped by page, each with a
+Chinese and an English sentence.
 
 The header actions place language switching, the GitHub account control
 powered by `site/account.mjs`, and at the far top-right a GitHub

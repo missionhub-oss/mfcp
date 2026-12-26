@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /*
-TaskDetail component demo: shows the task detail with the endfield Dialog open, and the closed state when no task is selected.
+TaskDetail component demo: shows the task detail with the endfield Drawer open, and the closed state when no task is selected.
 New variant example:
   {id: 'closed-task', label: {zh: 'ZH label', en: 'Closed task'}, props: {activeTask: sampleTasks[5], projectName}}
 */
@@ -23,8 +23,8 @@ export const demo: Demo = {
   component: TaskDetail,
   group: 'tasks',
   summary: {
-    zh: '任务详情弹窗：徽章、认领人、导师、作者、时间、正文和 GitHub 入口；由深链接或卡片按钮打开。',
-    en: 'Task detail dialog: badges, assignee, mentor, author, dates, body and GitHub link. Opened by a deep link or card button.',
+    zh: '任务详情抽屉：先看前置任务、申领人和导师，再看正文，最后是作者与时间；底部是 GitHub 入口。由深链接或任务卡片打开。',
+    en: 'Task detail drawer: prerequisites, assignee and mentor first, then the body, then author and dates, with the GitHub link in the footer. Opened by a deep link or a task card.',
   },
   frame: 'mfcp-container',
   variants: [
@@ -33,8 +33,8 @@ export const demo: Demo = {
       label: {zh: '可申领任务', en: 'Available task'},
       props: openTask(0),
       note: {
-        zh: '弹窗用 endfield Dialog 打开，按 Esc、点关闭按钮或遮罩收起后再选其他组件。',
-        en: 'The dialog uses endfield Dialog. Press Esc, the close button or the backdrop before switching to another component.',
+        zh: '按 Esc、点关闭按钮或遮罩收起抽屉后再选其他组件。',
+        en: 'Press Esc, the close button or the backdrop before switching to another component.',
       },
     },
     {
@@ -47,8 +47,8 @@ export const demo: Demo = {
       label: {zh: '未选中任务', en: 'No task selected'},
       props: {activeTask: null, projectName: sampleFacetProjectName},
       note: {
-        zh: 'activeTask 为空时不显示弹窗；真实页面在关闭详情后回到这个状态。',
-        en: 'With no active task the dialog stays closed; the real page returns to this state after closing a detail.',
+        zh: 'activeTask 为空时不显示抽屉；真实页面在关闭详情后回到这个状态。',
+        en: 'With no active task the drawer stays closed; the real page returns to this state after closing a detail.',
       },
     },
   ],

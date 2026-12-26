@@ -8,11 +8,14 @@ in lib/mascot/missionhub-room-pet.mjs.
 Usage: <DojoMascotPet /> (mounted inside DojoStage.vue's overlay slot)
 -->
 <template>
-  <div ref="hostRef" class="dojo-pet-host" :class="{'is-contained': contained}" />
+  <div ref="hostRef" class="dojo-pet-host" :class="{'is-contained': contained}">
+    <MascotBubble v-if="anchor" :anchor="anchor" :auto="!contained" />
+  </div>
 </template>
 
 <script setup lang="ts">
-import {onBeforeUnmount, onMounted, ref, watch} from 'vue';
+import {onBeforeUnmount, onMounted, ref, shallowRef, watch} from 'vue';
+import MascotBubble from '~/components/mascot/MascotBubble.vue';
 import {createMissionHubRoomPet, type MissionHubRoomPetController} from '~/lib/mascot/missionhub-room-pet';
 
 const props = withDefaults(defineProps<{contained?: boolean}>(), {contained: false});
@@ -20,6 +23,7 @@ const props = withDefaults(defineProps<{contained?: boolean}>(), {contained: fal
 const {t, locale} = useI18n();
 const asset = useAsset();
 const hostRef = ref<HTMLDivElement | null>(null);
+const anchor = shallowRef<HTMLElement | null>(null);
 let pet: MissionHubRoomPetController | null = null;
 
 onMounted(() => {
@@ -40,6 +44,7 @@ onMounted(() => {
     contained: props.contained,
     ariaLabel: t('pet.aria'),
   });
+  anchor.value = pet.element.querySelector<HTMLElement>('.mh-room-pet__mover');
 });
 
 watch(locale, () => pet?.setAriaLabel(t('pet.aria')));

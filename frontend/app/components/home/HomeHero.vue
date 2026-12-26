@@ -578,7 +578,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* --- Narrow screens: single column, kinetic art clipped cleanly below copy --- */
+/* --- Narrow screens: single column, kinetic art below the copy with all four letters inside the page --- */
 @media (max-width: 960px) {
   .home-hero {
     min-height: auto;
@@ -595,9 +595,12 @@ onBeforeUnmount(() => {
   }
 
   .forge-art {
-    overflow: clip;
     max-width: 27rem;
     height: clamp(310px, 76vw, 390px);
+  }
+
+  .forge-art__type {
+    font-size: 41cqi;
   }
 }
 
@@ -611,8 +614,16 @@ onBeforeUnmount(() => {
     text-wrap: balance;
   }
 
-  .home-hero__description {
-    font-size: var(--ef-text-base);
+  .home-hero__actions {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .home-hero__actions .home-hero__btn-primary,
+  .home-hero__actions .home-hero__btn-secondary {
+    min-width: 0;
+    flex: 1 1 0;
+    padding-inline: 1rem;
   }
 
   .forge-art {

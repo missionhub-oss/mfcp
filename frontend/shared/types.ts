@@ -80,6 +80,7 @@ export interface TaskTag {
 export interface TaskDependencyRef {
   number: number;
   title: string;
+  titleI18n: Localized;
   status: 'available' | 'claimed' | 'completed' | 'closed';
 }
 
@@ -92,9 +93,10 @@ export interface TaskGroupItem {
   category?: 'track' | 'partner';
   badge?: string | null;
   host?: string | null;
+  hostI18n?: Localized | null;
   audience?: string | null;
   hardware?: string | null;
-  communityLinks?: Array<{label: string; href: string}>;
+  communityLinks?: Array<{label: string; labelEn?: string; href: string}>;
   url: string;
   state: 'open' | 'closed';
   year: number | null;
@@ -108,7 +110,9 @@ export interface TaskGroupItem {
   updatedAt: string | null;
   closedAt: string | null;
   summary: string;
+  summaryI18n: Localized;
   bodyHtml: string;
+  bodyHtmlEn: string | null;   // null when the issue has no English version
   taskNumbers: number[];
   levelRange: [number, number] | null;
   stats: {
@@ -126,6 +130,7 @@ export interface TaskItem {
   number: number;
   title: string;
   displayTitle: string;   // title with the "[task]" prefix stripped
+  titleI18n: Localized;   // Chinese issue title plus the English one from the mfcp:task comment
   url: string;
   state: string;
   stateReason: string | null;
@@ -148,6 +153,7 @@ export interface TaskItem {
   summary: string;
   objectives: string[];
   bodyHtml: string;
+  bodyHtmlEn: string | null;   // null when the issue has no English version
   groupNumber?: number | null;
   groupTitle?: string | null;
   groupTitleI18n?: Localized | null;
@@ -342,6 +348,7 @@ export interface SiteData {
   blogs: BlogPost[];
   roadmaps: Roadmap[];
   projectTaskStats: Record<string, {total: number; available: number; claimed: number; completed: number}>;
+  availableByYear: Record<string, number>;   // claimable tasks per program year
   program: Program;
 }
 
@@ -357,6 +364,7 @@ export interface SiteMeta {
   rulesUrl: string;
   stats: Program['stats'];
   taskStats: TaskCatalog['stats'];
+  availableByYear: SiteData['availableByYear'];
   repository: Program['repository'];
   taskCount: number;
 }

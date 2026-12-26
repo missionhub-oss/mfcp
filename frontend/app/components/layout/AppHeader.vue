@@ -4,8 +4,8 @@ SPDX-License-Identifier: MIT
 
 Site header: endfield-ui's TopBar carries the brand, desktop navigation and tool area; narrow screens fold the sections into NavMenu.
 Usage:
-  <AppHeader :task-count="site?.taskStats.available ?? 0" />
-The task count comes from the layout; live changes stay in useTaskCount's shared state.
+  <AppHeader :task-count="92" />
+The layout passes the claimable tasks of the current program year, the same number the task board opens with.
 -->
 <template>
   <TopBar surface="frosted">
@@ -135,7 +135,7 @@ import ThemeSwitch from '~/components/layout/ThemeSwitch.vue';
 const props = defineProps<{taskCount?: number}>();   // claimable task count from the layout; no badge when the error page has no data
 const {t, locale} = useI18n();
 const {dialogOpen} = useAccount();
-const count = useTaskCount();   // shared number kept in sync with the task board
+const count = useTaskCount();
 const menuOpen = ref(false);
 // Lock background scroll while the full-screen menu is open; the account dialog locks it too, so do not unlock from here
 watch(menuOpen, open => {
@@ -143,9 +143,9 @@ watch(menuOpen, open => {
   if (open) document.body.style.overflow = 'hidden';
   else if (!dialogOpen.value) document.body.style.overflow = '';
 });
-// Layout data can arrive a beat late on client navigation; fill it only when empty and never overwrite the live value
+// Layout data can arrive a beat late on client navigation, and the number changes when the program year does
 watch(() => props.taskCount, value => {
-  if (value != null && count.value === null) count.value = value;
+  if (value != null) count.value = value;
 }, {immediate: true});
 const route = useRoute();
 const portalUrl = 'https://missionhub-oss.github.io/website/';   // the community portal is still a separate site

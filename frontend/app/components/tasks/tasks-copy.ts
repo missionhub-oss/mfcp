@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /*
-Task plaza local copy: short bilingual labels for the page shell, filters, task groups, dependencies and dialogs.
+Task plaza local copy: short bilingual labels for the page shell, filters, task groups, dependencies and detail drawers.
 Existing tasks.* entries still come from useI18n's t(); they are not duplicated here.
 */
 
@@ -11,24 +11,33 @@ import type {Localized} from '~~/shared/types';
 export const taskCopy = {
   needsReview: {zh: '待评审', en: 'Needs review'},
   myReviews: {zh: '待我评审', en: 'Awaiting my review'},
-  statGroup: {zh: '按任务状态筛选', en: 'Filter tasks by status'},
-  statSelect: {zh: '筛选', en: 'Filter'},
-  filtersTitle: {zh: '筛选条件', en: 'Filters'},
+  beginner: {zh: '适合新手 L1', en: 'Beginner L1'},
   filtersAria: {zh: '任务筛选条件', en: 'Task filters'},
-  boardTitle: {zh: '任务清单', en: 'Task index'},
+  filters: {zh: '筛选', en: 'Filters'},
+  filterProject: {zh: '项目', en: 'Project'},
+  filterGroup: {zh: '专题', en: 'Group'},
+  filterLevel: {zh: '难度', en: 'Level'},
+  filterYear: {zh: '年份', en: 'Year'},
+  filterSort: {zh: '排序', en: 'Sort'},
+  any: {zh: '全部', en: 'All'},
+  more: {zh: '更多', en: 'More'},
+  showResults: {zh: '查看结果', en: 'Show results'},
+  clearAll: {zh: '清除全部', en: 'Clear all'},
+  remove: {zh: '移除', en: 'Remove'},
+  closeFilters: {zh: '关闭筛选', en: 'Close filters'},
   emptyTitle: {zh: '没有匹配的任务', en: 'No matching tasks'},
+  showAll: {zh: '查看全部任务', en: 'Show all tasks'},
   jumpLabel: {zh: '跳到第几页', en: 'Go to page'},
   recordTitle: {zh: '任务信息', en: 'Task record'},
+  discussion: {zh: '讨论', en: 'Comments'},
   groupLabel: {zh: '专题分组', en: 'Group'},
   groupPartnerBadge: {zh: '联合培养', en: 'JOINT PROGRAM'},
   groupPartnerChip: {zh: '合作', en: 'Partner'},
   groupHostLabel: {zh: '主办 / 协作方', en: 'Host & partners'},
   groupTotal: {zh: '总任务', en: 'Total'},
-  allGroups: {zh: '全部专题', en: 'All groups'},
   standaloneGroup: {zh: '独立任务', en: 'Standalone tasks'},
   readyOnly: {zh: '仅看已解锁可认领', en: 'Ready to claim'},
-  viewGroups: {zh: '按专题分组', en: 'Grouped'},
-  viewFlat: {zh: '平铺任务', en: 'Flat list'},
+  viewGroups: {zh: '按专题分组显示', en: 'Show by group'},
   groupDetail: {zh: '专题说明', en: 'Group brief'},
   groupProgress: {zh: '进度', en: 'Progress'},
   groupReady: {zh: '可认领', en: 'Ready'},
@@ -38,7 +47,6 @@ export const taskCopy = {
   blockedByLabel: {zh: '前置任务', en: 'Blocked by'},
   blockingLabel: {zh: '后续解锁', en: 'Unlocks'},
   blockedBadge: {zh: '待前置', en: 'Waiting on'},
-  unlocksBadge: {zh: '解锁后续', en: 'Unlocks'},
   blockedHint: {
     zh: '该任务存在尚未完成的前置任务，建议先推进前置任务，或在 Issue 评论区与导师确认接口约定后再开始。',
     en: 'This task has prerequisite tasks that are not completed yet. Finish prerequisites first or confirm interfaces with the mentor in the issue thread.',

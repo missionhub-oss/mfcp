@@ -12,10 +12,10 @@ On the /profile/ landing page while signed out it only asks the page sign-in car
     :id="triggerId"
     class="account-entry"
     :class="{'is-signed-in': isSignedIn}"
-    :variant="isSignedIn ? 'control' : 'action'"
+    variant="control"
     size="md"
     :aria-current="isProfilePage ? 'page' : undefined"
-    :aria-label="isSignedIn ? t('account.profileAria') : t('account.signInAria')"
+    :aria-label="isSignedIn ? t('account.profileAria') : `${progressLabel} · ${t('account.signInAria')}`"
     :aria-haspopup="!isSignedIn && !isProfileLanding ? 'dialog' : undefined"
     @click="handleClick"
   >
@@ -32,10 +32,7 @@ On the /profile/ landing page while signed out it only asks the page sign-in car
       </Tag>
       <Tag v-else variant="muted" size="sm">NEW</Tag>
     </template>
-    <template v-else>
-      <Lock :size="14" aria-hidden="true" />
-      <span>{{ t('account.signIn') }}</span>
-    </template>
+    <span v-else>{{ progressLabel }}</span>
   </Button>
 </template>
 
@@ -44,10 +41,12 @@ On the /profile/ landing page while signed out it only asks the page sign-in car
  * Sign-in state is read only from useAccount's session; the click target follows the old logic:
  * signed in goes to the profile page (or back to the top when already there); signed out focuses the sign-in card on /profile/ and opens the Dialog elsewhere.
  */
-import {Avatar, Button, Lock, Tag} from 'endfield-ui';
+import {Avatar, Button, Tag} from 'endfield-ui';
 import {profileUrl} from '~/utils/github';
 
-const {t} = useI18n();
+const {t, localized} = useI18n();
+// Entering a GitHub username only looks up public progress, so the button names what the visitor gets
+const progressLabel = computed(() => localized({zh: '我的进度', en: 'My progress'}));
 const {session, isSignedIn, openDialog, requestProfileSignInFocus} = useAccount();
 const route = useRoute();
 const props = withDefaults(defineProps<{triggerId?: string}>(), {triggerId: 'account-trigger'});
@@ -84,18 +83,16 @@ const handleClick = async () => {
   box-shadow: none;
 }
 
-.account-entry.is-signed-in {
+.ef-button.account-entry {
   border: 1px solid var(--ef-line-strong);
   border-radius: 2px;
   background: var(--ef-surface);
   color: var(--ef-ink);
-  box-shadow: none;
 }
 
-.account-entry.is-signed-in:hover {
+.ef-button.account-entry:hover {
   border-color: var(--ef-action);
   background: var(--ef-surface-muted);
-  box-shadow: none;
 }
 
 /* Only the signed-in label is narrowed; the avatar and level Tag survive down to 390px */

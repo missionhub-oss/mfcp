@@ -24,8 +24,8 @@ Usage: <HomeStats />
         <span class="home-stats__arrow" aria-hidden="true"><ArrowCorner :size="14" /></span>
       </NuxtLink>
 
-      <!-- All tasks -->
-      <NuxtLink class="home-stats__item" to="/tasks/" target="_blank" rel="noopener noreferrer">
+      <!-- All tasks: the plain /tasks/ page starts from the available ones -->
+      <NuxtLink class="home-stats__item" to="/tasks/?status=all" target="_blank" rel="noopener noreferrer">
         <Stat :label="t('stats.tasks')">
           <template #value><RollingNumber :value="stats?.tasks ?? 0" /></template>
         </Stat>

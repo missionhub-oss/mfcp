@@ -33,8 +33,8 @@ from the MFCP tasks snapshot, with live KPIs, program cards, dedicated TaskGroup
               </NuxtLink>
             </h2>
 
-            <p v-if="group.host" class="activity-card__host">{{ group.host }}</p>
-            <p v-else-if="group.summary" class="activity-card__summary">{{ group.summary }}</p>
+            <p v-if="group.host" class="activity-card__host">{{ localized(group.hostI18n) }}</p>
+            <p v-else-if="group.summary" class="activity-card__summary">{{ localized(group.summaryI18n) }}</p>
           </div>
 
           <div class="activity-card__footer">
