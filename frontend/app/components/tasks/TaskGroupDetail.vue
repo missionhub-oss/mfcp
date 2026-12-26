@@ -88,7 +88,7 @@ Usage:
 
       <template v-else>
         <div class="group-detail__badges">
-          <Tag variant="accent">GROUP</Tag>
+          <Tag variant="accent">{{ activeGroup.badge ? `${activeGroup.badge} GROUP` : 'GROUP' }}</Tag>
           <Tag variant="outline" numeric>#{{ activeGroup.number }}</Tag>
           <Tag v-if="levelRangeLabel" variant="outline" numeric>{{ levelRangeLabel }}</Tag>
           <Tag v-if="activeGroup.year" variant="muted" numeric>{{ activeGroup.year }}</Tag>

@@ -115,6 +115,7 @@ Usage:
               @selected-change="emit('selectGroup', String(group.number))"
             >
               <span v-if="group.category === 'partner'" class="task-filter-row__partner">{{ localized(taskCopy.groupPartnerChip) }}</span>
+              <span v-else-if="group.badge" class="task-filter-row__badge" aria-hidden="true">{{ group.badge }}</span>
               {{ group.shortLabelI18n ? localized(group.shortLabelI18n) : (group.titleI18n ? localized(group.titleI18n) : group.title) }}
               <span class="task-filter-row__count">{{ group.count }}</span>
             </FilterChip>
@@ -364,7 +365,8 @@ function onSortChange(value: string | string[] | null) {
   color: var(--ef-ink-secondary);
 }
 
-.task-filter-row__partner {
+.task-filter-row__partner,
+.task-filter-row__badge {
   display: inline-block;
   margin-right: 0.375rem;
   padding: 0 0.3125rem;

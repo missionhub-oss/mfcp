@@ -45,7 +45,7 @@ Usage:
           :data-quick-group="task.groupNumber"
           :title="`#${task.groupNumber} ${task.groupTitleI18n ? localized(task.groupTitleI18n) : task.groupTitle}`"
           :selected="groupFilter === String(task.groupNumber)"
-        >{{ task.groupShortLabelI18n ? localized(task.groupShortLabelI18n) : (task.groupTitleI18n ? localized(task.groupTitleI18n) : task.groupTitle) }}</FilterChip>
+        ><span v-if="task.groupBadge" aria-hidden="true">{{ task.groupBadge }} </span>{{ task.groupShortLabelI18n ? localized(task.groupShortLabelI18n) : (task.groupTitleI18n ? localized(task.groupTitleI18n) : task.groupTitle) }}</FilterChip>
         <FilterChip
           v-for="project in task.projects"
           :key="project"

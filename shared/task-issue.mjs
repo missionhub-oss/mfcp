@@ -310,6 +310,7 @@ const GROUP_META_SCALAR_KEYS = new Set([
   'short_zh',
   'short_en',
   'category',
+  'badge',
   'host',
   'audience',
   'hardware',
@@ -333,6 +334,7 @@ export function parseGroupMetaComment(body) {
     short_zh: null,
     short_en: null,
     category: null,
+    badge: null,
     host: null,
     audience: null,
     hardware: null,
@@ -576,6 +578,7 @@ export function parseGroupIssue(issue, {
   const shortLabelI18n = (meta.short_zh || meta.short_en)
     ? {zh: meta.short_zh || titleI18n.zh, en: meta.short_en || titleI18n.en}
     : extractGroupShortLabel(body, titleI18n);
+  const badge = meta.badge || null;
   const host = meta.host || extractGroupHost(body) || null;
   const audience = meta.audience || null;
   const hardware = meta.hardware || null;
@@ -588,6 +591,7 @@ export function parseGroupIssue(issue, {
     titleI18n,
     shortLabelI18n,
     category,
+    badge,
     host,
     audience,
     hardware,

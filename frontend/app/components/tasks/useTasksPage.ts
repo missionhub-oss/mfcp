@@ -56,6 +56,7 @@ export interface GroupFacet {
   titleI18n?: Localized;
   shortLabelI18n?: Localized;
   category?: 'track' | 'partner';
+  badge?: string | null;
   host?: string | null;
   projects: string[];
   state: 'open' | 'closed';
@@ -278,6 +279,7 @@ export function useTasksPage(payload: TasksPayload) {
           titleI18n: group.titleI18n,
           shortLabelI18n: group.shortLabelI18n,
           category: group.category ?? 'track',
+          badge: group.badge ?? null,
           host: group.host ?? null,
           projects: group.projects,
           state: group.state,

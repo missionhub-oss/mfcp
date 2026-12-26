@@ -90,6 +90,7 @@ export interface TaskGroupItem {
   titleI18n?: Localized;
   shortLabelI18n?: Localized;
   category?: 'track' | 'partner';
+  badge?: string | null;
   host?: string | null;
   audience?: string | null;
   hardware?: string | null;
@@ -152,6 +153,7 @@ export interface TaskItem {
   groupTitleI18n?: Localized | null;
   groupShortLabelI18n?: Localized | null;
   groupCategory?: 'track' | 'partner' | null;
+  groupBadge?: string | null;
   groupOrder?: number | null;
   blockedBy?: TaskDependencyRef[];
   blocking?: TaskDependencyRef[];
