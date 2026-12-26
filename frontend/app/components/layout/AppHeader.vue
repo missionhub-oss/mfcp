@@ -151,10 +151,10 @@ const route = useRoute();
 const portalUrl = 'https://missionhub-oss.github.io/website/';   // the community portal is still a separate site
 
 const sections = [
-  {path: 'leaderboard', label: 'nav.ranking'},
   {path: 'activities', label: 'nav.activities'},
   {path: 'jobs', label: 'nav.jobs'},
   {path: 'blogs', label: 'nav.blogs'},
+  {path: 'leaderboard', label: 'nav.ranking'},
 ] as const;
 
 // Strip trailing slashes before comparing so a section index and its detail pages both count as current

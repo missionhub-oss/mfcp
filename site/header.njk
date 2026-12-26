@@ -5,9 +5,9 @@
     <a class="brand" href="{{ homePath }}#top" aria-label="{{ copy['nav.home'].zh }}" data-i18n-aria-label="nav.home"><span class="brand-icon">M<span>F</span></span><span>Mission <span class="brand-second">Forge</span></span></a>
     <button class="menu-toggle js-only" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="{{ copy['nav.menu'].zh }}" data-i18n-aria-label="nav.menu"><span></span><span></span></button>
     <nav id="main-nav" aria-label="{{ copy['nav.label'].zh }}" data-i18n-aria-label="nav.label">
-      <a href="{{ homePath }}leaderboard/"{% if isLeaderboard %} aria-current="page"{% endif %}>{{ t('nav.ranking') }}</a>
       <a href="{{ homePath }}jobs/"{% if isJobs %} aria-current="page"{% endif %}>{{ t('nav.jobs') }}</a>
       <a href="{{ homePath }}blogs/"{% if isBlogs %} aria-current="page"{% endif %}>{{ t('nav.blogs') }}</a>
+      <a href="{{ homePath }}leaderboard/"{% if isLeaderboard %} aria-current="page"{% endif %}>{{ t('nav.ranking') }}</a>
       <a href="https://missionhub-oss.github.io/website/">{{ t('nav.portal') }}</a>
       <a class="nav-tasks-cta" href="{{ homePath }}tasks/"{% if isTasks %} aria-current="page"{% endif %}><span class="nav-tasks-dot" aria-hidden="true"></span><span>{{ t('nav.tasks') }}</span><span class="nav-tasks-count" aria-hidden="true">{{ program.taskCatalog.stats.available }}</span></a>
     </nav>

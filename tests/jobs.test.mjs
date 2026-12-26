@@ -10,7 +10,7 @@ import {imageSize} from 'image-size';
 import {buildPages} from '../scripts/build-pages.mjs';
 import {loadJobs} from '../scripts/lib/jobs.mjs';
 
-test('jobs navigation is placed between Hall of Fame and News and builds standalone pages', async () => {
+test('jobs navigation is placed before Blogs and Hall of Fame and builds standalone pages', async () => {
   await mkdir('.mfcp-runtime', {recursive: true});
   const output = await mkdtemp('.mfcp-runtime/jobs-real-');
   try {
@@ -23,13 +23,13 @@ test('jobs navigation is placed between Hall of Fame and News and builds standal
       rel: home(element).attr('rel'),
     })).get();
 
-    assert.equal(navItems[0].href, 'leaderboard/');
-    assert.equal(navItems[0].text, '开源道场');
-    assert.equal(navItems[1].href, 'jobs/');
-    assert.equal(navItems[1].text, '招聘');
-    assert.equal(navItems[1].target, undefined);
-    assert.equal(navItems[1].rel, undefined);
-    assert.equal(navItems[2].href, 'blogs/');
+    assert.equal(navItems[0].href, 'jobs/');
+    assert.equal(navItems[0].text, '招聘');
+    assert.equal(navItems[0].target, undefined);
+    assert.equal(navItems[0].rel, undefined);
+    assert.equal(navItems[1].href, 'blogs/');
+    assert.equal(navItems[2].href, 'leaderboard/');
+    assert.equal(navItems[2].text, '开源道场');
     assert.equal(home('#main-nav a[target]').length, 0);
 
     const sourceNames = (await readdir('jobs'))
