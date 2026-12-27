@@ -249,6 +249,27 @@ await test('task conditions are removable and stay in the URL', async () => {
   assert.equal(new URL(page.url()).searchParams.get('status'), 'completed', 'removing a condition keeps the status tab');
 });
 
+await test('task spotlight lets visitors pick projects and active groups directly', async () => {
+  const {page} = await openPage({path: '/tasks/'});
+  await page.locator('#tasks-project-shelf [data-project-chip="zephyr"]').waitFor();
+  await page.locator('#tasks-project-shelf [data-project-chip="zephyr"]').click();
+  await wait(page, () => new URL(location.href).searchParams.get('project') === 'zephyr');
+  assert.equal(await page.locator('#tasks-project-banner-link').count(), 1, 'selecting a project shows its roadmap shortcut');
+
+  // Clear project filter by clicking the active chip again, then open an active group card
+  await page.locator('#tasks-project-shelf [data-project-chip="zephyr"]').click();
+  await wait(page, () => !new URL(location.href).searchParams.has('project'));
+
+  const firstGroup = tasks.groups.find(group => group.state === 'open' && group.stats.total > 0);
+  if (firstGroup) {
+    await page.locator(`[data-group-card="${firstGroup.number}"] .spotlight-card__select`).click();
+    await wait(page, num => new URL(location.href).searchParams.get('group') === String(num), firstGroup.number);
+    assert.ok(Number(await page.locator('#tasks-visible-count').innerText()) > 0, 'picking an active group always shows its tasks');
+    await page.locator(`[data-group-brief="${firstGroup.number}"]`).click();
+    await wait(page, num => location.hash === `#group-${num}`, firstGroup.number);
+  }
+});
+
 // --- Issue language: titles, headings and text come from the matching version, original text without a translation ---
 await test('task details follow the interface language', async () => {
   const task = tasks.items.find(item => item.bodyHtmlEn) ?? openTask;
