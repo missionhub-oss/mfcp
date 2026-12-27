@@ -17,7 +17,7 @@ Usage:
           id="tasks-project-banner-link"
           class="task-spotlight__roadmap"
           :to="`/projects/${selectedProject.id}/`"
-        >{{ selectedProject.name }} · {{ t('tasks.roadmapBanner.cta') }}</NuxtLink>
+        >{{ selectedProject.name }} · {{ t('tasks.roadmapBanner.cta') }} →</NuxtLink>
       </div>
 
       <div class="task-spotlight__chips" role="group" :aria-label="localized(taskCopy.spotlightProjects)">

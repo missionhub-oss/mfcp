@@ -287,7 +287,7 @@ await test('task details follow the interface language', async () => {
   }
 });
 
-// --- Mascot: speaks by herself, and a tap brings another tip ---
+// --- Mascot: speaks by herself, a tap brings another tip, and guide tips expose a clickable /projects/ link ---
 await test('the mascot gives short tips and another one on tap', async () => {
   const {page} = await openPage({path: '/tasks/'});
   const bubble = page.locator('.mascot-bubble');
@@ -298,6 +298,17 @@ await test('the mascot gives short tips and another one on tap', async () => {
     const tips = [...document.querySelectorAll('.mascot-bubble')].map(node => node.textContent.trim());
     return tips.length > 0 && !tips.includes(text);
   }, first.trim());
+
+  // Cycle through page tips until a contribution guide link appears, then verify clicking it navigates to /projects/
+  for (let i = 0; i < 12; i++) {
+    if (await page.locator('.mascot-bubble__link[href$="/projects/"]').count() > 0) break;
+    await page.locator('.mh-pet-body').first().dispatchEvent('click');
+    await page.waitForTimeout(80);
+  }
+  const guideLink = page.locator('.mascot-bubble__link[href$="/projects/"]').first();
+  await guideLink.waitFor({timeout: 3000});
+  await guideLink.click();
+  await page.waitForURL(`${base}/projects/`, {waitUntil: 'domcontentloaded', timeout: 8000});
 });
 
 // --- Task deep link, page param and Back ---
@@ -328,9 +339,9 @@ await test('task plaza links to contribution guides and project breadcrumb navig
   const {page} = await openPage({path: '/tasks/'});
   await wait(page, () => document.querySelector('#tasks-guide-overview-link') !== null);
   assert.equal(await page.locator('#tasks-sync-status').count(), 0);
-  assert.ok(await page.locator('#tasks-guide-entry [data-guide-project]').count() >= siteData.roadmaps.length);
+  assert.ok(await page.locator('#tasks-project-shelf [data-project-chip]').count() > siteData.roadmaps.length);
 
-  // Navigate to the overall Open Source Contribution Guide from Task Plaza
+  // Navigate to the overall Open Source Contribution Guide from the prominent hero CTA
   await page.locator('#tasks-guide-overview-link').click();
   await page.waitForURL(`${base}/projects/`, {waitUntil: 'domcontentloaded', timeout: 8000});
   await wait(page, () => document.querySelector('.projects-grid .project-card') !== null);
