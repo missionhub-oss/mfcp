@@ -1,11 +1,10 @@
 <!--
-Task filters: one FilterBar with search, project, group, level and year, the rarely used switches under "More", and sorting.
-Rendered by Tasks.vue; filter state lives in useTasksPage and this component only emits each selection back to the parent.
+Task filters: compact FilterBar with search, level, year, rarely used switches under "More", and sorting.
+Project and Group selection live above in TaskSpotlight; active conditions remain removable here.
 Usage:
-  <TaskFilters :filters="filters" :items="activeItems" :years="years" :projects="projects" :levels="levels"
-    :filtered-count="filteredTasks.length" :active-project="activeProject"
-    @search="setSearch" @select-project="selectProject" @select-level="selectLevel" @year="setYear"
-    @sort="setSort" @remove="removeItem" @clear="resetFilters" />
+  <TaskFilters :filters="filters" :items="activeItems" :years="years" :levels="levels"
+    :filtered-count="filteredTasks.length" @search="setSearch" @select-level="selectLevel"
+    @year="setYear" @sort="setSort" @remove="removeItem" @clear="resetFilters" />
 -->
 <template>
   <FilterBar
@@ -37,23 +36,6 @@ Usage:
       </Input>
     </template>
 
-    <Select
-      id="task-project-filter"
-      variant="outline"
-      :inline-label="localized(taskCopy.filterProject)"
-      :items="projectOptions"
-      :model-value="filters.project"
-      @update:model-value="emit('selectProject', single($event, 'all'))"
-    />
-    <Select
-      v-if="groupOptions.length > 1"
-      id="task-group-filter"
-      variant="outline"
-      :inline-label="localized(taskCopy.filterGroup)"
-      :items="groupOptions"
-      :model-value="filters.group"
-      @update:model-value="emit('selectGroup', single($event, 'all'))"
-    />
     <Select
       id="task-level-filter"
       variant="outline"
@@ -104,12 +86,6 @@ Usage:
           <strong id="tasks-visible-count">{{ filteredCount }}</strong>
           {{ t('tasks.filter.unit') }}
         </span>
-        <NuxtLink
-          v-if="activeProject"
-          id="tasks-project-banner-link"
-          class="task-filters__guide"
-          :to="`/projects/${activeProject.id}/`"
-        >{{ activeProject.name }} · {{ t('tasks.roadmapBanner.cta') }}</NuxtLink>
       </span>
     </template>
   </FilterBar>
@@ -118,28 +94,22 @@ Usage:
 <script setup lang="ts">
 import {computed} from 'vue';
 import {Crosshair, FilterBar, Input, Select, Switch, type FilterBarItem, type SelectOption} from 'endfield-ui';
-import type {GroupFacet, ProjectFacet, TaskFilterState} from './useTasksPage';
+import type {TaskFilterState} from './useTasksPage';
 import {taskCopy} from './tasks-copy';
 
 const props = defineProps<{
   filters: TaskFilterState;
   items: FilterBarItem[];
   years: number[];
-  projects: ProjectFacet[];
   levels: number[];
-  groupFacets?: GroupFacet[];
-  standaloneCount?: number;
   hasGroups?: boolean;
   hasBlockedTasks?: boolean;
   effectiveView?: 'groups' | 'flat';
   filteredCount: number;
-  activeProject: ProjectFacet | null;
 }>();
 
 const emit = defineEmits<{
   search: [value: string];
-  selectProject: [id: string];
-  selectGroup: [id: string];
   selectLevel: [level: string];
   year: [value: string];
   sort: [value: string];
@@ -154,23 +124,6 @@ const {t, localized} = useI18n();
 const hasMore = computed(() => props.hasGroups || props.hasBlockedTasks || props.filters.readyOnly);
 
 const anyOption = computed<SelectOption>(() => ({value: 'all', label: localized(taskCopy.any)}));
-
-const projectOptions = computed<SelectOption[]>(() => [
-  anyOption.value,
-  ...props.projects.map(project => ({value: project.id, label: `${project.name} (${project.count})`})),
-]);
-
-const groupOptions = computed<SelectOption[]>(() => [
-  anyOption.value,
-  ...(props.groupFacets ?? []).map(group => {
-    const name = localized(group.shortLabelI18n ?? group.titleI18n) || group.title;
-    const prefix = group.category === 'partner' ? localized(taskCopy.groupPartnerChip) : group.badge;
-    return {value: String(group.number), label: `${prefix ? `${prefix} ` : ''}${name} (${group.count})`};
-  }),
-  ...(props.standaloneCount || props.filters.group === 'standalone'
-    ? [{value: 'standalone', label: `${localized(taskCopy.standaloneGroup)} (${props.standaloneCount ?? 0})`}]
-    : []),
-]);
 
 const levelOptions = computed<SelectOption[]>(() => [
   anyOption.value,
@@ -212,17 +165,6 @@ function single(value: string | string[] | null, fallback: string) {
     font-family: var(--ef-font-tech);
     font-variant-numeric: tabular-nums;
     color: var(--ef-ink);
-  }
-}
-
-.task-filters__guide {
-  color: var(--ef-accent-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-
-  &:focus-visible {
-    outline: 2px solid var(--ef-focus);
-    outline-offset: 2px;
   }
 }
 </style>

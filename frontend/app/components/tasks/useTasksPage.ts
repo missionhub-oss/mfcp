@@ -68,7 +68,10 @@ export interface GroupFacet {
   projects: string[];
   state: 'open' | 'closed';
   count: number;
+  total: number;
   ready: number;
+  claimed: number;
+  completed: number;
 }
 
 export interface GroupedTaskSection {
@@ -259,9 +262,15 @@ export function useTasksPage(payload: TasksPayload) {
     return true;
   }
 
-  const projectCounts = computed(() => {
+  const scopedForProject = computed(() => {
     const tokens = searchTokens.value;
-    const scoped = tasks.value.filter(task => matchesFilters(task, tokens, 'project'));
+    return tasks.value.filter(task => matchesFilters(task, tokens, 'project'));
+  });
+
+  const totalProjectCount = computed(() => scopedForProject.value.length);
+
+  const projectCounts = computed(() => {
+    const scoped = scopedForProject.value;
     const counts: Record<string, number> = {};
     for (const id of projectIds) {
       counts[id] = scoped.filter(task => task.projects.includes(id)).length;
@@ -286,7 +295,8 @@ export function useTasksPage(payload: TasksPayload) {
     }
 
     return groups.value
-      .filter(group => filters.project === 'all' || group.projects.includes(filters.project) || String(group.number) === filters.group)
+      .filter(group => (group.state === 'open' || String(group.number) === filters.group)
+        && (filters.project === 'all' || group.projects.includes(filters.project) || String(group.number) === filters.group))
       .map(group => {
         const list = matchingByGroup.get(group.number) ?? [];
         return {
@@ -300,10 +310,13 @@ export function useTasksPage(payload: TasksPayload) {
           projects: group.projects,
           state: group.state,
           count: list.length,
-          ready: list.filter(task => task.status === 'available' && !task.isBlocked).length,
+          total: group.stats.total,
+          ready: group.stats.ready,
+          claimed: group.stats.claimed,
+          completed: group.stats.completed,
         };
       })
-      .filter(facet => facet.count > 0 || String(facet.number) === filters.group);
+      .filter(facet => facet.total > 0 || facet.count > 0 || String(facet.number) === filters.group);
   });
 
   const standaloneCount = computed(() => {
@@ -467,6 +480,22 @@ export function useTasksPage(payload: TasksPayload) {
 
   function selectGroup(group: string) {
     filters.group = group;
+    if (group !== 'all' && group !== 'standalone') {
+      const groupTasks = tasks.value.filter(task => String(task.groupNumber ?? '') === group);
+      if (groupTasks.length) {
+        // Widen year/status automatically when a spotlight group lives in another year (e.g. 2027) or has no unclaimed tasks left.
+        if (filters.year !== 'all' && !groupTasks.some(task => String(task.year ?? '') === filters.year)) {
+          filters.year = 'all';
+        }
+        const yearScoped = filters.year === 'all'
+          ? groupTasks
+          : groupTasks.filter(task => String(task.year ?? '') === filters.year);
+        if (filters.status !== 'all' && !yearScoped.some(matchesStatus)) {
+          filters.status = 'all';
+          filters.readyOnly = false;
+        }
+      }
+    }
     filters.page = 1;
   }
 
@@ -774,6 +803,7 @@ export function useTasksPage(payload: TasksPayload) {
     statusCounts,
     years,
     projects,
+    totalProjectCount,
     groupFacets,
     standaloneCount,
     myTaskCounts,

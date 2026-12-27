@@ -220,11 +220,14 @@ in both languages. The comment format is described in
 
 `/tasks/` opens on the tasks still available to claim in the current program
 year, taken from the visitor's date in Beijing time, so it moves to the next
-year by itself. Status tabs carry the counts; the filter bar below them narrows
-by keyword, project, group, difficulty level (`L1`–`L4`) and year, sets the sort
-order, and lists active conditions as removable chips. A link that names any
-condition without `status` or `year`, such as `?project=zephyr`, covers every
-status and every year. Conditions and the page number stay in the URL.
+year by itself. Dedicated project chips and active group spotlight cards sit
+above the status tabs so visitors can browse by track first; each group card
+shows stacked completed and claimed progress and opens its brief drawer.
+Status tabs carry the counts; the filter bar below them narrows by keyword,
+difficulty level (`L1`–`L4`) and year, sets the sort order, and lists active
+conditions as removable chips. A link that names any condition without `status`
+or `year`, such as `?project=zephyr`, covers every status and every year.
+Conditions and the page number stay in the URL.
 
 Selecting a card opens the full synced issue in a side drawer with a
 `#task-<number>` deep link; the browser's Back button closes it. Selecting a

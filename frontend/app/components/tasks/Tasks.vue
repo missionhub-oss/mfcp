@@ -19,6 +19,20 @@ Usage:
       @select-mine="selectMine"
     />
 
+    <!-- Dedicated entry shelves for Projects and active Groups -->
+    <TaskSpotlight
+      :projects="projects"
+      :total-project-count="totalProjectCount"
+      :active-project="filters.project"
+      :groups="groupFacets"
+      :active-group="filters.group"
+      :standalone-count="standaloneCount"
+      :project-name="projectName"
+      @select-project="selectProject"
+      @select-group="selectGroup"
+      @open-group="openGroupDetail"
+    />
+
     <Tabs variant="wedge" :model-value="filters.status" @update:model-value="selectStatus">
       <!-- Status first: which tasks can still be claimed is the question most visitors arrive with -->
       <div class="tasks-page__status">
@@ -43,18 +57,12 @@ Usage:
         :filters="filters"
         :items="activeItems"
         :years="years"
-        :projects="projects"
         :levels="levels"
-        :group-facets="groupFacets"
-        :standalone-count="standaloneCount"
         :has-groups="hasGroups"
         :has-blocked-tasks="hasBlockedTasks"
         :effective-view="effectiveView"
         :filtered-count="filteredTasks.length"
-        :active-project="activeProject"
         @search="setSearch"
-        @select-project="selectProject"
-        @select-group="selectGroup"
         @select-level="selectLevel"
         @year="setYear"
         @sort="setSort"
@@ -111,6 +119,7 @@ import {useTasksPage} from './useTasksPage';
 import {taskCopy} from './tasks-copy';
 import TaskHero from './TaskHero.vue';
 import TaskAccountBanner from './TaskAccountBanner.vue';
+import TaskSpotlight from './TaskSpotlight.vue';
 import TaskFilters from './TaskFilters.vue';
 import TaskBoard from './TaskBoard.vue';
 import TaskDetail from './TaskDetail.vue';
@@ -128,6 +137,7 @@ const {
   statusCounts,
   years,
   projects,
+  totalProjectCount,
   groupFacets,
   standaloneCount,
   myTaskCounts,
@@ -138,7 +148,6 @@ const {
   visibleTasks,
   pageCount,
   currentPage,
-  activeProject,
   activeItems,
   paginationStatus,
   activeTask,

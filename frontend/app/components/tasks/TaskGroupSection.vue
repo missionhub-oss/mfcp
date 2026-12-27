@@ -42,6 +42,7 @@ Usage:
           </div>
           <div class="task-group__bar" role="progressbar" :aria-valuenow="progressPercent" aria-valuemin="0" aria-valuemax="100">
             <span class="task-group__bar-fill" :style="{width: `${progressPercent}%`}" />
+            <span class="task-group__bar-claimed" :style="{width: `${claimedPercent}%`}" />
           </div>
           <div class="task-group__counts">
             <Tag v-if="group.stats.ready > 0" variant="accent" size="sm" numeric>
@@ -110,7 +111,12 @@ const levelRangeLabel = computed(() => {
 
 const progressPercent = computed(() => {
   if (!props.group.stats.total) return 0;
-  return Math.round((props.group.stats.completed / props.group.stats.total) * 100);
+  return Math.min(100, Math.round((props.group.stats.completed / props.group.stats.total) * 100));
+});
+
+const claimedPercent = computed(() => {
+  if (!props.group.stats.total) return 0;
+  return Math.max(0, Math.min(100 - progressPercent.value, Math.round((props.group.stats.claimed / props.group.stats.total) * 100)));
 });
 
 function onOpenGroup(event: MouseEvent) {
@@ -215,6 +221,7 @@ function onOpenGroup(event: MouseEvent) {
 }
 
 .task-group__bar {
+  display: flex;
   height: 0.375rem;
   width: 100%;
   background: var(--ef-line);
@@ -225,6 +232,13 @@ function onOpenGroup(event: MouseEvent) {
   display: block;
   height: 100%;
   background: var(--ef-gain);
+  transition: width var(--ef-duration-fast) var(--ef-ease-standard);
+}
+
+.task-group__bar-claimed {
+  display: block;
+  height: 100%;
+  background: var(--ef-info);
   transition: width var(--ef-duration-fast) var(--ef-ease-standard);
 }
 

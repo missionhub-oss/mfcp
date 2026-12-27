@@ -13,8 +13,8 @@ import type {TagVariant} from 'endfield-ui';
 import type {TaskItem} from '~~/shared/types';
 
 export function statusVariant(status: TaskItem['status']): TagVariant {
-  if (status === 'available') return 'accent';
+  if (status === 'available') return 'muted';
   if (status === 'claimed') return 'inverse';
   if (status === 'completed') return 'gain';
-  return 'muted';
+  return 'outline';
 }
