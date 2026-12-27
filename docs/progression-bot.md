@@ -58,9 +58,12 @@ actual merged PRs.
 
 On a registered participant's new comment, the bot checks the open Task's
 mentor configuration and mentions all verified mentors in one reply.
-Further comments update that reply with the latest link. A regular reply
-from any assigned mentor or closing the issue resolves the reminder and
-removes `status/needs-review`. Bot comments and commands are ignored.
+Further comments update that reply with the latest link. A regular reply,
+a mentor action command (such as `assigne` or `settle`), an assignee or
+label update by any assigned mentor (except adding `status/needs-review`
+itself), or closing the issue resolves the reminder and removes
+`status/needs-review`. Bot comments, `configure mentor` commands,
+participant commands, and title/body edits are ignored.
 Review reminders do not award XP or change assignees.
 
 ## Task commands
