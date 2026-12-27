@@ -5,8 +5,8 @@ Usage:
 -->
 <template>
   <div class="mfcp-container tasks-page">
-    <!-- Page header and contribution guide links -->
-    <TaskHero :projects="projects" />
+    <!-- Page header with prominent contribution guide CTA -->
+    <TaskHero />
 
     <!-- Signed in only: identity and the "my tasks" shortcuts -->
     <TaskAccountBanner

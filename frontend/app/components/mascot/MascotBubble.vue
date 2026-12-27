@@ -12,15 +12,31 @@ Usage:
   <Teleport to="body">
     <div class="mascot-bubble-layer" role="status" :aria-live="requested ? 'polite' : 'off'">
       <Transition name="mascot-bubble">
-        <p v-if="tip" ref="bubble" class="mascot-bubble">{{ localized(tip) }}</p>
+        <div
+          v-if="tip"
+          ref="bubble"
+          class="mascot-bubble"
+          :class="{'mascot-bubble--interactive': Boolean(tip.link)}"
+          @mouseenter="pauseHide"
+          @mouseleave="resumeHide"
+          @focusin="pauseHide"
+          @focusout="resumeHide"
+        >
+          <p class="mascot-bubble__text">{{ localized(tip) }}</p>
+          <NuxtLink
+            v-if="tip.link"
+            class="mascot-bubble__link"
+            :to="tip.link.to"
+            @click="hide"
+          >{{ localized(tip.link.label) }} →</NuxtLink>
+        </div>
       </Transition>
     </div>
   </Teleport>
 </template>
 
 <script setup lang="ts">
-import type {Localized} from '~~/shared/types';
-import {tipsFor} from './mascot-tips';
+import {tipsFor, type MascotTip} from './mascot-tips';
 
 const props = withDefaults(defineProps<{
   /** The mascot's element; the bubble follows it and listens for taps on it. */
@@ -40,16 +56,16 @@ const TAIL_EDGE = 18;   // keeps the tail away from the rounded corners
 const {localized} = useI18n();
 const route = useRoute();
 const bubble = ref<HTMLElement | null>(null);
-const tip = shallowRef<Localized | null>(null);
+const tip = shallowRef<MascotTip | null>(null);
 const requested = ref(false);
 
-let queue: Localized[] = [];
-let lastTip: Localized | null = null;
+let queue: MascotTip[] = [];
+let lastTip: MascotTip | null = null;
 let speakTimer = 0;
 let hideTimer = 0;
 let frame = 0;
 
-function shuffled(list: Localized[]) {
+function shuffled(list: MascotTip[]) {
   const result = [...list];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -98,6 +114,16 @@ function hide() {
   tip.value = null;
 }
 
+function pauseHide() {
+  window.clearTimeout(hideTimer);
+}
+
+function resumeHide() {
+  if (!tip.value) return;
+  window.clearTimeout(hideTimer);
+  hideTimer = window.setTimeout(hide, 3000);
+}
+
 function schedule(delay: number) {
   window.clearTimeout(speakTimer);
   if (props.auto) speakTimer = window.setTimeout(speakUnasked, delay);
@@ -112,7 +138,8 @@ async function speak(byTap: boolean) {
   tip.value = next;
   await nextTick();
   follow();
-  hideTimer = window.setTimeout(hide, Math.min(9000, 3500 + localized(next).length * 90));
+  const baseDuration = next.link ? 5500 : 3500;
+  hideTimer = window.setTimeout(hide, Math.min(10_500, baseDuration + localized(next).length * 90));
   schedule(40_000 + Math.random() * 30_000);
   if (!byTap) emit('speak');
 }
@@ -182,10 +209,13 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 0;
   left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
   width: max-content;
-  max-width: min(17rem, calc(100vw - 1.5rem));
+  max-width: min(17.5rem, calc(100vw - 1.5rem));
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   border: 1px solid var(--ef-line-strong);
   border-left: 3px solid var(--ef-action);
   background: var(--ef-surface-raised);
@@ -194,6 +224,32 @@ onBeforeUnmount(() => {
   line-height: 1.5;
   text-wrap: pretty;
   transform-origin: var(--tail, 50%) calc(100% + 8px);
+}
+
+.mascot-bubble--interactive {
+  pointer-events: auto;
+}
+
+.mascot-bubble__text {
+  margin: 0;
+}
+
+.mascot-bubble__link {
+  align-self: flex-start;
+  font-size: var(--ef-text-xs);
+  font-weight: 700;
+  color: var(--ef-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ef-focus);
+    outline-offset: 2px;
+  }
 }
 
 /* Tail: a rotated square whose two outer edges continue the bubble's border */
