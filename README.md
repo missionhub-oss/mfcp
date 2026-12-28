@@ -1,10 +1,24 @@
 <div align="center">
 
-<p><sub>MissionHub · 开源社区</sub></p>
 <h1>MFCP 开源人才培养计划</h1>
 <p>
   <strong>学习 · 实践 · 贡献 · 成长</strong><br>
   MFCP 开源人才培养计划，通过真实开源贡献积累工程经验。
+</p>
+
+<p>
+  <a href="https://missionhub-oss.github.io/mfcp/"><img src="https://img.shields.io/badge/MFCP_%E5%AE%98%E7%BD%91-E84C22?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="MFCP 官网"></a>
+  <a href="https://missionhub-oss.github.io/mfcp/tasks/"><img src="https://img.shields.io/badge/%E4%BB%BB%E5%8A%A1%E5%B9%BF%E5%9C%BA-15161A?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="任务广场"></a>
+  <a href="https://missionhub-oss.github.io/mfcp/projects/"><img src="https://img.shields.io/badge/%E5%BC%80%E6%BA%90%E8%B4%A1%E7%8C%AE%E6%8C%87%E5%8D%97-2563EB?style=for-the-badge&amp;logo=readthedocs&amp;logoColor=white" alt="开源贡献指南"></a>
+  <a href="https://missionhub-oss.github.io/website/meetings/mfcp/"><img src="https://img.shields.io/badge/%E6%AF%8F%E5%91%A8%E4%BA%A4%E6%B5%81%E4%BC%9A-0F766E?style=for-the-badge&amp;logo=googlecalendar&amp;logoColor=white" alt="每周交流会"></a>
+</p>
+
+<p>
+  <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f"><img src="https://img.shields.io/badge/%E9%A3%9E%E4%B9%A6%E6%80%BB%E7%BE%A4-3370FF?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0zIDQuNSAxNC4yIDEwbDYuOC0zLjgtMy4yIDguMkw5LjUgMTkuNSAzIDEzLjhWNC41em02LjUgMTUgOC4zLTUuMUwxNCAxOS44bC00LjUtLjN6Ii8%2BPC9zdmc%2B" alt="MFCP 飞书总群"></a>
+  <a href="https://discord.gg/xVs3eKXfKc"><img src="https://img.shields.io/badge/Discord-5865F2?style=flat-square&amp;logo=discord&amp;logoColor=white" alt="Discord"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8"><img src="https://img.shields.io/badge/QQ_%E5%8D%8E%E4%B8%AD%E7%BE%A4-12B7F5?style=flat-square&amp;logo=qq&amp;logoColor=white" alt="QQ 华中群"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk"><img src="https://img.shields.io/badge/QQ_%E5%8D%8E%E5%8D%97%E7%BE%A4-12B7F5?style=flat-square&amp;logo=qq&amp;logoColor=white" alt="QQ 华南群"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW"><img src="https://img.shields.io/badge/QQ_%E5%8D%8E%E5%8C%97%E7%BE%A4-12B7F5?style=flat-square&amp;logo=qq&amp;logoColor=white" alt="QQ 华北群"></a>
 </p>
 
 <p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
@@ -21,14 +35,9 @@
   </a>
 </p>
 
-所有浏览、选任务、读指南、看活动与查进度的入口均在 **[MFCP 官网](https://missionhub-oss.github.io/mfcp/)**；本仓库保存参与规则、身份登记与任务讨论，代码贡献直接提交至对应上游仓库。
+## 开始参与
 
-## 新手怎么开始
-
-1. **先完成注册**：按[参与者注册说明](participants/README.md)提交注册 PR（使用本人真实姓名拼音签署 DCO，详见[贡献指南](CONTRIBUTING.md#提交格式与-dco)）。未注册账号提交的 Issue 会由 MFCP Bot 回复指引并自动关闭，PR 讨论区保持开放。
-2. **先读开源贡献指南**（无开源经验推荐）：在官网阅读[开源贡献指南](https://missionhub-oss.github.io/mfcp/projects/)，熟悉开发环境、DCO 与上游提交流程。
-3. **去任务广场选任务**：打开[任务广场](https://missionhub-oss.github.io/mfcp/tasks/)按项目、专题或「适合新手 L1」筛选，点击卡片进入对应 GitHub Issue 评论申领；也可直接浏览 [GitHub 开放任务](https://github.com/missionhub-oss/mfcp/issues?q=is%3Aissue+is%3Aopen+type%3ATask)。
-4. **边做边交流**：在任务 Issue、交流群或[每周交流会](https://missionhub-oss.github.io/website/meetings/mfcp/)向导师提问；成果合入上游并结算后，经验值与等级（L0–L4）同步展示在[我的进度](https://missionhub-oss.github.io/mfcp/profile/)与[开源道场](https://missionhub-oss.github.io/mfcp/leaderboard/)。
+先按[参与者注册说明](participants/README.md)提交注册 PR（详见[贡献指南](CONTRIBUTING.md)），随后直接点击下方图片前往[任务广场](https://missionhub-oss.github.io/mfcp/tasks/)挑选任务；所有开源贡献指南、活动、博客与个人进度均可在[官网](https://missionhub-oss.github.io/mfcp/)查看。
 
 <p align="center">
   <a href="https://missionhub-oss.github.io/mfcp/tasks/">
@@ -40,33 +49,9 @@
   </a>
 </p>
 
-## 实践方向
-
-| 方向 | 实践内容 | 网页指南 | 仓库资料 |
-| --- | --- | --- | --- |
-| **Zephyr** | 实时嵌入式系统、板级支持、设备驱动与端侧运行时 | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/zephyr/) | [`projects/zephyr/`](projects/zephyr/README.md) |
-| **Linux** | Linux 内核驱动/文档、openRuyi 打包与 Sashiko 评审工具 | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/linux/) | [`projects/linux/`](projects/linux/README.md) |
-| **Yocto Project** | 嵌入式 Linux 配方、软件层组织、镜像构建与文档 | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/yocto/) | [`projects/yocto/`](projects/yocto/README.md) |
-| **Humanize** | 编程 Agent 协作工作流、CLI、安全沙箱与网页界面 | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/humanize/) | [`projects/humanize/`](projects/humanize/README.md) |
-| **QEMU** | 虚拟硬件、SoC 与板级外设模型、启动验证与 qtest | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/qemu/) | [`projects/qemu/`](projects/qemu/README.md) |
-
-## 更多入口
-
-[联合培养与活动 ↗](https://missionhub-oss.github.io/mfcp/activities/) ·
-[技术博客 ↗](https://missionhub-oss.github.io/mfcp/blogs/) ·
-[招聘 ↗](https://missionhub-oss.github.io/mfcp/jobs/) ·
-[参与规则](docs/program.md) ·
-[贡献者等级](docs/levels.md) ·
-[贡献评估](docs/assessment.md) ·
-[导师指导](docs/mentorship.md) ·
-[津贴与奖励](docs/stipends.md) ·
-[2026 年度安排](programs/2026/README.md)
-
-## 加入社区交流群
+## 加入社群
 
 <div align="center">
-
-<p>欢迎扫码加入交流群，并关注每周四 20:00 <strong>MFCP Meetup</strong> 与每周五 14:00 <strong>进展答疑周会</strong>（<a href="https://missionhub-oss.github.io/website/meetings/mfcp/">会议日程 ↗</a>）。</p>
 
 <table>
   <tr>
@@ -88,12 +73,12 @@
 </table>
 
 <p>
-  <strong>QQ 区域交流群</strong>：
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8">华中群 ↗</a> ·
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk">华南群 ↗</a> ·
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW">华北群 ↗</a>
-  &nbsp;|&nbsp;
-  <strong>Discord</strong>：<a href="https://discord.gg/xVs3eKXfKc">MissionHub Discord ↗</a>
+  <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f"><img src="https://img.shields.io/badge/%E9%A3%9E%E4%B9%A6%E6%80%BB%E7%BE%A4-3370FF?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0zIDQuNSAxNC4yIDEwbDYuOC0zLjgtMy4yIDguMkw5LjUgMTkuNSAzIDEzLjhWNC41em02LjUgMTUgOC4zLTUuMUwxNCAxOS44bC00LjUtLjN6Ii8%2BPC9zdmc%2B" alt="飞书总群"></a>
+  <a href="https://discord.gg/xVs3eKXfKc"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" alt="Discord"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8"><img src="https://img.shields.io/badge/QQ_%E5%8D%8E%E4%B8%AD%E7%BE%A4-12B7F5?style=for-the-badge&amp;logo=qq&amp;logoColor=white" alt="QQ 华中群"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk"><img src="https://img.shields.io/badge/QQ_%E5%8D%8E%E5%8D%97%E7%BE%A4-12B7F5?style=for-the-badge&amp;logo=qq&amp;logoColor=white" alt="QQ 华南群"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW"><img src="https://img.shields.io/badge/QQ_%E5%8D%8E%E5%8C%97%E7%BE%A4-12B7F5?style=for-the-badge&amp;logo=qq&amp;logoColor=white" alt="QQ 华北群"></a>
+  <a href="https://missionhub-oss.github.io/website/meetings/mfcp/"><img src="https://img.shields.io/badge/%E6%AF%8F%E5%91%A8%E4%BA%A4%E6%B5%81%E4%BC%9A-0F766E?style=for-the-badge&amp;logo=googlecalendar&amp;logoColor=white" alt="每周交流会"></a>
 </p>
 
 </div>
