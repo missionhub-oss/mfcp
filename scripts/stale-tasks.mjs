@@ -42,7 +42,8 @@ export const PATROL_DAYS = 14;
 export const REMINDER_MIN_GAP_DAYS = 12;
 export const RELEASE_GRACE_DAYS = 3;
 export const MAX_MISSED_CHECKINS = 2;
-export const STALE_DAYS = 60;
+export const STALE_DAYS = 30;
+export const INACTIVE_RELEASE_DAYS = 60;
 export const DEFAULT_CLEANUP_DELAY_MS = 1000;
 export const STALE_MARKER = '<!-- mfcp-stale-task -->';
 export const TASK_REMINDER_MARKER_RE = /<!-- mfcp-task-reminder:(\d+):(\d+):([^>\s]+) -->/;
@@ -153,7 +154,7 @@ export function reminderDue(issue, timeline, assignee, activity, now, botLogin, 
 }
 
 export function releaseDue(issue, timeline, assignee, activity, last, now, botLogin, recordedReminders = {}) {
-  if (age(last, now) >= STALE_DAYS) return true;
+  if (age(last, now) >= INACTIVE_RELEASE_DAYS) return true;
   const unanswered = remindersSince(issue, timeline, assignee, activity.assignment, last, botLogin, recordedReminders);
   return unanswered.length >= MAX_MISSED_CHECKINS && age(newest(unanswered.map(event => event.created_at)), now) >= RELEASE_GRACE_DAYS;
 }
