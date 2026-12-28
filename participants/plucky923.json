@@ -2,8 +2,8 @@
   "github_id": 107762234,
   "github_login": "Plucky923",
   "schema_version": 1,
-  "level": 1,
-  "experience": 0,
+  "level": 3,
+  "experience": 300,
   "contributions": [],
   "promotions": [
     {
@@ -27,13 +27,76 @@
       "reason": "Identity registration PR merged.",
       "evidence": [],
       "review_pr": null
+    },
+    {
+      "id": "recognition-plucky923-l2",
+      "from": 1,
+      "to": 2,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 597,
+          "comment": 8139975026
+        },
+        "actor": 62325246,
+        "at": "2026-12-28T05:13:43Z",
+        "digest": "0aa0281507f9364dee39a4858975ecfd0cf3f6635fcac56fe988679c91050e66",
+        "details": "{\"issue\":597,\"comment\":8139975026}"
+      },
+      "reason": "Program recognition: core contributor to Asterinas, core maintainer of RustSBI, and founding core member of the HUST OpenAtom Open Source Club.",
+      "evidence": [],
+      "review_pr": null
+    },
+    {
+      "id": "recognition-plucky923-l3",
+      "from": 2,
+      "to": 3,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 597,
+          "comment": 8139975026
+        },
+        "actor": 62325246,
+        "at": "2026-12-28T05:13:43Z",
+        "digest": "0aa0281507f9364dee39a4858975ecfd0cf3f6635fcac56fe988679c91050e66",
+        "details": "{\"issue\":597,\"comment\":8139975026}"
+      },
+      "reason": "Program recognition: expertise in firmware and OS virtualization, OSPP 2026 mentorship, and community event leadership.",
+      "evidence": [],
+      "review_pr": null
     }
   ],
   "adjustments": [],
-  "recognitions": [],
+  "recognitions": [
+    {
+      "id": "recognition-plucky923-300",
+      "points": 300,
+      "proof": {
+        "source": {
+          "kind": "comment",
+          "issue": 597,
+          "comment": 8139975026
+        },
+        "actor": 62325246,
+        "at": "2026-12-28T05:13:43Z",
+        "digest": "0aa0281507f9364dee39a4858975ecfd0cf3f6635fcac56fe988679c91050e66",
+        "details": "{\"issue\":597,\"comment\":8139975026}"
+      },
+      "reason": "Core contributor to Asterinas and core maintainer of RustSBI in firmware and OS virtualization; OSPP 2026 mentor; founding core member of the HUST OpenAtom Open Source Club Elder Council who has led and organized multiple large community events."
+    }
+  ],
   "last_event": {
     "kind": "registration",
     "pr": 595
   },
-  "updated_at": "2026-12-28T05:06:42Z"
+  "updated_at": "2026-12-28T05:13:43Z"
 }
