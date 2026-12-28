@@ -1,10 +1,6 @@
 <div align="center">
 
 <h1>Mission Forge Contributor Program (MFCP)</h1>
-<p>
-  <strong>Learn · Build · Contribute · Grow</strong><br>
-  Develop engineering skills through real open-source contributions.
-</p>
 
 <p>
   <a href="https://missionhub-oss.github.io/mfcp/"><img src="https://img.shields.io/badge/MFCP_Website-E84C22?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="MFCP Website"></a>

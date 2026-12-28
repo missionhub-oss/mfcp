@@ -1,10 +1,6 @@
 <div align="center">
 
 <h1>MFCP 开源人才培养计划</h1>
-<p>
-  <strong>学习 · 实践 · 贡献 · 成长</strong><br>
-  MFCP 开源人才培养计划，通过真实开源贡献积累工程经验。
-</p>
 
 <p>
   <a href="https://missionhub-oss.github.io/mfcp/"><img src="https://img.shields.io/badge/MFCP_%E5%AE%98%E7%BD%91-E84C22?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="MFCP 官网"></a>
