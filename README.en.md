@@ -1,10 +1,24 @@
 <div align="center">
 
-<p><sub>MissionHub · Open Source Community</sub></p>
 <h1>Mission Forge Contributor Program (MFCP)</h1>
 <p>
   <strong>Learn · Build · Contribute · Grow</strong><br>
   Develop engineering skills through real open-source contributions.
+</p>
+
+<p>
+  <a href="https://missionhub-oss.github.io/mfcp/"><img src="https://img.shields.io/badge/MFCP_Website-E84C22?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="MFCP Website"></a>
+  <a href="https://missionhub-oss.github.io/mfcp/tasks/"><img src="https://img.shields.io/badge/Task_Plaza-15161A?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Task Plaza"></a>
+  <a href="https://missionhub-oss.github.io/mfcp/projects/"><img src="https://img.shields.io/badge/Contribution_Guides-2563EB?style=for-the-badge&amp;logo=readthedocs&amp;logoColor=white" alt="Contribution Guides"></a>
+  <a href="https://missionhub-oss.github.io/website/meetings/mfcp/"><img src="https://img.shields.io/badge/Weekly_Meetings-0F766E?style=for-the-badge&amp;logo=googlecalendar&amp;logoColor=white" alt="Weekly Meetings"></a>
+</p>
+
+<p>
+  <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f"><img src="https://img.shields.io/badge/Feishu_Group-3370FF?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0zIDQuNSAxNC4yIDEwbDYuOC0zLjgtMy4yIDguMkw5LjUgMTkuNSAzIDEzLjhWNC41em02LjUgMTUgOC4zLTUuMUwxNCAxOS44bC00LjUtLjN6Ii8%2BPC9zdmc%2B" alt="MFCP Feishu Group"></a>
+  <a href="https://discord.gg/xVs3eKXfKc"><img src="https://img.shields.io/badge/Discord-5865F2?style=flat-square&amp;logo=discord&amp;logoColor=white" alt="Discord"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8"><img src="https://img.shields.io/badge/QQ_Central-12B7F5?style=flat-square&amp;logo=qq&amp;logoColor=white" alt="QQ Central China"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk"><img src="https://img.shields.io/badge/QQ_South-12B7F5?style=flat-square&amp;logo=qq&amp;logoColor=white" alt="QQ South China"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW"><img src="https://img.shields.io/badge/QQ_North-12B7F5?style=flat-square&amp;logo=qq&amp;logoColor=white" alt="QQ North China"></a>
 </p>
 
 <p><a href="README.md">简体中文</a> · <strong>English</strong></p>
@@ -21,14 +35,9 @@
   </a>
 </p>
 
-All interactive workflows—browsing tasks, tracks, contribution guides, activities, and progress—live on the **[MFCP Website](https://missionhub-oss.github.io/mfcp/)**. This repository stores rules, registrations, and task discussions; code contributions go directly to upstream repositories.
+## Getting started
 
-## How to get started
-
-1. **Register first**: submit a registration PR following the [registration guide](participants/README.md) with your real-name DCO sign-off (see [CONTRIBUTING.md](CONTRIBUTING.md#提交格式与-dco)). Unregistered issues receive a registration reply from MFCP Bot and are closed automatically; PR discussions stay open.
-2. **Read the guides** (recommended for first-time contributors): check the web [Contribution Guides](https://missionhub-oss.github.io/mfcp/projects/) for environment setup, DCO, and review workflows.
-3. **Pick a task in the Task Plaza**: open the [Task Plaza](https://missionhub-oss.github.io/mfcp/tasks/) to filter by project, track, or Beginner L1, then jump straight to the GitHub issue to claim it (or browse [open GitHub Tasks](https://github.com/missionhub-oss/mfcp/issues?q=is%3Aissue+is%3Aopen+type%3ATask) directly).
-4. **Build and grow**: ask mentors on the issue, in chat groups, or at the [weekly meetings](https://missionhub-oss.github.io/website/meetings/mfcp/); settled contributions update [My Progress](https://missionhub-oss.github.io/mfcp/profile/) and the [Open Source Dojo](https://missionhub-oss.github.io/mfcp/leaderboard/) (L0–L4).
+First submit a registration PR via the [registration guide](participants/README.md) (see [CONTRIBUTING.md](CONTRIBUTING.md)), then click below to pick a task in the [Task Plaza](https://missionhub-oss.github.io/mfcp/tasks/); all contribution guides, activities, blogs, and progress live on the [website](https://missionhub-oss.github.io/mfcp/).
 
 <p align="center">
   <a href="https://missionhub-oss.github.io/mfcp/tasks/">
@@ -40,33 +49,9 @@ All interactive workflows—browsing tasks, tracks, contribution guides, activit
   </a>
 </p>
 
-## Projects
-
-| Project | Focus areas | Web Guide | Repo Docs |
-| --- | --- | --- | --- |
-| **Zephyr** | Real-time embedded OS, board support, drivers, edge runtime | [Guide ↗](https://missionhub-oss.github.io/mfcp/projects/zephyr/) | [`projects/zephyr/`](projects/zephyr/README.md) |
-| **Linux** | Kernel drivers/docs, openRuyi packaging, Sashiko review tools | [Guide ↗](https://missionhub-oss.github.io/mfcp/projects/linux/) | [`projects/linux/`](projects/linux/README.md) |
-| **Yocto Project** | Embedded Linux recipes, layers, image builds, documentation | [Guide ↗](https://missionhub-oss.github.io/mfcp/projects/yocto/) | [`projects/yocto/`](projects/yocto/README.md) |
-| **Humanize** | Coding-agent workflows, CLI, sandboxing, web interface | [Guide ↗](https://missionhub-oss.github.io/mfcp/projects/humanize/) | [`projects/humanize/`](projects/humanize/README.md) |
-| **QEMU** | Virtual hardware, SoC & board models, boot flows, qtest | [Guide ↗](https://missionhub-oss.github.io/mfcp/projects/qemu/) | [`projects/qemu/`](projects/qemu/README.md) |
-
-## More links
-
-[Activities ↗](https://missionhub-oss.github.io/mfcp/activities/) ·
-[Blogs ↗](https://missionhub-oss.github.io/mfcp/blogs/) ·
-[Jobs ↗](https://missionhub-oss.github.io/mfcp/jobs/) ·
-[Participation guide](docs/program.md) ·
-[Contributor levels](docs/levels.md) ·
-[Assessments](docs/assessment.md) ·
-[Mentorship](docs/mentorship.md) ·
-[Stipends](docs/stipends.md) ·
-[Program 2026](programs/2026/README.md)
-
 ## Join the community
 
 <div align="center">
-
-<p>Join our chat groups and attend the weekly <strong>MFCP Meetup</strong> (Thu 20:00 CST) and <strong>Progress Q&amp;A</strong> (Fri 14:00 CST) — see the <a href="https://missionhub-oss.github.io/website/meetings/mfcp/">meetings calendar ↗</a>.</p>
 
 <table>
   <tr>
@@ -88,12 +73,12 @@ All interactive workflows—browsing tasks, tracks, contribution guides, activit
 </table>
 
 <p>
-  <strong>Regional QQ Groups</strong>:
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8">Central China ↗</a> ·
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk">South China ↗</a> ·
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW">North China ↗</a>
-  &nbsp;|&nbsp;
-  <strong>Discord</strong>: <a href="https://discord.gg/xVs3eKXfKc">MissionHub Discord ↗</a>
+  <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f"><img src="https://img.shields.io/badge/Feishu_Group-3370FF?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0zIDQuNSAxNC4yIDEwbDYuOC0zLjgtMy4yIDguMkw5LjUgMTkuNSAzIDEzLjhWNC41em02LjUgMTUgOC4zLTUuMUwxNCAxOS44bC00LjUtLjN6Ii8%2BPC9zdmc%2B" alt="Feishu Group"></a>
+  <a href="https://discord.gg/xVs3eKXfKc"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" alt="Discord"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8"><img src="https://img.shields.io/badge/QQ_Central-12B7F5?style=for-the-badge&amp;logo=qq&amp;logoColor=white" alt="QQ Central China"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk"><img src="https://img.shields.io/badge/QQ_South-12B7F5?style=for-the-badge&amp;logo=qq&amp;logoColor=white" alt="QQ South China"></a>
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW"><img src="https://img.shields.io/badge/QQ_North-12B7F5?style=for-the-badge&amp;logo=qq&amp;logoColor=white" alt="QQ North China"></a>
+  <a href="https://missionhub-oss.github.io/website/meetings/mfcp/"><img src="https://img.shields.io/badge/Weekly_Meetings-0F766E?style=for-the-badge&amp;logo=googlecalendar&amp;logoColor=white" alt="Weekly Meetings"></a>
 </p>
 
 </div>
