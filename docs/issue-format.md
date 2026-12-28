@@ -71,6 +71,10 @@ links:
 
 章节标识为 `background`（背景与专题总目标）、`scope`（任务范围与方向）、`mentor`（导师）和 `references`（参考资料）。子任务通过 GitHub Sub-issues 关联，前置任务通过 Issue Dependencies 关联，正文无需重复登记。
 
+## 其他类型（Bug / Improvement / Question）
+
+问题报告（`02-bug.yml`）、改进与需求建议（`03-improvement.yml`）和参与与技术求助（`04-question.yml`）同样遵循默认显示中文、英文写入 Markdown 注释的约定：正文顶部用 `<!-- mfcp:issue\ntitle_en: ...\n-->` 登记英文标题，各章节标题下方用 `<!-- mfcp:section <id> ... -->` 附英文描述。各模板的字段、标签、原生 Type 与完整注释格式均维护在 `.github/ISSUE_TEMPLATE/` 对应模板文件内。
+
 ## 书写要求
 
 - 注释从行首开始，前后各空一行；英文内容需要写 `-->` 时改写为 `--&gt;`，网站会还原。

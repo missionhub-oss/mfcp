@@ -1,0 +1,4 @@
+interface:
+  display_name: "MFCP 参与者注册"
+  short_description: "核对 GitHub 身份与真实姓名 DCO，从个人 Fork 向 missionhub-oss/mfcp 提交参与者注册或更名 PR"
+  default_prompt: "使用 $mfcp-register，核对我的 GitHub 身份和真实姓名 DCO，准备并提交 missionhub-oss/mfcp 的参与者注册 PR。"

@@ -8,48 +8,69 @@ body:
     attributes:
       value: |
         - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
-        - **报告范围**：提交前请先搜索已有 Issue。上游项目自身的代码缺陷请按上游社区流程提交，如有需要可在此附上链接。
-        - **公开提示**：本页面公开可见，请勿填写私人联系方式或凭据；贴出日志和截图前请先脱敏。
+        - **报告范围与公开性**：提交前请先搜索已有 Issue。上游项目自身的代码缺陷请按上游社区流程提交，如有需要可在此附上链接。本页面公开可见，请勿填写私人联系方式或凭据，日志与截图请先脱敏。
+        - **中英文格式（默认显示中文，英文标题与描述全部写在 Markdown 注释中）**：
+          - Issue 标题与正文默认显示中文；正文顶部用隐藏注释登记英文标题：
+            ```markdown
+            <!-- mfcp:issue
+            title_en: English bug title (without [Bug] prefix)
+            -->
+            ```
+          - 各章节标题下方用隐藏注释附英文描述（如含 `-->` 改写为 `--&gt;`）：
+            ```markdown
+            ### 复现步骤
+
+            <!-- mfcp:section steps
+            ### Steps to reproduce
+
+            English description...
+            -->
+
+            中文描述……
+            ```
+          - 章节标识与英文标题对应：`resource` → `Affected resource`、`environment` → `Environment`、`steps` → `Steps to reproduce`、`expected` → `Expected behavior`、`actual` → `Actual behavior`、`evidence` → `Evidence`、`upstream` → `Upstream issue`。
   - type: input
     id: resource
     attributes:
       label: 涉及位置
-      description: 提供出现问题的 MFCP 官网页面、Bot 命令、文档、示例或任务链接
+      description: 提供出现问题的 MFCP 官网页面、Bot 命令、文档、示例或任务链接（英文版写入 `mfcp:section resource` 注释）
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
       label: 运行环境
-      description: 说明操作系统、浏览器或工具版本；如为文档问题，请注明文件路径和章节
+      description: 说明操作系统、浏览器或工具版本；如为文档问题，请注明文件路径和章节（英文版写入 `mfcp:section environment` 注释）
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: 复现步骤
-      description: 按顺序列出稳定复现该问题的操作步骤
+      description: 按顺序列出稳定复现该问题的操作步骤（英文版写入 `mfcp:section steps` 注释）
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: 预期结果
+      description: 说明正常情况下的预期表现（英文版写入 `mfcp:section expected` 注释）
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
       label: 实际结果
+      description: 说明当前实际发生的错误表现（英文版写入 `mfcp:section actual` 注释）
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
       label: 补充日志或截图
-      description: 可选：已脱敏的报错日志、页面截图或工作流运行链接
+      description: 可选：已脱敏的报错日志、页面截图或工作流运行链接（英文版写入 `mfcp:section evidence` 注释）
   - type: input
     id: upstream
     attributes:
       label: 关联上游 Issue
-      description: 可选：如关联上游问题报告，请填写链接
+      description: 可选：如关联上游问题报告，请填写链接（英文版写入 `mfcp:section upstream` 注释）

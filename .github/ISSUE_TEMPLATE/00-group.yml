@@ -8,34 +8,64 @@ body:
     attributes:
       value: |
         - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
-        - **使用方式**：Group 用于统筹多阶段或跨项目专题，本身不开放认领也不直接结算经验值。请通过 GitHub Sub-issues 挂载子任务（原生 Type 为 `Task`），通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖；合作联合培养活动另加 `group/partner` 标签。
-        - **中英文格式**：标题、章节名和正文默认写中文。英文标题、短标签、主办方、硬件申请与交流群等元数据写在正文顶部 `<!-- mfcp:group ... -->` 注释，各章节英文版写在标题下方 `<!-- mfcp:section <id> ... -->` 注释，详见 [docs/issue-format.md](https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md)。
+        - **类型与关联**：原生 Type 为 `Group`，仅添加年度标签（联合培养或专项合作活动另加 `group/partner`）；不分配 Assignee、不直接结算经验值。通过 GitHub Sub-issues 挂载子任务（`Task`），通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖。
+        - **中英文格式（默认显示中文，英文标题与描述全部写在 Markdown 注释中）**：
+          - Issue 标题写中文（例如 `[Group] SpacemiT K3 平台与外设支持`），正文顶部用隐藏注释登记英文标题与专题元数据：
+            ```markdown
+            <!-- mfcp:group
+            title_en: English group title (without [Group] prefix)
+            short_zh: 中文短标签
+            short_en: English short label
+            category: track
+            badge: 🔥
+            host: 主办方 · 协办方
+            host_en: Host · Co-organizer
+            audience: 面向对象说明
+            hardware: 开发板申请流程与联络人
+            links:
+              - 交流群名称 | English group name | https://example.com/group-link
+            -->
+            ```
+            （`category` 可选 `track` 或 `partner`；`badge`、`host`/`host_en`、`audience`、`hardware`、`links` 按需填写。）
+          - 各章节标题与正文写中文，英文版放在同一章节标题下方的隐藏注释中（如含 `-->` 改写为 `--&gt;`）：
+            ```markdown
+            ### 背景与专题总目标
+
+            <!-- mfcp:section background
+            ### Background and milestone goal
+
+            English description...
+            -->
+
+            中文正文……
+            ```
+          - 章节标识与英文标题对应：`background` → `Background and milestone goal`、`scope` → `Scope and task categories`、`mentor` → `Mentor`、`references` → `References`。涉及目录结构时使用 Markdown `tree` 代码块展示。
   - type: textarea
     id: background
     attributes:
       label: 背景与专题总目标
-      description: 说明端到端目标、上游背景，以及以专题统筹推进的原因
+      description: 用平实自然的语言说明端到端目标、上游背景，以及以专题统筹推进的原因（英文版写入 `mfcp:section background` 注释）
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
       label: 任务范围与方向
-      description: 说明共享设计约束、目标平台、非目标以及阶段或方向拆分（子任务通过 Sub-issues 与 Blocked by 关联）
+      description: 说明共享设计约束、目标平台、非目标以及阶段或方向拆分；涉及源码层级时使用 `tree` 代码块（英文版写入 `mfcp:section scope` 注释）
     validations:
       required: true
   - type: input
     id: mentor
     attributes:
       label: 导师
-      description: 统筹本专题的主导导师（填写 @username）
+      description: 统筹本专题的主导导师（填写 @username；英文版写入 `mfcp:section mentor` 注释）
     validations:
       required: true
   - type: textarea
     id: references
     attributes:
       label: 参考资料
-      description: 上游追踪 Issue、技术参考手册、规范与社区会议链接
+      description: 上游追踪 Issue、技术参考手册、规范与社区会议链接（英文版写入 `mfcp:section references` 注释）
       value: |
         <!-- mfcp:section references
         ### References

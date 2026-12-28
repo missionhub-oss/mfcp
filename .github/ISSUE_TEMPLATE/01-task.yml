@@ -9,12 +9,34 @@ body:
       value: |
         - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
         - **防重复与公开性**：提交前请先搜索已有 Issue；申领已发布任务请在原任务下发表评论。本页面公开可见，请勿填写私人联系方式、薪酬协议或访问凭据。
-        - **中英文格式**：标题、章节名和正文默认写中文。英文标题写在正文顶部 `<!-- mfcp:task ... -->` 注释，各章节英文版写在标题下方 `<!-- mfcp:section <id> ... -->` 注释，供任务广场切换语言时读取，详见 [docs/issue-format.md](https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md)。
+        - **类型与标签**：原生 Type 为 `Task`，搭配项目标签（`project/*`）、唯一难度标签（`difficulty/level0`–`level4`）与唯一四位年度标签（如 `2026`）。
+        - **中英文格式（默认显示中文，英文标题与描述全部写在 Markdown 注释中）**：
+          - Issue 标题写中文（例如 `[Task] Zephyr：新增 RK3568 PWM 驱动支持`），正文顶部用隐藏注释登记英文标题、项目和建议难度（项目与建议难度不单独渲染在正文中）：
+            ```markdown
+            <!-- mfcp:task
+            title_en: English task title (without [Task] prefix)
+            projects: zephyr
+            difficulty: L2
+            -->
+            ```
+          - 各章节标题与正文写中文，英文版放在同一章节标题下方的隐藏注释中（如含 `-->` 改写为 `--&gt;`）：
+            ```markdown
+            ### 问题背景
+
+            <!-- mfcp:section background
+            ### Background
+
+            English description...
+            -->
+
+            中文正文……
+            ```
+          - 章节标识与英文标题对应：`difficulty-rationale` → `Difficulty rationale`、`background` → `Background`、`goals` → `Goals and deliverables`、`prerequisites` → `Prerequisites`、`acceptance` → `Acceptance criteria`、`community` → `Community & Weekly Meetings`、`mentor` → `Mentor`、`schedule` → `Schedule`、`references` → `References`。导师一节中 Bot 写入的 `<!-- mfcp-mentor:start -->` 区块保持原样。
   - type: dropdown
     id: project
     attributes:
       label: 实践项目
-      description: openRuyi 与 Sashiko 任务请选择 Linux
+      description: openRuyi 与 Sashiko 任务请选择 Linux；对应标签 `project/<id>` 与顶部 `mfcp:task` 注释中的 `projects`
       multiple: true
       options:
         - Zephyr
@@ -28,7 +50,7 @@ body:
     id: difficulty
     attributes:
       label: 建议难度
-      description: 参阅 docs/levels.md，由导师确认后维护者添加对应难度标签
+      description: 参阅 docs/levels.md，由导师确认后维护者添加对应 `difficulty/level*` 标签
       options:
         - Pending mentor assessment / 待导师评定
         - L0 - Guided setup and validation / 按指引准备环境与验证
@@ -42,42 +64,42 @@ body:
     id: difficulty-rationale
     attributes:
       label: 难度依据
-      description: 说明问题不确定性、涉及范围、验证与协作要求；待评定时说明需导师判断的要点
+      description: 说明问题不确定性、涉及范围、验证与协作要求；待评定时说明需导师判断的要点（英文版写入 `mfcp:section difficulty-rationale` 注释）
     validations:
       required: true
   - type: textarea
     id: background
     attributes:
       label: 问题背景
-      description: 用清晰自然的语言说明实际问题与价值，并关联上游 Issue、邮件列表或代码位置
+      description: 用平实自然的语言说明真实痛点与价值，再衔接上游 Issue、邮件列表或代码位置；涉及目录结构时使用 `tree` 代码块（英文版写入 `mfcp:section background` 注释）
     validations:
       required: true
   - type: textarea
     id: goals
     attributes:
       label: 目标与交付内容
-      description: 说明预期行为、修改范围与具体交付物
+      description: 说明预期行为、修改范围与具体交付物（英文版写入 `mfcp:section goals` 注释）
     validations:
       required: true
   - type: textarea
     id: prerequisites
     attributes:
       label: 实践条件
-      description: 知识要求、硬件或 QEMU 环境、开发工具与上游版本要求
+      description: 知识要求、硬件或 QEMU 环境、开发工具与上游版本要求（英文版写入 `mfcp:section prerequisites` 注释）
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
       label: 验收条件
-      description: 写明技术验证步骤与证据要求，以及目标仓库的共同作者标签、签署顺序与 DCO 规则
+      description: 写明技术验证步骤与证据要求，以及目标仓库的共同作者标签、签署顺序与 DCO 规则（英文版写入 `mfcp:section acceptance` 注释）
     validations:
       required: true
   - type: textarea
     id: community
     attributes:
       label: 交流群与每周交流会
-      description: 保留默认交流群与每周交流会入口
+      description: 保留默认交流群与每周交流会入口（已内置 `mfcp:section community` 英文注释）
       value: |
         <!-- mfcp:section community
         ### Community & Weekly Meetings
@@ -94,16 +116,16 @@ body:
     id: mentor
     attributes:
       label: 导师
-      description: 填写指导需求；维护者可通过 `@mfcp-bot mentor @用户名` 正式配置导师
+      description: 填写指导需求；维护者可通过 `@mfcp-bot mentor @用户名` 正式配置导师（英文版写入 `mfcp:section mentor` 注释）
     validations:
       required: true
   - type: textarea
     id: schedule
     attributes:
       label: 时间安排
-      description: 可选：预计参与时间、依赖条件或对应活动期次
+      description: 可选：预计参与时间、依赖条件或对应活动期次（英文版写入 `mfcp:section schedule` 注释）
   - type: textarea
     id: references
     attributes:
       label: 参考资料
-      description: 可选：相关文档、规格书与源码链接
+      description: 可选：相关文档、规格书与源码链接（英文版写入 `mfcp:section references` 注释）
