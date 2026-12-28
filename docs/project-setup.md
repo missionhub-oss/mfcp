@@ -5,7 +5,7 @@
 | 内容 | 维护位置 | 核对事项 |
 | --- | --- | --- |
 | 项目资料 | `projects/<project>/README.md`、`projects/README.md` | 官方入口、源码仓库、实践方向、验证与贡献要求 |
-| README 展示 | `README.md`、`README.zh-CN.md`、`images/` | 双语徽章、图文条目、图片替代文本、来源和生成说明 |
+| README 展示 | `README.md`、`README.en.md`、`images/` | 实践方向表格、运行 `npm run generate:readme-svg` 刷新 SVG |
 | 静态页面 | `site/content.mjs`、`site/index.njk`、`site/site.css` | 项目卡片、描述、跳转地址与不同宽度下的排列 |
 | 项目标签 | `.github/labels.json` 与 GitHub 仓库的 Labels | 使用一致的 `project/<project>` 名称、颜色与说明；远端标签需要实际创建 |
 | 任务表单 | `.github/ISSUE_TEMPLATE/01-task.yml` | 项目选项可选，任务原生 Type 为 `Task` |

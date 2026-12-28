@@ -1,203 +1,99 @@
 <div align="center">
 
-<p><sub>PROCESS MISSION · OPEN SOURCE</sub></p>
-<h1>Mission Forge Contributor Program（MFCP）</h1>
+<p><sub>MissionHub · 开源社区</sub></p>
+<h1>MFCP 开源人才培养计划</h1>
 <p>
-  <strong>Learn · Build · Contribute · Grow</strong><br>
-  Develop engineering skills through real open-source contributions.
+  <strong>学习 · 实践 · 贡献 · 成长</strong><br>
+  MFCP 开源人才培养计划，通过真实开源贡献积累工程经验。
 </p>
 
-<p>
-  <a href="projects/zephyr/README.md"><img src="https://img.shields.io/badge/Zephyr-7A51C2?style=flat-square" alt="Explore Zephyr"></a>
-  <a href="projects/linux/README.md"><img src="https://img.shields.io/badge/Linux-315879?style=flat-square&amp;logo=linux&amp;logoColor=white" alt="Explore Linux"></a>
-  <a href="projects/yocto/README.md"><img src="https://img.shields.io/badge/Yocto-168681?style=flat-square" alt="Explore Yocto"></a>
-  <a href="projects/humanize/README.md"><img src="https://img.shields.io/badge/Humanize-4D7C0F?style=flat-square" alt="Explore Humanize"></a>
-  <a href="projects/qemu/README.md"><img src="https://img.shields.io/badge/QEMU-FF6600?style=flat-square" alt="Explore QEMU"></a>
-  <a href="programs/2026/README.md"><img src="https://img.shields.io/badge/Program-2026-d29922?style=flat-square" alt="Program 2026"></a>
-</p>
-
-<p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
-<p>
-  <a href="https://missionhub-oss.github.io/mfcp/">Website</a> ·
-  <a href="docs/program.md">Get started</a> ·
-  <a href="projects/README.md">Explore projects</a> ·
-  <a href="programs/2026/README.md">Program 2026</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a>
-</p>
+<p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
 </div>
 
----
+<p align="center">
+  <a href="https://missionhub-oss.github.io/mfcp/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="images/readme-portal-zh-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="images/readme-portal-zh-light.svg">
+      <img src="images/readme-portal-zh-light.svg" width="100%" alt="进入 MFCP 开源人才培养计划官网">
+    </picture>
+  </a>
+</p>
 
-MFCP is a contributor development program initiated by the **MissionHub community**.
-It brings together open-source learning, mentorship, practical project work,
-and contribution assessments to help participants build engineering experience.
+所有浏览、选任务、读指南、看活动与查进度的入口均在 **[MFCP 官网](https://missionhub-oss.github.io/mfcp/)**；本仓库保存参与规则、身份登记与任务讨论，代码贡献直接提交至对应上游仓库。
 
-This repository hosts participation guidelines, project resources, program
-records, and contribution tracking. Code contributions go to the corresponding
-upstream projects. Supporting guides are currently available in Chinese.
+## 新手怎么开始
 
-## Getting started: your first PR
+1. **先完成注册**：按[参与者注册说明](participants/README.md)提交注册 PR（使用本人真实姓名拼音签署 DCO，详见[贡献指南](CONTRIBUTING.md#提交格式与-dco)）。未注册账号提交的 Issue 会由 MFCP Bot 回复指引并自动关闭，PR 讨论区保持开放。
+2. **先读开源贡献指南**（无开源经验推荐）：在官网阅读[开源贡献指南](https://missionhub-oss.github.io/mfcp/projects/)，熟悉开发环境、DCO 与上游提交流程。
+3. **去任务广场选任务**：打开[任务广场](https://missionhub-oss.github.io/mfcp/tasks/)按项目、专题或「适合新手 L1」筛选，点击卡片进入对应 GitHub Issue 评论申领；也可直接浏览 [GitHub 开放任务](https://github.com/missionhub-oss/mfcp/issues?q=is%3Aissue+is%3Aopen+type%3ATask)。
+4. **边做边交流**：在任务 Issue、交流群或[每周交流会](https://missionhub-oss.github.io/website/meetings/mfcp/)向导师提问；成果合入上游并结算后，经验值与等级（L0–L4）同步展示在[我的进度](https://missionhub-oss.github.io/mfcp/profile/)与[开源道场](https://missionhub-oss.github.io/mfcp/leaderboard/)。
 
-> [!IMPORTANT]
-> **Every commit must include your DCO sign-off**, confirming your right to
-> contribute the work. Use your real full name in English; for a Chinese
-> name, use the full Pinyin spelling of your real name.
+<p align="center">
+  <a href="https://missionhub-oss.github.io/mfcp/tasks/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="images/readme-tasks-zh-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="images/readme-tasks-zh-light.svg">
+      <img src="images/readme-tasks-zh-light.svg" width="100%" alt="打开 MFCP 任务广场筛选开源实践任务">
+    </picture>
+  </a>
+</p>
 
-Fork this repository, follow the [registration guide](participants/README.md)
-to add your identity file, and open a PR against `main`.
+## 实践方向
 
-## Explore the projects
+| 方向 | 实践内容 | 网页指南 | 仓库资料 |
+| --- | --- | --- | --- |
+| **Zephyr** | 实时嵌入式系统、板级支持、设备驱动与端侧运行时 | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/zephyr/) | [`projects/zephyr/`](projects/zephyr/README.md) |
+| **Linux** | Linux 内核驱动/文档、openRuyi 打包与 Sashiko 评审工具 | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/linux/) | [`projects/linux/`](projects/linux/README.md) |
+| **Yocto Project** | 嵌入式 Linux 配方、软件层组织、镜像构建与文档 | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/yocto/) | [`projects/yocto/`](projects/yocto/README.md) |
+| **Humanize** | 编程 Agent 协作工作流、CLI、安全沙箱与网页界面 | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/humanize/) | [`projects/humanize/`](projects/humanize/README.md) |
+| **QEMU** | 虚拟硬件、SoC 与板级外设模型、启动验证与 qtest | [贡献指南 ↗](https://missionhub-oss.github.io/mfcp/projects/qemu/) | [`projects/qemu/`](projects/qemu/README.md) |
 
-Choose a project and build experience through practical contributions.
+## 更多入口
 
-<table width="100%">
-  <tr>
-    <td width="50%" valign="middle">
-      <h3><a href="projects/zephyr/README.md">Zephyr</a></h3>
-      <p><strong>Build for the real-time world.</strong></p>
-      <p>Explore board support, drivers, and samples. Validate behavior on embedded platforms and improve tests and documentation.</p>
-      <p><a href="projects/zephyr/README.md">Explore Zephyr →</a></p>
-    </td>
-    <td width="50%" align="center" valign="middle">
-      <a href="projects/zephyr/README.md"><img src="images/zephyr.png" width="100%" alt="Zephyr: a development board inspired by the community's nRF52840 DK photograph"></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="middle">
-      <a href="projects/linux/README.md"><img src="images/linux.png" width="100%" alt="Illustration of a penguin beside a processor and circuit traces"></a>
-    </td>
-    <td width="50%" valign="middle">
-      <h3><a href="projects/linux/README.md">Linux</a></h3>
-      <p><strong>Build experience with kernels and distributions.</strong></p>
-      <p>Investigate kernel issues, work on drivers, and contribute tests and documentation. Maintain openRuyi packages and validate RISC-V systems within the Linux track.</p>
-      <p><a href="projects/linux/README.md">Explore Linux →</a></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="middle">
-      <h3><a href="projects/yocto/README.md">Yocto Project</a></h3>
-      <p><strong>Build an embedded Linux system.</strong></p>
-      <p>Work with recipes and layers, assemble images, and validate builds for a target platform.</p>
-      <p><a href="projects/yocto/README.md">Explore Yocto Project →</a></p>
-    </td>
-    <td width="50%" align="center" valign="middle">
-      <a href="projects/yocto/README.md"><img src="images/yocto.png" width="100%" alt="Yocto Project: an embedded computer and mountains inspired by the official website"></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="middle">
-      <a href="projects/humanize/README.md"><img src="images/humanize.png" width="100%" alt="Humanize: a terminal with coding, review and verification panels"></a>
-    </td>
-    <td width="50%" valign="middle">
-      <h3><a href="projects/humanize/README.md">Humanize</a></h3>
-      <p><strong>Build reliable coding-agent workflows.</strong></p>
-      <p>Contribute to agent workflows, CLI and desktop tools. Improve agent integrations, tests and documentation, and validate changes through upstream review.</p>
-      <p><a href="projects/humanize/README.md">Explore Humanize →</a></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="middle">
-      <h3><a href="projects/qemu/README.md">QEMU</a></h3>
-      <p><strong>Develop and validate virtual hardware.</strong></p>
-      <p>Work on board and SoC models, peripherals, boot flows and qtest. Contribute to processmission/qemu and participate in upstream patch review through qemu-devel.</p>
-      <p><a href="projects/qemu/README.md">Explore QEMU →</a></p>
-    </td>
-    <td width="50%" align="center" valign="middle">
-      <a href="projects/qemu/README.md"><img src="images/qemu.png" width="100%" alt="QEMU: an illustrated computer displaying a virtual development board with processor and peripheral components"></a>
-    </td>
-  </tr>
-</table>
+[联合培养与活动 ↗](https://missionhub-oss.github.io/mfcp/activities/) ·
+[技术博客 ↗](https://missionhub-oss.github.io/mfcp/blogs/) ·
+[招聘 ↗](https://missionhub-oss.github.io/mfcp/jobs/) ·
+[参与规则](docs/program.md) ·
+[贡献者等级](docs/levels.md) ·
+[贡献评估](docs/assessment.md) ·
+[导师指导](docs/mentorship.md) ·
+[津贴与奖励](docs/stipends.md) ·
+[2026 年度安排](programs/2026/README.md)
 
-## Start contributing
-
-1. **Register through a PR.** Fork this repository, add your GitHub identity
-   file under [`participants/`](participants/README.md), and submit a registration
-   PR. Participation starts after maintainer review and merge.
-2. **Choose a project.** Read the [participation guidelines](docs/program.md),
-   explore the project guides and review the
-   [Program 2026](programs/2026/README.md).
-3. **Claim a task.** Find an open Issue with native type `Task`, then filter
-   by project and difficulty.
-   Comment with your experience, availability and development environment.
-   After mentor confirmation, a maintainer assigns the Issue to you and records
-   the agreed scope and goals. See the [claiming guide](CONTRIBUTING.md#申领任务).
-4. **Build and share evidence.** Complete the work, record actual validation
-   results, and link upstream submissions for review and assessment.
-
-Unregistered accounts' issues receive a registration reply from MFCP Bot and are
-automatically closed, and their issue comments are automatically deleted. PR
-discussions remain open. Processing occurs after submission, so content may
-briefly be visible. Registration is a participation prerequisite; contributor
-levels are assessed through task outcomes.
-
-**2026 status:** Recruitment has yet to be announced. Dates, mentors, available
-tasks, and incentives will be published in the [annual program](programs/2026/README.md).
-
-## Grow through practice
-
-| Area | What you will find |
-| --- | --- |
-| [Contributor levels](docs/levels.md) | L0–L4 capability descriptions and evidence for progression |
-| [Assessments](docs/assessment.md) | Criteria for engineering quality, validation, collaboration, and impact |
-| [Mentorship](docs/mentorship.md) | Mentor and participant responsibilities, communication, and coordination |
-| [Stipends and rewards](docs/stipends.md) | Requirements for announcing incentives and payment conditions |
-
-## Find your way around
-
-| Directory | Contents |
-| --- | --- |
-| [`docs/`](docs/program.md) | Participation, levels, assessments, incentives, and mentorship |
-| [`projects/`](projects/README.md) | Long-term learning resources and practical guidance for each project |
-| [`programs/`](programs/README.md) | Annual program announcements, assessments, and contribution records |
-
-The repository organization draws on [CNCF Mentoring](https://github.com/cncf/mentoring),
-keeping program guidance and historical records together in one repository.
-
-## Join the community groups
+## 加入社区交流群
 
 <div align="center">
 
-<p>Scan with Feishu or click a link below to join the community groups, ask questions, and share your progress.</p>
+<p>欢迎扫码加入交流群，并关注每周四 20:00 <strong>MFCP Meetup</strong> 与每周五 14:00 <strong>进展答疑周会</strong>（<a href="https://missionhub-oss.github.io/website/meetings/mfcp/">会议日程 ↗</a>）。</p>
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=d5cqd95c-407b-4c87-8bb0-fd7293fa0193">
-        <img src="images/missionhub-feishu-group.png" width="220" alt="QR code for joining the MissionHub Community Feishu Main Group">
+      <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f">
+        <img src="images/mfcp-feishu-group.png" width="190" alt="MFCP 开源人才培养计划飞书总群入群二维码">
       </a><br>
-      <strong><a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=d5cqd95c-407b-4c87-8bb0-fd7293fa0193">MissionHub Community Feishu Group ↗</a></strong><br>
-      <sub>MissionHub open-source community discussions</sub>
+      <strong><a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f7e4f">MFCP 开源人才培养计划飞书总群 ↗</a></strong><br>
+      <sub>实践任务认领、导师答疑与进展同步</sub>
     </td>
     <td align="center" width="50%">
-      <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f">
-        <img src="images/mfcp-feishu-group.png" width="220" alt="QR code for joining the MFCP Feishu Main Group">
+      <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=d5cqd95c-407b-4c87-8bb0-fd7293fa0193">
+        <img src="images/missionhub-feishu-group.png" width="190" alt="MissionHub 开源社区飞书总群入群二维码">
       </a><br>
-      <strong><a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=527me045-a711-4288-adf2-c3d677f04e4f">MFCP Feishu Main Group ↗</a></strong><br>
-      <sub>MFCP tasks, mentorship, and contributor Q&amp;A</sub>
+      <strong><a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=d5cqd95c-407b-4c87-8bb0-fd7293fa0193">MissionHub 开源社区飞书总群 ↗</a></strong><br>
+      <sub>开源社区综合交流与上游技术讨论</sub>
     </td>
   </tr>
 </table>
 
 <p>
-  <strong>Regional QQ Groups</strong><br>
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8">Central China (华中群) ↗</a> ·
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk">South China (华南群) ↗</a> ·
-  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW">North China (华北群) ↗</a>
+  <strong>QQ 区域交流群</strong>：
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=DpS5erdc25CDHmeMSxemwEwOamfLgsrz&jump_from=webapi&authKey=arTIey5FWXOjObYDrJ8FkuXv52/ayr9y1vBY9cgYJDSACAUcsMVzrU2rVgBEz0X8">华中群 ↗</a> ·
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=p383JbGseaJN-qWQGw4dKzHKdX5qCqI0&jump_from=webapi&authKey=NeNfolNH6fvygzs5mfVKJO/a0HYEXeFpgHVaaf8QXzhfIfEnRNvSEk+EeZdsCcvk">华南群 ↗</a> ·
+  <a href="https://qm.qq.com/cgi-bin/qm/qr?k=mg_2JkSrmyY6ln25R0dKMd-_ajJeOsoQ&jump_from=webapi&authKey=wqyDrb7cP/vRTHkRsJuTyilaxbNNqZU6O71IJaFs8H4dpgr6nJj9vsHyTNV6hGmW">华北群 ↗</a>
+  &nbsp;|&nbsp;
+  <strong>Discord</strong>：<a href="https://discord.gg/xVs3eKXfKc">MissionHub Discord ↗</a>
 </p>
-
-<p>
-  <strong>Discord Community</strong><br>
-  <a href="https://discord.gg/xVs3eKXfKc">Join MissionHub Discord ↗</a>
-</p>
-
-<details>
-  <summary>Explore resources in the groups</summary>
-  <p>
-    Past community discussions<br>
-    Meeting and event recordings<br>
-    Presentation slides and learning materials
-  </p>
-</details>
 
 </div>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="308" viewBox="0 0 1200 308" role="img" aria-label="Task Plaza">
+  <rect x="0.5" y="0.5" width="1199" height="307" rx="14" fill="#F7F7F5" stroke="#E2E2DC"/>
+  <path d="M 16 28 V 16 H 28" fill="none" stroke="#C8C8C0" stroke-width="1.4"/>
+  <path d="M 1172 16 H 1184 V 28" fill="none" stroke="#C8C8C0" stroke-width="1.4"/>
+  <path d="M 16 280 V 292 H 28" fill="none" stroke="#C8C8C0" stroke-width="1.4"/>
+  <path d="M 1172 292 H 1184 V 280" fill="none" stroke="#C8C8C0" stroke-width="1.4"/>
+
+  <!-- Header row: Official MFCP logo, large Task Plaza title, Beginner L1 pill, and primary CTA -->
+  <g transform="translate(56, 34) scale(0.6875)">
+    <path d="M0 0H50L64 14V25L41 34L35 31L0 39Z" fill="#17181c"/>
+    <path d="M0 39L35 31L41 34L64 25V64H0Z" fill="#e84c22"/>
+    <path d="M55 0H64V9Z" fill="#e84c22"/>
+    <path d="M6 28V6H11.2L16.5 16L21.8 6H27V28H22.4V14.8L16.5 24.8L10.6 14.8V28Z" fill="#e84c22"/>
+    <path d="M31.5 29V9H46.5V13.2H36.3V17H44.5V21H36.3V29Z" fill="#e84c22"/>
+    <path d="M23 38H37V41.8H27.2V50.2H37V54H23Z" fill="#ffffff"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M41.5 41H55L56.5 42.5V50.2L55 51.7H45.7V57H41.5V41ZM45.7 44.6V48.1H52.3V44.6H45.7Z" fill="#ffffff"/>
+  </g>
+  <text x="116" y="68" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="32" font-weight="800" fill="#15161A">Task Plaza</text>
+
+  <rect x="772" y="38" width="140" height="42" rx="21" fill="#FFF0EB" stroke="#E84C22" stroke-width="1.3"/>
+  <text x="842" y="65" text-anchor="middle" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#E84C22">Beginner L1</text>
+
+  <rect x="926" y="34" width="218" height="50" rx="8" fill="#E84C22"/>
+  <text x="1035" y="66" text-anchor="middle" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">Open Task Plaza ↗</text>
+
+  <line x1="56" y1="96" x2="1144" y2="96" stroke="#E2E2DC" stroke-width="1"/>
+
+  <!-- Row 1: Projects -->
+  <text x="56" y="139" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16.5" font-weight="700" fill="#5B5C63">Projects</text>
+  <rect x="152" y="114" width="105" height="38" rx="19" fill="#15161A" stroke="#15161A" stroke-width="1.2"/>
+  <text x="204.5" y="139" text-anchor="middle" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="600" fill="#F7F7F5">Zephyr</text>
+  <rect x="269" y="114" width="93.5" height="38" rx="19" fill="#FFFFFF" stroke="#E2E2DC" stroke-width="1.2"/>
+  <text x="315.75" y="139" text-anchor="middle" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="600" fill="#26272C">Linux</text>
+  <rect x="374.5" y="114" width="93.5" height="38" rx="19" fill="#FFFFFF" stroke="#E2E2DC" stroke-width="1.2"/>
+  <text x="421.25" y="139" text-anchor="middle" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="600" fill="#26272C">Yocto</text>
+  <rect x="480" y="114" width="128" height="38" rx="19" fill="#FFFFFF" stroke="#E2E2DC" stroke-width="1.2"/>
+  <text x="544" y="139" text-anchor="middle" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="600" fill="#26272C">Humanize</text>
+  <rect x="620" y="114" width="92" height="38" rx="19" fill="#FFFFFF" stroke="#E2E2DC" stroke-width="1.2"/>
+  <text x="666" y="139" text-anchor="middle" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="600" fill="#26272C">QEMU</text>
+
+  <!-- Row 2: Featured Tracks / Groups -->
+  <text x="56" y="213" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16.5" font-weight="700" fill="#5B5C63">Tracks</text>
+  <g>
+    <rect x="152" y="178" width="236" height="88" rx="10" fill="#FFFFFF" stroke="#E84C22" stroke-width="1.35" stroke-opacity="0.68"/>
+    <text x="170" y="213" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17.5" font-weight="700" fill="#15161A">HUST · RK3568</text>
+    <circle cx="366" cy="204" r="4.5" fill="#E84C22">
+      <animate attributeName="opacity" values="0.45;1;0.45" dur="3.2s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="170" y="238" width="200" height="7" rx="3.5" fill="#E6E6E0"/>
+    <rect x="170" y="238" width="16" height="7" rx="3.5" fill="#16A34A"/>
+    <rect x="188" y="238" width="48" height="7" rx="3.5" fill="#2563EB"/>
+  </g>
+  <g>
+    <rect x="404" y="178" width="236" height="88" rx="10" fill="#FFFFFF" stroke="#E84C22" stroke-width="1.35" stroke-opacity="0.68"/>
+    <text x="422" y="213" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17.5" font-weight="700" fill="#15161A">zLLM Runtime</text>
+    <circle cx="618" cy="204" r="4.5" fill="#E84C22">
+      <animate attributeName="opacity" values="0.45;1;0.45" dur="3.2s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="422" y="238" width="200" height="7" rx="3.5" fill="#E6E6E0"/>
+    <rect x="422" y="238" width="28" height="7" rx="3.5" fill="#16A34A"/>
+    <rect x="452" y="238" width="40" height="7" rx="3.5" fill="#2563EB"/>
+  </g>
+  <g>
+    <rect x="656" y="178" width="236" height="88" rx="10" fill="#FFFFFF" stroke="#E2E2DC" stroke-width="1.1" stroke-opacity="1"/>
+    <text x="674" y="213" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17.5" font-weight="700" fill="#15161A">Yocto Docs</text>
+    <circle cx="870" cy="204" r="3.5" fill="#C8C8C0"/>
+    <rect x="674" y="238" width="200" height="7" rx="3.5" fill="#E6E6E0"/>
+    <rect x="674" y="238" width="12" height="7" rx="3.5" fill="#16A34A"/>
+    <rect x="688" y="238" width="84" height="7" rx="3.5" fill="#2563EB"/>
+  </g>
+  <g>
+    <rect x="908" y="178" width="236" height="88" rx="10" fill="#FFFFFF" stroke="#E2E2DC" stroke-width="1.1" stroke-opacity="1"/>
+    <text x="926" y="213" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17.5" font-weight="700" fill="#15161A">ROCK 5B / RK3588</text>
+    <circle cx="1122" cy="204" r="3.5" fill="#C8C8C0"/>
+    <rect x="926" y="238" width="200" height="7" rx="3.5" fill="#E6E6E0"/>
+    <rect x="926" y="238" width="88" height="7" rx="3.5" fill="#16A34A"/>
+    <rect x="1016" y="238" width="52" height="7" rx="3.5" fill="#2563EB"/>
+  </g>
+</svg>
