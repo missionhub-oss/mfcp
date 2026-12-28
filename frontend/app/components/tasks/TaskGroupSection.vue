@@ -68,14 +68,19 @@ Usage:
       </div>
     </div>
 
-    <div v-if="expanded" class="task-group__grid">
+    <div v-if="expanded" class="task-group__list">
       <TaskCard
-        v-for="task in tasks"
+        v-for="(task, idx) in tasks"
         :key="task.number"
         :task="task"
         :project-name="projectName"
+        :rules-points="rulesPoints"
+        :step-number="idx + 1"
+        :selected="selectedTaskNumber === task.number"
+        :muted-when-completed="mutedWhenCompleted"
         hide-group
         @open="emit('openTask', $event)"
+        @hover="emit('hoverTask', $event)"
       />
     </div>
   </Panel>
@@ -92,12 +97,16 @@ const props = defineProps<{
   group: TaskGroupItem;
   tasks: SearchTask[];
   projectName: (id: string) => string;
+  rulesPoints?: number[];
+  selectedTaskNumber?: number | null;
+  mutedWhenCompleted?: boolean;
   defaultExpanded?: boolean;
 }>();
 
 const emit = defineEmits<{
   openGroup: [number: number];
   openTask: [number: number];
+  hoverTask: [number | null];
 }>();
 
 const {localized} = useI18n();
@@ -231,7 +240,7 @@ function onOpenGroup(event: MouseEvent) {
 .task-group__bar-fill {
   display: block;
   height: 100%;
-  background: var(--ef-gain);
+  background: var(--ef-success);
   transition: width var(--ef-duration-fast) var(--ef-ease-standard);
 }
 
@@ -255,11 +264,11 @@ function onOpenGroup(event: MouseEvent) {
   gap: 0.5rem;
 }
 
-.task-group__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-  gap: 1rem;
-  padding: 1rem;
+.task-group__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
 }
 
 @media (max-width: 780px) {

@@ -84,6 +84,21 @@ export interface TaskDependencyRef {
   status: 'available' | 'claimed' | 'completed' | 'closed';
 }
 
+export type BriefSectionKind =
+  | 'intro'
+  | 'background'
+  | 'goals'
+  | 'acceptance'
+  | 'requirements'
+  | 'references'
+  | 'contact'
+  | 'general';
+
+export interface BriefSection {
+  kind: BriefSectionKind;
+  html: string;
+}
+
 export interface TaskGroupItem {
   number: number;
   title: string;
@@ -113,6 +128,8 @@ export interface TaskGroupItem {
   summaryI18n: Localized;
   bodyHtml: string;
   bodyHtmlEn: string | null;   // null when the issue has no English version
+  bodySections?: BriefSection[];
+  bodySectionsEn?: BriefSection[] | null;
   taskNumbers: number[];
   levelRange: [number, number] | null;
   stats: {
@@ -154,6 +171,8 @@ export interface TaskItem {
   objectives: string[];
   bodyHtml: string;
   bodyHtmlEn: string | null;   // null when the issue has no English version
+  bodySections?: BriefSection[];
+  bodySectionsEn?: BriefSection[] | null;
   groupNumber?: number | null;
   groupTitle?: string | null;
   groupTitleI18n?: Localized | null;
