@@ -255,15 +255,15 @@ function cleanBriefSentence(raw) {
   return truncateClean(candidate, isMostlyAscii(candidate) ? 120 : 84);
 }
 
-// 摘要优先级：问题背景 → 难度依据 → 目标 → 整篇正文，取到第一段可用的话就停
+// 摘要优先级：问题背景 → 目标 → 难度依据 → 整篇正文，取到第一段可用的话就停
 export function extractSummary(body) {
   if (!body) return '';
   const cleanedBody = stripGroupMetaSections(body.replace(/<!--[\s\S]*?-->/g, ''));
   const candidates = [
     extractSection(cleanedBody, /^overview\b|活动说明|背景与/i),
     extractSection(cleanedBody, /^background\b|问题背景/i),
-    extractSection(cleanedBody, /^difficulty rationale\b|难度依据/i),
     extractSection(cleanedBody, /^goals?\b|目标与交付/i),
+    extractSection(cleanedBody, /^difficulty rationale\b|难度依据/i),
     cleanedBody,
   ];
   for (const candidate of candidates) {

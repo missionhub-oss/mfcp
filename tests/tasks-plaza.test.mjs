@@ -332,9 +332,18 @@ test('Chinese issues take their English version and metadata from comments', () 
       '<!-- mfcp:section mentor', '### Mentor', '', 'Weekly reviews.', '-->', '',
       '<!-- mfcp-mentor:start -->', '', 'Mentor: [@zevorn](https://github.com/zevorn)', '', '<!-- mfcp-mentor:end -->', '',
       '每周评审。', '',
+      '### 难度依据', '',
+      '<!-- mfcp:section difficulty-rationale', '### Difficulty rationale', '', 'Independent driver work.', '-->', '',
+      '独立驱动开发与验证。', '',
       '### 问题背景', '',
       '<!-- mfcp:section background', '### Background', '', 'The `a --&gt; b` path has no driver yet.', '-->', '',
-      '上游尚未包含 PWM 驱动。',
+      '上游尚未包含 PWM 驱动。', '',
+      '### 目标与交付内容', '',
+      '<!-- mfcp:section goals', '### Goals and deliverables', '', 'Implement PWM driver.', '-->', '',
+      '实现 PWM 驱动。', '',
+      '### 验收条件', '',
+      '<!-- mfcp:section acceptance', '### Acceptance criteria', '', 'Pass twister.', '-->', '',
+      '通过 twister 测试。',
     ].join('\n'),
   };
   const group = {
@@ -358,11 +367,13 @@ test('Chinese issues take their English version and metadata from comments', () 
   assert.deepEqual(item.projects, ['zephyr', 'linux']);
   assert.deepEqual(item.mentors, ['zevorn']);
 
-  // The background comes first in both languages, and the bot's mentor block appears in both.
+  // Background, goals, then difficulty rationale come first in both languages, and the bot's mentor block appears in both.
   const zh = load(item.bodyHtml);
   const en = load(item.bodyHtmlEn);
-  assert.deepEqual(zh('h3').toArray().map(node => zh(node).text()), ['问题背景', '导师']);
-  assert.deepEqual(en('h3').toArray().map(node => en(node).text()), ['Background', 'Mentor']);
+  assert.deepEqual(zh('h3').toArray().map(node => zh(node).text()), ['问题背景', '目标与交付内容', '难度依据', '验收条件', '导师']);
+  assert.deepEqual(en('h3').toArray().map(node => en(node).text()), ['Background', 'Goals and deliverables', 'Difficulty rationale', 'Acceptance criteria', 'Mentor']);
+  assert.deepEqual(item.bodySections.map(section => section.kind), ['background', 'goals', 'requirements', 'acceptance', 'contact']);
+  assert.deepEqual(item.bodySectionsEn.map(section => section.kind), ['background', 'goals', 'requirements', 'acceptance', 'contact']);
   assert.match(zh.text(), /上游尚未包含 PWM 驱动。[\s\S]*@zevorn[\s\S]*每周评审。/);
   assert.match(en.text(), /The a --> b path has no driver yet\.[\s\S]*@zevorn[\s\S]*Weekly reviews\./);
   assert.doesNotMatch(zh.text(), /driver yet|Weekly reviews/);

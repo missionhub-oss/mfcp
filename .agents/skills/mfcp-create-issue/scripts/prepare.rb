@@ -19,9 +19,9 @@ TASK_METADATA_FIELD_IDS = %w[project difficulty].freeze
 # Fallback headings if reading an older template commit before headings lived in the template itself.
 FALLBACK_ENGLISH_HEADINGS = {
   '01-task.yml' => {
-    'difficulty-rationale' => 'Difficulty rationale',
     'background' => 'Background',
     'goals' => 'Goals and deliverables',
+    'difficulty-rationale' => 'Difficulty rationale',
     'prerequisites' => 'Prerequisites',
     'acceptance' => 'Acceptance criteria',
     'community' => 'Community & Weekly Meetings',
