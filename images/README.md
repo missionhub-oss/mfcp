@@ -1,4 +1,20 @@
-# Project illustrations
+# Images
+
+## README portal SVGs
+
+Minimal vector portal banners embedded in `README.md` (Chinese default) and
+`README.en.md` (English), generated deterministically from `site/content.mjs`
+by `npm run generate:readme-svg` (check freshness with
+`node scripts/generate-readme-svg.mjs --check`):
+
+| File | Subject |
+| --- | --- |
+| [readme-portal-zh-light.svg](readme-portal-zh-light.svg) / [dark](readme-portal-zh-dark.svg) | MFCP web portal entry card (Chinese) |
+| [readme-portal-en-light.svg](readme-portal-en-light.svg) / [dark](readme-portal-en-dark.svg) | MFCP web portal entry card (English) |
+| [readme-tasks-zh-light.svg](readme-tasks-zh-light.svg) / [dark](readme-tasks-zh-dark.svg) | MFCP Task Plaza schematic card (Chinese) |
+| [readme-tasks-en-light.svg](readme-tasks-en-light.svg) / [dark](readme-tasks-en-dark.svg) | MFCP Task Plaza schematic card (English) |
+
+## Project illustrations
 
 The English and Chinese READMEs share these named project illustrations:
 

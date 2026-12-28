@@ -7,7 +7,7 @@ contact_links:
     url: https://missionhub-oss.github.io/mfcp/tasks/
     about: 按项目、专题与难度浏览可申领的开源实践任务 / Browse available tasks by project, group, and level
   - name: 阅读开源贡献指南 / Read Contribution Guides
-    url: https://missionhub-oss.github.io/mfcp/guides/
+    url: https://missionhub-oss.github.io/mfcp/projects/
     about: 查看 Linux、Zephyr、QEMU 等社区贡献与提交规范 / Read contribution and patch submission guides
   - name: 申领已有任务 / Claim a Task
     url: https://github.com/missionhub-oss/mfcp/blob/main/CONTRIBUTING.md#申领任务

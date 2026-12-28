@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="MFCP">
+  <defs>
+    <radialGradient id="glow-primary" cx="44%" cy="42%" r="54%">
+      <stop offset="0%" stop-color="#E84C22" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#E84C22" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#E84C22" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-ember" cx="62%" cy="62%" r="50%">
+      <stop offset="0%" stop-color="#FF5A2B" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FF5A2B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="slash-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E84C22" stop-opacity="0.18"/>
+      <stop offset="32%" stop-color="#E84C22" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FF5A2B" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="dot-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="cp-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#E84C22" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="419" rx="14" fill="#F7F7F5" stroke="#E2E2DC"/>
+  <path d="M 16 28 V 16 H 28" fill="none" stroke="#C8C8C0" stroke-width="1.4"/>
+  <path d="M 1172 16 H 1184 V 28" fill="none" stroke="#C8C8C0" stroke-width="1.4"/>
+  <path d="M 16 392 V 404 H 28" fill="none" stroke="#C8C8C0" stroke-width="1.4"/>
+  <path d="M 1172 404 H 1184 V 392" fill="none" stroke="#C8C8C0" stroke-width="1.4"/>
+
+  <!-- Subtle architectural diagonal accent lines -->
+  <line x1="0" y1="360" x2="540" y2="0" stroke="#E2E2DC" stroke-width="1" opacity="0.65"/>
+  <line x1="180" y1="420" x2="720" y2="0" stroke="#E2E2DC" stroke-width="1" opacity="0.45"/>
+
+  <!-- Left column: Official MFCP logo, monumental two-line headline, and primary CTA -->
+  <g transform="translate(60, 56) scale(0.8125)">
+    <path d="M0 0H50L64 14V25L41 34L35 31L0 39Z" fill="#17181c"/>
+    <path d="M0 39L35 31L41 34L64 25V64H0Z" fill="#e84c22"/>
+    <path d="M55 0H64V9Z" fill="#e84c22"/>
+    <path d="M6 28V6H11.2L16.5 16L21.8 6H27V28H22.4V14.8L16.5 24.8L10.6 14.8V28Z" fill="#e84c22"/>
+    <path d="M31.5 29V9H46.5V13.2H36.3V17H44.5V21H36.3V29Z" fill="#e84c22"/>
+    <path d="M23 38H37V41.8H27.2V50.2H37V54H23Z" fill="#ffffff"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M41.5 41H55L56.5 42.5V50.2L55 51.7H45.7V57H41.5V41ZM45.7 44.6V48.1H52.3V44.6H45.7Z" fill="#ffffff"/>
+  </g>
+  <text x="128" y="92" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="26" font-weight="800" letter-spacing="1.5" fill="#15161A">MFCP</text>
+
+  <text x="60" y="186" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="42" font-weight="800" letter-spacing="-0.8" fill="#15161A">Reshaping Open-Source</text>
+  <text x="60" y="250" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="42" font-weight="800" letter-spacing="-0.8" fill="#E84C22">Collaboration for AI Era</text>
+
+  <rect x="60" y="298" width="264" height="56" rx="8" fill="#E84C22"/>
+  <text x="192" y="333" text-anchor="middle" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Visit MFCP Website ↗</text>
+
+  <!-- Right column: Kinetic staggered MFCP forge artwork (matching HomeHero.vue) -->
+  <g>
+    <!-- Breathing crimson forge glows -->
+    <circle cx="877" cy="191" r="196" fill="url(#glow-primary)">
+      <animate attributeName="opacity" values="0.58;1;0.58" dur="5.6s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="184;206;184" dur="5.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="929" cy="239" r="158" fill="url(#glow-ember)">
+      <animate attributeName="opacity" values="0.9;0.45;0.9" dur="7.2s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="164;146;164" dur="7.2s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Angled -15deg tension hairline cross axes -->
+    <g transform="rotate(-15 895 205)" stroke="rgba(21,22,26,0.16)" stroke-width="1">
+      <line x1="685" y1="205" x2="1105" y2="205"/>
+      <line x1="895" y1="20" x2="895" y2="390"/>
+    </g>
+
+    <!-- Orbit 1: outer ring + glowing orange spark satellite (26s CW) -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="-15 895 205" to="345 895 205" dur="26s" repeatCount="indefinite"/>
+      <circle cx="895" cy="205" r="172" fill="none" stroke="rgba(21,22,26,0.22)" stroke-width="1.6"/>
+      <path d="M 895 33 A 172 172 0 0 1 1067 205" fill="none" stroke="#E84C22" stroke-width="2"/>
+      <path d="M 1067 205 A 172 172 0 0 1 895 377" fill="none" stroke="#E84C22" stroke-width="1.6" stroke-opacity="0.56"/>
+      <circle cx="895" cy="33" r="5" fill="#E84C22" filter="url(#dot-glow)"/>
+    </g>
+
+    <!-- Orbit 2: middle ring + ink satellite (18s CCW) -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="345 895 205" to="-15 895 205" dur="18s" repeatCount="indefinite"/>
+      <path d="M 767 205 A 128 128 0 0 1 895 77 A 128 128 0 0 1 1023 205" fill="none" stroke="#E84C22" stroke-width="1.6" stroke-opacity="0.52"/>
+      <circle cx="895" cy="77" r="3.4" fill="#15161A"/>
+    </g>
+
+    <!-- Orbit 3: inner dashed ring (42s CW) -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="-15 895 205" to="345 895 205" dur="42s" repeatCount="indefinite"/>
+      <circle cx="895" cy="205" r="88" fill="none" stroke="rgba(21,22,26,0.15)" stroke-width="1.2" stroke-dasharray="5 6"/>
+    </g>
+
+    <!-- Monumental diagonally staggered MF / CP floating typography -->
+    <g transform="translate(895, 205) skewY(-8)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 5; 4 -8; 0 5" dur="6.2s" repeatCount="indefinite"/>
+        <text x="-148" y="-2" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="146" font-weight="900" letter-spacing="-10" fill="#15161A">MF</text>
+        <circle cx="88" cy="-86" r="15" fill="#E84C22" filter="url(#dot-glow)">
+          <animate attributeName="r" values="13.5;16.5;13.5" dur="3.2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.86;1;0.86" dur="3.2s" repeatCount="indefinite"/>
+        </circle>
+        <text x="-84" y="102" font-family="'Space Grotesk', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="146" font-weight="900" letter-spacing="-10" fill="#E84C22" filter="url(#cp-shadow)">CP</text>
+      </g>
+    </g>
+
+    <!-- Bold angled -8deg crimson slash bar -->
+    <g transform="rotate(-8 1045 353)">
+      <rect x="755" y="351" width="300" height="5.5" rx="2.75" fill="url(#slash-grad)">
+        <animate attributeName="opacity" values="0.72;1;0.72" dur="4.8s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+  </g>
+</svg>
