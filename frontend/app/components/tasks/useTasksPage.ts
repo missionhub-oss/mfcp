@@ -23,6 +23,7 @@ export interface TasksPayload {
   builtAt: string;
   rulesPoints: number[];
   stats: {total: number; available: number; claimed: number; completed: number; closed: number};
+  projectStats?: Record<string, {total: number; available: number; claimed: number; completed: number}>;
   facets: {
     years: number[];
     levels: number[];
@@ -150,6 +151,7 @@ export function useTasksPage(payload: TasksPayload) {
 
   const baseProjects = payload.facets.projects ?? [];
   const levels = payload.facets.levels ?? [];
+  const rulesPoints = payload.rulesPoints ?? [0, 10, 30, 60, 100];
   const projectIds = baseProjects.map(project => project.id);
   const projectMap = new Map(baseProjects.map(project => [project.id, project.name]));
   const topicTagMap = new Map(TASK_TOPIC_TAGS.map(tag => [tag.id, tag]));
@@ -262,6 +264,22 @@ export function useTasksPage(payload: TasksPayload) {
     return true;
   }
 
+  const scopedForOverview = computed(() => {
+    const tokens = searchTokens.value;
+    return tasks.value.filter(task => {
+      if (!matchesStatus(task)) return false;
+      if (filters.readyOnly && !(task.status === 'available' && !task.isBlocked)) return false;
+      if (filters.level !== 'all' && String(task.level ?? '') !== filters.level) return false;
+      if (filters.tag !== 'all' && !(task.tags ?? []).includes(filters.tag)) return false;
+      if (filters.label && !(task.labels ?? []).some(label => label.toLowerCase() === filters.label)) return false;
+      if (filters.year !== 'all' && String(task.year ?? '') !== filters.year) return false;
+      if (tokens.length && !tokens.every(token => task._searchText.includes(token))) return false;
+      return true;
+    });
+  });
+
+  const totalOverviewCount = computed(() => scopedForOverview.value.length);
+
   const scopedForProject = computed(() => {
     const tokens = searchTokens.value;
     return tasks.value.filter(task => matchesFilters(task, tokens, 'project'));
@@ -282,6 +300,21 @@ export function useTasksPage(payload: TasksPayload) {
     ...project,
     count: projectCounts.value[project.id] ?? 0,
   })));
+
+  const projectStats = computed<Record<string, {total: number; available: number; claimed: number; completed: number}>>(() => {
+    if (payload.projectStats) return payload.projectStats;
+    const derived: Record<string, {total: number; available: number; claimed: number; completed: number}> = {};
+    for (const id of projectIds) {
+      const list = tasks.value.filter(task => task.projects.includes(id));
+      derived[id] = {
+        total: list.length,
+        available: list.filter(task => task.status === 'available').length,
+        claimed: list.filter(task => task.status === 'claimed').length,
+        completed: list.filter(task => task.status === 'completed').length,
+      };
+    }
+    return derived;
+  });
 
   const groupFacets = computed<GroupFacet[]>(() => {
     if (!groups.value.length) return [];
@@ -402,6 +435,31 @@ export function useTasksPage(payload: TasksPayload) {
 
   const activeProject = computed(() => projects.value.find(project => project.id === filters.project) ?? null);
 
+  const selectedGroup = computed<TaskGroupItem | null>(() => {
+    if (filters.group === 'all' || filters.group === 'standalone') return null;
+    return groups.value.find(group => String(group.number) === filters.group) ?? null;
+  });
+
+  const selectedGroupTasks = computed<SearchTask[]>(() => {
+    if (!selectedGroup.value) return [];
+    const byNumber = new Map(tasks.value.map(task => [task.number, task]));
+    return selectedGroup.value.taskNumbers
+      .map(num => byNumber.get(num))
+      .filter((task): task is SearchTask => Boolean(task));
+  });
+
+  /** Stable key for smooth list/header transitions; excludes search text so typing never flickers. */
+  const channelTransitionKey = computed(() => [
+    filters.mine,
+    filters.group,
+    filters.project,
+    filters.status,
+    filters.year,
+    filters.level,
+    filters.readyOnly ? 'ready' : 'any',
+    currentPage.value,
+  ].join('|'));
+
   // --- Active conditions, shown as removable chips ---
 
   const MINE_LABELS: Record<string, () => string> = {
@@ -468,10 +526,11 @@ export function useTasksPage(payload: TasksPayload) {
   }
 
   function selectProject(project: string) {
+    if (filters.mine !== 'all') selectMine('all');
     filters.project = project;
     if (filters.group !== 'all' && filters.group !== 'standalone') {
-      const selectedGroup = groups.value.find(g => String(g.number) === filters.group);
-      if (selectedGroup && filters.project !== 'all' && !selectedGroup.projects.includes(filters.project)) {
+      const selected = groups.value.find(g => String(g.number) === filters.group);
+      if (selected && filters.project !== 'all' && !selected.projects.includes(filters.project)) {
         filters.group = 'all';
       }
     }
@@ -479,8 +538,13 @@ export function useTasksPage(payload: TasksPayload) {
   }
 
   function selectGroup(group: string) {
+    if (filters.mine !== 'all') selectMine('all');
     filters.group = group;
     if (group !== 'all' && group !== 'standalone') {
+      const targetGroup = groups.value.find(g => String(g.number) === group);
+      if (targetGroup && filters.project !== 'all' && !targetGroup.projects.includes(filters.project)) {
+        filters.project = 'all';
+      }
       const groupTasks = tasks.value.filter(task => String(task.groupNumber ?? '') === group);
       if (groupTasks.length) {
         // Widen year/status automatically when a spotlight group lives in another year (e.g. 2027) or has no unclaimed tasks left.
@@ -496,6 +560,13 @@ export function useTasksPage(payload: TasksPayload) {
         }
       }
     }
+    filters.page = 1;
+  }
+
+  function selectAllChannel() {
+    if (filters.mine !== 'all') selectMine('all');
+    filters.project = 'all';
+    filters.group = 'all';
     filters.page = 1;
   }
 
@@ -798,11 +869,14 @@ export function useTasksPage(payload: TasksPayload) {
     groups,
     filters,
     levels,
+    rulesPoints,
     hasGroups,
     hasBlockedTasks,
     statusCounts,
     years,
     projects,
+    projectStats,
+    totalOverviewCount,
     totalProjectCount,
     groupFacets,
     standaloneCount,
@@ -815,6 +889,9 @@ export function useTasksPage(payload: TasksPayload) {
     pageCount,
     currentPage,
     activeProject,
+    selectedGroup,
+    selectedGroupTasks,
+    channelTransitionKey,
     activeItems,
     paginationStatus,
     activeTask,
@@ -827,6 +904,7 @@ export function useTasksPage(payload: TasksPayload) {
     selectStatus,
     selectProject,
     selectGroup,
+    selectAllChannel,
     setReadyOnly,
     setView,
     selectLevel,

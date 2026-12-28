@@ -9,6 +9,7 @@ links parent groups and prerequisite dependencies, detects dependency cycles, an
 import {Marked} from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import {isGroupIssue, isTaskIssue} from './issue-types.mjs';
+import {splitBriefSections} from './brief-sections.mjs';
 import {projects as knownProjects} from '../../site/content.mjs';
 import {
   TASK_TOPIC_TAGS,
@@ -97,7 +98,14 @@ export function parseGroupIssue(issue, {repositoryUrl = 'https://github.com/miss
 
 // bodyHtmlEn is null when the issue has no English version; the page then shows the original text
 function renderBodies(zh, en) {
-  return {bodyHtml: renderTaskBody(zh), bodyHtmlEn: en ? renderTaskBody(en) : null};
+  const bodyHtml = renderTaskBody(zh);
+  const bodyHtmlEn = en ? renderTaskBody(en) : null;
+  return {
+    bodyHtml,
+    bodyHtmlEn,
+    bodySections: splitBriefSections(bodyHtml),
+    bodySectionsEn: bodyHtmlEn ? splitBriefSections(bodyHtmlEn) : null,
+  };
 }
 
 function dependencyStatus(dep, taskByNumber) {

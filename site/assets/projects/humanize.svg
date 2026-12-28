@@ -1,0 +1,6 @@
+<!-- Humanfia official logo geometry (https://humanfia.ai/logo.svg) for light tile surfaces. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 108" role="img" aria-labelledby="humanfia-project-logo">
+  <title id="humanfia-project-logo">Humanize</title>
+  <path fill="#191919" d="M0 0H24V50L96 26V108H72V55L24 71V108H0Z"/>
+  <circle fill="#76b900" cx="84" cy="12" r="12"/>
+</svg>
