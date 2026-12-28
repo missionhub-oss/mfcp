@@ -39,9 +39,9 @@ Issue 标题写中文，例如 `[Task] Zephyr：新增 RK3568 PWM0–PWM15 控�
 
 | 标识 | 中文章节名 | 英文章节名 |
 | --- | --- | --- |
-| `difficulty-rationale` | 难度依据 | Difficulty rationale |
 | `background` | 问题背景 | Background |
 | `goals` | 目标与交付内容 | Goals and deliverables |
+| `difficulty-rationale` | 难度依据 | Difficulty rationale |
 | `prerequisites` | 实践条件 | Prerequisites |
 | `acceptance` | 验收条件 | Acceptance criteria |
 | `community` | 交流群与每周交流会 | Community & Weekly Meetings |

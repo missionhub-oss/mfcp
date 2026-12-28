@@ -31,7 +31,7 @@ body:
 
             中文正文……
             ```
-          - 章节标识与英文标题对应：`difficulty-rationale` → `Difficulty rationale`、`background` → `Background`、`goals` → `Goals and deliverables`、`prerequisites` → `Prerequisites`、`acceptance` → `Acceptance criteria`、`community` → `Community & Weekly Meetings`、`mentor` → `Mentor`、`schedule` → `Schedule`、`references` → `References`。导师一节中 Bot 写入的 `<!-- mfcp-mentor:start -->` 区块保持原样。
+          - 章节标识与英文标题对应：`background` → `Background`、`goals` → `Goals and deliverables`、`difficulty-rationale` → `Difficulty rationale`、`prerequisites` → `Prerequisites`、`acceptance` → `Acceptance criteria`、`community` → `Community & Weekly Meetings`、`mentor` → `Mentor`、`schedule` → `Schedule`、`references` → `References`。导师一节中 Bot 写入的 `<!-- mfcp-mentor:start -->` 区块保持原样。
   - type: dropdown
     id: project
     attributes:
@@ -61,13 +61,6 @@ body:
     validations:
       required: true
   - type: textarea
-    id: difficulty-rationale
-    attributes:
-      label: 难度依据
-      description: 说明问题不确定性、涉及范围、验证与协作要求；待评定时说明需导师判断的要点（英文版写入 `mfcp:section difficulty-rationale` 注释）
-    validations:
-      required: true
-  - type: textarea
     id: background
     attributes:
       label: 问题背景
@@ -79,6 +72,13 @@ body:
     attributes:
       label: 目标与交付内容
       description: 说明预期行为、修改范围与具体交付物（英文版写入 `mfcp:section goals` 注释）
+    validations:
+      required: true
+  - type: textarea
+    id: difficulty-rationale
+    attributes:
+      label: 难度依据
+      description: 说明问题不确定性、涉及范围、验证与协作要求；待评定时说明需导师判断的要点（英文版写入 `mfcp:section difficulty-rationale` 注释）
     validations:
       required: true
   - type: textarea

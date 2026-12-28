@@ -24,9 +24,9 @@ import {marked} from 'marked';
 const TASK_SECTIONS = [
   ['background', '问题背景', 'Background'],
   ['goals', '目标与交付内容', 'Goals and deliverables'],
+  ['difficulty-rationale', '难度依据', 'Difficulty rationale'],
   ['acceptance', '验收条件', 'Acceptance criteria'],
   ['prerequisites', '实践条件', 'Prerequisites'],
-  ['difficulty-rationale', '难度依据', 'Difficulty rationale'],
   ['schedule', '时间安排', 'Schedule'],
   ['mentor', '导师', 'Mentor'],
   ['references', '参考资料', 'References'],
