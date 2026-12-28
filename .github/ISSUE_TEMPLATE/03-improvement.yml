@@ -1,52 +1,51 @@
-name: Improvement proposal / 改进建议
-description: Improve learning resources or program processes / 改进学习资料或培养流程
+name: 改进与需求建议 / Feature & Improvement
+description: 提出官网功能、Bot、学习资料或培养流程的改进建议 / Propose improvements to website, bot, docs, or program workflows
 title: "[Improvement] "
 labels: ["kind/improvement"]
+type: Feature
 body:
   - type: markdown
     attributes:
       value: |
-        Register through a merged PR first: https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md
-        请先完成注册 PR 并等待合并，未注册账号的 Issue 会自动关闭。
-        Please search existing issues first. Use the task proposal form for a new practice task.
-        请先搜索已有 Issue。新的实践任务请使用任务提议表单。
-        This issue is public. Keep private contacts, compensation agreements and credentials in private channels.
-        此 Issue 公开可见。个人联系方式、薪酬协议和访问凭据通过合适的私有渠道处理。
+        - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
+        - **入口区分**：提交前请先搜索已有 Issue；提出新的开源实践任务请使用「实践任务提议」模板。
+        - **公开提示**：本页面公开可见，请勿填写私人联系方式、薪酬协议或访问凭据。
   - type: dropdown
     id: area
     attributes:
-      label: Area
+      label: 所属模块
       options:
-        - Learning resources / 学习资料
-        - Program rules / 培养规则
-        - Task workflow / 任务流程
-        - Mentorship / 导师指导
-        - Other / 其他
+        - 官网与任务广场 / Website & Task Plaza
+        - MFCP Bot 与工作流 / Bot & Workflows
+        - 学习资料与指南 / Learning resources
+        - 培养规则与流程 / Program rules & workflow
+        - 导师指导机制 / Mentorship
+        - 其他 / Other
     validations:
       required: true
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: Who is affected, what they need and links to related resources / 说明受影响的人、具体需求与相关资料
+      label: 当前问题与背景
+      description: 说明受影响的场景、具体痛点及关联页面或资料链接
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed change
-      description: Describe the desired behavior / 说明希望实现的具体行为
+      label: 改进建议
+      description: 描述希望实现的具体行为或界面交互
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance
-      description: How to verify the need has been met / 如何确认需求得到满足
+      label: 预期效果与验证方式
+      description: 说明如何确认该改进已达成目标
     validations:
       required: true
   - type: textarea
     id: participation
     attributes:
-      label: Participation
-      description: Describe any help you can provide / 说明可以提供的协助
+      label: 可提供的协助
+      description: 可选：说明是否愿意参与实现、评审或测试

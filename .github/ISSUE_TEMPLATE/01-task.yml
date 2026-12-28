@@ -1,5 +1,5 @@
-name: Task proposal / 实践任务提议
-description: Propose an open-source practice task / 提出开源实践任务
+name: 实践任务提议 / Task Proposal
+description: 提出开源实践任务 / Propose an open-source practice task
 title: "[Task] "
 labels: ["2026"]
 type: Task
@@ -7,21 +7,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        Register through a merged PR first: https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md
-        请先完成注册 PR 并等待合并，未注册账号的 Issue 会自动关闭。
-        Please search existing issues first. To claim a published task, comment on that task.
-        请先搜索已有 Issue。申领已发布任务时，请在原任务下发表评论。
-        This issue is public. Keep private contacts, compensation agreements and credentials in private channels.
-        此 Issue 公开可见。个人联系方式、薪酬协议和访问凭据通过合适的私有渠道处理。
-        You can join MFCP community technical weekly meetings for Q&A and technical discussion: https://missionhub-oss.github.io/website/meetings/
-        可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见：https://missionhub-oss.github.io/website/meetings/
-        Titles, headings and text are shown in Chinese. English versions live in hidden Markdown comments: `<!-- mfcp:task ... -->` at the top holds the English title, and `<!-- mfcp:section <id> ... -->` under a heading holds that section in English. The website reads them when readers switch language. See https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md
-        标题、章节名和正文默认显示中文，英文版本写在页面不显示的 Markdown 注释里：正文顶部的 `<!-- mfcp:task ... -->` 登记英文标题，章节标题下方的 `<!-- mfcp:section <id> ... -->` 存放该章节的英文内容，网站切换语言时读取。格式见 https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md
+        - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
+        - **防重复与公开性**：提交前请先搜索已有 Issue；申领已发布任务请在原任务下发表评论。本页面公开可见，请勿填写私人联系方式、薪酬协议或访问凭据。
+        - **中英文格式**：标题、章节名和正文默认写中文。英文标题写在正文顶部 `<!-- mfcp:task ... -->` 注释，各章节英文版写在标题下方 `<!-- mfcp:section <id> ... -->` 注释，供任务广场切换语言时读取，详见 [docs/issue-format.md](https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md)。
   - type: dropdown
     id: project
     attributes:
       label: 实践项目
-      description: Select Linux for openRuyi tasks / openRuyi 任务选择 Linux
+      description: openRuyi 与 Sashiko 任务请选择 Linux
       multiple: true
       options:
         - Zephyr
@@ -35,7 +28,7 @@ body:
     id: difficulty
     attributes:
       label: 建议难度
-      description: See docs/levels.md. A mentor confirms difficulty before a maintainer applies the label / 参阅 docs/levels.md，由导师确认后维护者设置标签
+      description: 参阅 docs/levels.md，由导师确认后维护者添加对应难度标签
       options:
         - Pending mentor assessment / 待导师评定
         - L0 - Guided setup and validation / 按指引准备环境与验证
@@ -49,42 +42,42 @@ body:
     id: difficulty-rationale
     attributes:
       label: 难度依据
-      description: Explain uncertainty, affected scope, validation and collaboration needs; if pending, describe what needs assessment / 说明问题不确定性、涉及范围、验证与协作要求；待评定时说明需要导师判断的内容
+      description: 说明问题不确定性、涉及范围、验证与协作要求；待评定时说明需导师判断的要点
     validations:
       required: true
   - type: textarea
     id: background
     attributes:
       label: 问题背景
-      description: Describe the real problem and link upstream issues or discussions / 说明实际问题并关联上游 Issue 或讨论
+      description: 用清晰自然的语言说明实际问题与价值，并关联上游 Issue、邮件列表或代码位置
     validations:
       required: true
   - type: textarea
     id: goals
     attributes:
       label: 目标与交付内容
-      description: Define expected behavior, scope and outputs / 说明预期行为、涉及范围和交付内容
+      description: 说明预期行为、修改范围与具体交付物
     validations:
       required: true
   - type: textarea
     id: prerequisites
     attributes:
       label: 实践条件
-      description: Knowledge, hardware, environment and upstream versions / 知识要求、设备、开发环境与上游版本
+      description: 知识要求、硬件或 QEMU 环境、开发工具与上游版本要求
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
       label: 验收条件
-      description: Preserve technical checks and evidence; specify the target repository's human co-author tags and DCO rules / 保留技术检查和验证证据，明确目标仓库的人类协作者标签、签署顺序与 DCO 要求及例外
+      description: 写明技术验证步骤与证据要求，以及目标仓库的共同作者标签、签署顺序与 DCO 规则
     validations:
       required: true
   - type: textarea
     id: community
     attributes:
       label: 交流群与每周交流会
-      description: Keep the default community group and weekly meeting links / 保留默认交流群与每周交流会入口
+      description: 保留默认交流群与每周交流会入口
       value: |
         <!-- mfcp:section community
         ### Community & Weekly Meetings
@@ -101,16 +94,16 @@ body:
     id: mentor
     attributes:
       label: 导师
-      description: Describe guidance needs. Use `@mfcp-bot mentor @username` to record a mentor before or after assignment. / 描述指导需求。使用 `@mfcp-bot mentor @用户名` 指定导师，可在分配负责人之前或之后执行。
+      description: 填写指导需求；维护者可通过 `@mfcp-bot mentor @用户名` 正式配置导师
     validations:
       required: true
   - type: textarea
     id: schedule
     attributes:
       label: 时间安排
-      description: Availability, dependencies and program period if known / 预计参与时间、依赖条件和已知期次
+      description: 可选：预计参与时间、依赖条件或对应活动期次
   - type: textarea
     id: references
     attributes:
       label: 参考资料
-      description: Documentation and source links / 文档与源码链接
+      description: 可选：相关文档、规格书与源码链接

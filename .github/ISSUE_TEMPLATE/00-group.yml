@@ -1,5 +1,5 @@
-name: Task group / 任务专题大单
-description: Group related multi-stage tasks and dependencies across one or more projects / 统筹多阶段关联任务与前置依赖（支持跨项目协作）
+name: 任务专题大单 / Task Group
+description: 统筹多阶段关联任务、跨项目专题或联合培养活动 / Group multi-stage tasks, tracks, or joint programs
 title: "[Group] "
 labels: ["2026"]
 type: Group
@@ -7,43 +7,40 @@ body:
   - type: markdown
     attributes:
       value: |
-        A Group issue organizes a multi-stage or L3/L4 topic and can span one or more projects (for example QEMU modeling paired with Zephyr drivers). Attach executable child tasks via GitHub Sub-issues and record prerequisites via Issue Dependencies (Blocked by / Blocking).
-        Group 专题大单用于统筹多阶段或 L3/L4 复杂专题，支持跨项目组织（例如 QEMU 建模与 Zephyr 驱动协同推进），无需单独绑定项目，系统会自动汇总子任务所属项目。请通过 GitHub Sub-issues 挂载可执行子任务（type: Task），并通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖。
-        Group issues are not claimed or settled for XP directly; each child Task is claimed, reviewed and settled independently.
-        Group 本身不开放认领也不单独结算经验值；所有子任务均作为独立 Task 分别认领、验收与结算。
-        Titles, headings and text are shown in Chinese. The `<!-- mfcp:group ... -->` comment at the top holds the English title, short labels, host, audience, hardware and community links; `<!-- mfcp:section <id> ... -->` under a heading holds that section in English. See https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md
-        标题、章节名和正文默认显示中文。英文标题、短标签、主办方、面向对象、硬件申请与交流群等信息写在正文顶部的 `<!-- mfcp:group ... -->` 注释里，各章节的英文内容写在标题下方的 `<!-- mfcp:section <id> ... -->` 注释里，合作活动另加 `group/partner` 标签。格式见 https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md
+        - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
+        - **使用方式**：Group 用于统筹多阶段或跨项目专题，本身不开放认领也不直接结算经验值。请通过 GitHub Sub-issues 挂载子任务（原生 Type 为 `Task`），通过 Issue Dependencies（Blocked by / Blocking）标明前置依赖；合作联合培养活动另加 `group/partner` 标签。
+        - **中英文格式**：标题、章节名和正文默认写中文。英文标题、短标签、主办方、硬件申请与交流群等元数据写在正文顶部 `<!-- mfcp:group ... -->` 注释，各章节英文版写在标题下方 `<!-- mfcp:section <id> ... -->` 注释，详见 [docs/issue-format.md](https://github.com/missionhub-oss/mfcp/blob/main/docs/issue-format.md)。
   - type: textarea
     id: background
     attributes:
       label: 背景与专题总目标
-      description: Explain the end-to-end milestone, upstream context and why work is grouped here / 说明端到端目标、上游背景以及需要以专题统筹推进的原因
+      description: 说明端到端目标、上游背景，以及以专题统筹推进的原因
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
       label: 任务范围与方向
-      description: Shared design constraints, target platform, non-goals, and task categories or stage breakdown (link child Tasks via Sub-issues and Blocked by) / 共享设计约束、目标平台、非目标以及按任务类别或阶段组织的方向拆分（通过 Sub-issues 和 Blocked by 关联具体子任务）
+      description: 说明共享设计约束、目标平台、非目标以及阶段或方向拆分（子任务通过 Sub-issues 与 Blocked by 关联）
     validations:
       required: true
   - type: input
     id: mentor
     attributes:
       label: 导师
-      description: Lead mentor(s) coordinating this group (use @username) / 统筹本专题的主导导师（填写 @username）
+      description: 统筹本专题的主导导师（填写 @username）
     validations:
       required: true
   - type: textarea
     id: references
     attributes:
       label: 参考资料
-      description: Upstream tracking issues, TRM, specs, design docs and community links / 上游追踪 Issue、技术参考手册、规范与社区会议链接
+      description: 上游追踪 Issue、技术参考手册、规范与社区会议链接
       value: |
         <!-- mfcp:section references
         ### References
 
-        - The MFCP weekly technical meetings offer focused help and technical discussion; see the [MissionHub community meetings page](https://missionhub-oss.github.io/website/meetings/).
+        - The MFCP weekly technical meetings offer focused help and technical discussion; see the [MFCP meetings page](https://missionhub-oss.github.io/website/meetings/mfcp/).
         -->
 
-        - 可以通过参加 MFCP 社区技术周会获得集中的帮助或技术讨论，会议链接见 [MissionHub 社区会议页面](https://missionhub-oss.github.io/website/meetings/)。
+        - 可以通过参加 MFCP 每周交流会获得集中的帮助或技术讨论，会议链接见 [MFCP 会议页面](https://missionhub-oss.github.io/website/meetings/mfcp/)。

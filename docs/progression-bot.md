@@ -242,9 +242,10 @@ closed task can be reopened by commenting on it.
   and an hourly reconciliation sweep. When a new rule version makes existing L1
   contributors eligible without a pending reversal, the bot publishes automatic
   `policy` progression records and cleans up their temporary branches after merge.
-- `Membership`: moderates unregistered issue authors and commenters, skipping
-  trusted application bot comments and fast-checking registered human accounts
-  against `participants/*.json` before installing dependencies.
+- `Membership`: replies with registration instructions before closing
+  unregistered issues, removes unregistered comments, skips trusted application
+  bot comments, and fast-checks registered human accounts against
+  `participants/*.json` before installing dependencies.
 - `Inspect task progress`: checks the cached patrol receipt daily and inspects
   Task issues every seven days. Claimed tasks receive a weekly progress/blocker
   check-in. Missing more than two consecutive weekly check-ins without a

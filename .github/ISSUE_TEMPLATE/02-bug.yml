@@ -1,56 +1,55 @@
-name: Bug report / 问题报告
-description: Report a problem in MFCP resources or processes / 报告 MFCP 资料或流程问题
+name: 问题报告 / Bug Report
+description: 报告 MFCP 官网、Bot、资料或流程中的问题 / Report a problem in MFCP website, bot, docs, or workflows
 title: "[Bug] "
 labels: ["kind/bug"]
+type: Bug
 body:
   - type: markdown
     attributes:
       value: |
-        Register through a merged PR first: https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md
-        请先完成注册 PR 并等待合并，未注册账号的 Issue 会自动关闭。
-        Please search existing issues first. Report upstream code defects through the upstream project's process and link that report here when relevant.
-        请先搜索已有 Issue。上游代码问题按上游社区流程报告，相关记录可在此关联。
-        This issue is public. Keep private contacts, compensation agreements and credentials in private channels; redact logs before sharing.
-        此 Issue 公开可见。个人联系方式、薪酬协议和访问凭据通过私有渠道处理；分享日志前检查敏感信息。
+        - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
+        - **报告范围**：提交前请先搜索已有 Issue。上游项目自身的代码缺陷请按上游社区流程提交，如有需要可在此附上链接。
+        - **公开提示**：本页面公开可见，请勿填写私人联系方式或凭据；贴出日志和截图前请先脱敏。
   - type: input
     id: resource
     attributes:
-      label: Affected resource
-      description: Link the MFCP document, example or task / 提供 MFCP 文档、示例或任务链接
+      label: 涉及位置
+      description: 提供出现问题的 MFCP 官网页面、Bot 命令、文档、示例或任务链接
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Environment
-      description: Versions, hardware and tools; for documentation, identify the file and section / 版本、设备与工具；文档问题注明文件及位置
+      label: 运行环境
+      description: 说明操作系统、浏览器或工具版本；如为文档问题，请注明文件路径和章节
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: 复现步骤
+      description: 按顺序列出稳定复现该问题的操作步骤
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
+      label: 预期结果
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior
+      label: 实际结果
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Evidence
-      description: Logs or screenshots with private information removed / 已检查敏感信息的日志或截图
+      label: 补充日志或截图
+      description: 可选：已脱敏的报错日志、页面截图或工作流运行链接
   - type: input
     id: upstream
     attributes:
-      label: Upstream issue
-      description: Link an existing upstream report if applicable / 如适用，关联已有上游报告
+      label: 关联上游 Issue
+      description: 可选：如关联上游问题报告，请填写链接
