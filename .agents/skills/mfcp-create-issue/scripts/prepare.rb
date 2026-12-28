@@ -16,8 +16,8 @@ GROUP_METADATA_KEYS = %w[short_zh short_en category badge host host_en audience 
 GROUP_LEGACY_FIELD_IDS = %w[category title_zh short_label host].freeze
 # Task fields recorded in the mfcp:task comment
 TASK_METADATA_FIELD_IDS = %w[project difficulty].freeze
-# Form field ids double as the section ids in docs/issue-format.md
-ENGLISH_HEADINGS = {
+# Fallback headings if reading an older template commit before headings lived in the template itself.
+FALLBACK_ENGLISH_HEADINGS = {
   '01-task.yml' => {
     'difficulty-rationale' => 'Difficulty rationale',
     'background' => 'Background',
@@ -36,6 +36,7 @@ ENGLISH_HEADINGS = {
     'references' => 'References',
   },
 }.freeze
+STRICT_BILINGUAL_TEMPLATES = %w[00-group.yml 01-task.yml].freeze
 GROUP_CATEGORY_ALIASES = {
   'track' => 'track',
   'Technical track / 技术专题' => 'track',
@@ -164,8 +165,28 @@ def build_task_comment(answers, title_en)
   COMMENT
 end
 
+def build_issue_comment(title_en)
+  <<~COMMENT.strip
+    <!-- mfcp:issue
+    title_en: #{title_en}
+    -->
+  COMMENT
+end
+
+def template_english_headings(template, form)
+  headings = (FALLBACK_ENGLISH_HEADINGS[template] || {}).dup
+  form.fetch('body').each do |block|
+    next unless block['type'] == 'markdown'
+    text = block.dig('attributes', 'value').to_s
+    text.scan(/`([a-z0-9-]+)`\s*→\s*`([^`]+)`/) do |id, heading|
+      headings[id] = heading.strip
+    end
+  end
+  headings
+end
+
 # A text answer is {"zh": ..., "en": ...}; text without Chinese, such as "@username", may be a plain string for both.
-def bilingual_answer(id, value)
+def bilingual_answer(id, value, strict:)
   if value.is_a?(Hash)
     raise "Expected only zh and en: #{id}" unless value.keys.sort == %w[en zh]
     raise "Expected text in zh and en: #{id}" unless value.values.all? { |text| text.is_a?(String) && !text.strip.empty? }
@@ -173,7 +194,7 @@ def bilingual_answer(id, value)
     return [value['zh'].strip, value['en'].strip]
   end
   raise "Expected text or {zh, en}: #{id}" unless value.is_a?(String)
-  raise "Provide both zh and en: #{id}" if chinese?(value)
+  raise "Provide both zh and en: #{id}" if strict && chinese?(value)
   [value.strip, nil]
 end
 
@@ -181,14 +202,14 @@ def section_comment(id, heading, english)
   "<!-- mfcp:section #{id}\n### #{heading}\n\n#{english.gsub('-->', '--&gt;')}\n-->"
 end
 
-def render_section(template, field, value)
+def render_section(template, field, value, headings)
   id = field.fetch('id')
   attributes = field.fetch('attributes')
-  bilingual = ENGLISH_HEADINGS[template]
+  strict_bilingual = STRICT_BILINGUAL_TEMPLATES.include?(template)
   empty = value.nil? || (value.is_a?(String) && value.strip.empty?) || value == []
   raise "Missing required field: #{id}" if empty && field.fetch('validations', {})['required']
   default_value = attributes['value'].to_s.strip
-  return nil if empty && bilingual && default_value.empty?
+  return nil if empty && strict_bilingual && default_value.empty?
   answer = if empty
     default_value.empty? ? '_No response_' : default_value
   elsif field['type'] == 'dropdown'
@@ -203,10 +224,14 @@ def render_section(template, field, value)
       value
     end
   else
-    raise "Expected text: #{id}" unless value.is_a?(String) || bilingual
-    text, english = bilingual ? bilingual_answer(id, value) : [value.strip, nil]
+    text, english = bilingual_answer(id, value, strict: strict_bilingual)
     raise "Input must be one line: #{id}" if field['type'] == 'input' && [text, english].compact.any? { |part| part.match?(/[\r\n]/) }
-    english ? "#{section_comment(id, bilingual.fetch(id), english)}\n\n#{text}" : text
+    if english
+      heading = headings.fetch(id) { raise "Missing English heading in template for field: #{id}" }
+      "#{section_comment(id, heading, english)}\n\n#{text}"
+    else
+      text
+    end
   end
   "### #{attributes.fetch('label')}\n\n#{answer}"
 end
@@ -318,12 +343,12 @@ def prepare(options)
   unknown = answers.keys - allowed_keys
   raise "Unknown fields: #{unknown.join(', ')}" unless unknown.empty?
 
-  sections = render_fields.to_h { |field| [field.fetch('id'), render_section(template, field, answers[field.fetch('id')])] }
+  headings = template_english_headings(template, form)
+  sections = render_fields.to_h { |field| [field.fetch('id'), render_section(template, field, answers[field.fetch('id')], headings)] }
   title = options.fetch(:title).strip
   prefix = form.fetch('title')
-  bilingual = ENGLISH_HEADINGS.key?(template)
-  raise '--title-en applies to practice tasks and groups only' if options[:title_en] && !bilingual
-  title_en = english_title(options[:title_en], prefix) if bilingual
+  strict_bilingual = STRICT_BILINGUAL_TEMPLATES.include?(template)
+  title_en = english_title(options[:title_en], prefix) if strict_bilingual || options[:title_en]
   title = prefix + title unless title.start_with?(prefix)
   raise 'Provide a specific single-line title' if title.delete_prefix(prefix).strip.empty? || title.match?(/[\r\n]/)
   raise 'Title exceeds 256 characters' if title.length > 256
@@ -340,8 +365,9 @@ def prepare(options)
     metadata_comment = build_group_comment(answers, group_category, explicit_answer_category, title_en)
     labels = group_labels(labels, catalog, options[:year], group_category)
     validate_published_rules(options.fetch(:year), commit)
-  elsif options[:year]
-    raise '--year applies to practice tasks and groups only'
+  else
+    raise '--year applies to practice tasks and groups only' if options[:year]
+    metadata_comment = build_issue_comment(title_en) if title_en
   end
   labels.each do |label|
     if template == '00-group.yml' && label == GROUP_PARTNER_LABEL

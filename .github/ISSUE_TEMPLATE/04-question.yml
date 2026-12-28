@@ -7,8 +7,27 @@ body:
     attributes:
       value: |
         - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
-        - **讨论位置**：提交前请先搜索已有 Issue；涉及某个具体任务的问题，请直接在原任务下评论以便保留上下文。也欢迎在 [MFCP 每周交流会](https://missionhub-oss.github.io/website/meetings/mfcp/) 向导师提问。
-        - **公开提示**：本页面公开可见，请勿填写私人联系方式或访问凭据。
+        - **讨论位置与公开性**：提交前请先搜索已有 Issue；涉及某个具体任务的问题，请直接在原任务下评论以便保留上下文。也欢迎在 [MFCP 每周交流会](https://missionhub-oss.github.io/website/meetings/mfcp/) 向导师提问。本页面公开可见，请勿填写私人联系方式或访问凭据。
+        - **中英文格式（默认显示中文，英文标题与描述全部写在 Markdown 注释中）**：
+          - Issue 标题与正文默认显示中文；正文顶部用隐藏注释登记英文标题：
+            ```markdown
+            <!-- mfcp:issue
+            title_en: English question title (without [Question] prefix)
+            -->
+            ```
+          - 各章节标题下方用隐藏注释附英文描述（如含 `-->` 改写为 `--&gt;`）：
+            ```markdown
+            ### 具体问题
+
+            <!-- mfcp:section question
+            ### Question
+
+            English description...
+            -->
+
+            中文描述……
+            ```
+          - 章节标识与英文标题对应：`topic` → `Topic`、`context` → `Context`、`question` → `Question`、`attempts` → `Attempts`。
   - type: dropdown
     id: topic
     attributes:
@@ -25,20 +44,20 @@ body:
     id: context
     attributes:
       label: 相关背景与链接
-      description: 关联的项目、任务 Issue 或文档链接
+      description: 关联的项目、任务 Issue 或文档链接（英文版写入 `mfcp:section context` 注释）
     validations:
       required: true
   - type: textarea
     id: question
     attributes:
       label: 具体问题
-      description: 清晰描述需要确认或解决的问题
+      description: 清晰描述需要确认或解决的问题（英文版写入 `mfcp:section question` 注释）
     validations:
       required: true
   - type: textarea
     id: attempts
     attributes:
       label: 已尝试的排查与结果
-      description: 列出已阅读的资料、执行过的命令和实际输出
+      description: 列出已阅读的资料、执行过的命令和实际输出（英文版写入 `mfcp:section attempts` 注释）
     validations:
       required: true

@@ -8,8 +8,27 @@ body:
     attributes:
       value: |
         - **参与前置**：请先完成[参与者注册 PR](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)并等待合并；未注册账号提交的 Issue 会由 MFCP Bot 回复注册指引并自动关闭。
-        - **入口区分**：提交前请先搜索已有 Issue；提出新的开源实践任务请使用「实践任务提议」模板。
-        - **公开提示**：本页面公开可见，请勿填写私人联系方式、薪酬协议或访问凭据。
+        - **入口区分与公开性**：提交前请先搜索已有 Issue；提出新的开源实践任务请使用「实践任务提议」模板。本页面公开可见，请勿填写私人联系方式、薪酬协议或访问凭据。
+        - **中英文格式（默认显示中文，英文标题与描述全部写在 Markdown 注释中）**：
+          - Issue 标题与正文默认显示中文；正文顶部用隐藏注释登记英文标题：
+            ```markdown
+            <!-- mfcp:issue
+            title_en: English improvement title (without [Improvement] prefix)
+            -->
+            ```
+          - 各章节标题下方用隐藏注释附英文描述（如含 `-->` 改写为 `--&gt;`）：
+            ```markdown
+            ### 改进建议
+
+            <!-- mfcp:section proposal
+            ### Proposed change
+
+            English description...
+            -->
+
+            中文描述……
+            ```
+          - 章节标识与英文标题对应：`area` → `Area`、`problem` → `Problem`、`proposal` → `Proposed change`、`acceptance` → `Acceptance`、`participation` → `Participation`。
   - type: dropdown
     id: area
     attributes:
@@ -27,25 +46,25 @@ body:
     id: problem
     attributes:
       label: 当前问题与背景
-      description: 说明受影响的场景、具体痛点及关联页面或资料链接
+      description: 说明受影响的场景、具体痛点及关联页面或资料链接（英文版写入 `mfcp:section problem` 注释）
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: 改进建议
-      description: 描述希望实现的具体行为或界面交互
+      description: 描述希望实现的具体行为或界面交互（英文版写入 `mfcp:section proposal` 注释）
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
       label: 预期效果与验证方式
-      description: 说明如何确认该改进已达成目标
+      description: 说明如何确认该改进已达成目标（英文版写入 `mfcp:section acceptance` 注释）
     validations:
       required: true
   - type: textarea
     id: participation
     attributes:
       label: 可提供的协助
-      description: 可选：说明是否愿意参与实现、评审或测试
+      description: 可选：说明是否愿意参与实现、评审或测试（英文版写入 `mfcp:section participation` 注释）

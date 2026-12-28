@@ -1,4 +1,4 @@
 interface:
   display_name: "MFCP Issue 创建"
-  short_description: "确认任务难度、年度与验收条件，按 MFCP 模板和原生 Task 类型准备 Issue"
-  default_prompt: "使用 $mfcp-create-issue，先确认未明确的难度、年度及关键任务参数，再按当前表单创建原生 Type 为 Task 的实践任务。"
+  short_description: "读取 missionhub-oss/mfcp 当前 GitHub Issue 模板，按模板定义的类型、字段与中英文注释格式创建 Issue"
+  default_prompt: "使用 $mfcp-create-issue，先检查注册状态并读取 .github/ISSUE_TEMPLATE/ 当前模板，确认必要参数后按模板格式创建 Issue。"
