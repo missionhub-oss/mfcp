@@ -125,10 +125,11 @@ Choose a project and build experience through practical contributions.
 4. **Build and share evidence.** Complete the work, record actual validation
    results, and link upstream submissions for review and assessment.
 
-Unregistered accounts' issues are automatically closed and their issue comments
-are automatically deleted. PR discussions remain open. Processing occurs after
-submission, so content may briefly be visible. Registration is a participation
-prerequisite; contributor levels are assessed through task outcomes.
+Unregistered accounts' issues receive a registration reply from MFCP Bot and are
+automatically closed, and their issue comments are automatically deleted. PR
+discussions remain open. Processing occurs after submission, so content may
+briefly be visible. Registration is a participation prerequisite; contributor
+levels are assessed through task outcomes.
 
 **2026 status:** Recruitment has yet to be announced. Dates, mentors, available
 tasks, and incentives will be published in the [annual program](programs/2026/README.md).

@@ -1,11 +1,14 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Register through a PR / 通过 PR 注册
+  - name: 通过 PR 完成参与者注册 / Register through a PR
     url: https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md
-    about: Fork and register before creating or commenting on issues / 创建 Issue 或评论前先 Fork 并注册
-  - name: Participation guide / 参与规则
-    url: https://github.com/missionhub-oss/mfcp/blob/main/docs/program.md
-    about: Learn how to join MFCP / 了解如何参与 MFCP
-  - name: Claim a task / 申领任务
+    about: 创建 Issue 或评论前请先 Fork 本仓库并提交身份注册 PR / Fork and register before opening or commenting on issues
+  - name: 浏览 MFCP 任务广场 / Browse MFCP Task Plaza
+    url: https://missionhub-oss.github.io/mfcp/tasks/
+    about: 按项目、专题与难度浏览可申领的开源实践任务 / Browse available tasks by project, group, and level
+  - name: 阅读开源贡献指南 / Read Contribution Guides
+    url: https://missionhub-oss.github.io/mfcp/guides/
+    about: 查看 Linux、Zephyr、QEMU 等社区贡献与提交规范 / Read contribution and patch submission guides
+  - name: 申领已有任务 / Claim a Task
     url: https://github.com/missionhub-oss/mfcp/blob/main/CONTRIBUTING.md#申领任务
-    about: Apply in the existing task's comments / 在原任务评论中申请参与
+    about: 申领已发布任务时，请在对应任务 Issue 评论中申请 / Comment directly on an open task issue to claim it

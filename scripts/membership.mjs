@@ -210,6 +210,38 @@ export async function validatePullRequest(client, number) {
   return 'Registration identity verified. Maintainer review and merge are required.';
 }
 
+export const REGISTRATION_REQUIRED_MARKER = '<!-- mfcp-membership:registration-required -->';
+
+export function registrationRequiredComment(user) {
+  const login = user?.type === 'User' && typeof user.login === 'string' && /^[a-z0-9-]{1,39}$/i.test(user.login)
+    ? user.login
+    : '';
+  const zhMention = login ? `@${login} ` : '';
+  const enMention = login ? `, @${login}` : '';
+  return [
+    REGISTRATION_REQUIRED_MARKER,
+    `${zhMention}你好，参与 MFCP 提交 Issue 或评论前需要先完成参与者注册，本 Issue 已暂时关闭。请按以下步骤完成注册：`,
+    '',
+    '1. 阅读[参与者注册说明](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md)，Fork 本仓库并新增 `participants/<你的小写用户名>.json`。',
+    '2. 按[贡献指南](https://github.com/missionhub-oss/mfcp/blob/main/CONTRIBUTING.md)提交注册 PR（PR 讨论区对未注册账号保持开放）。',
+    '3. 注册 PR 合并后，重新打开本 Issue 或重新提交即可。',
+    '',
+    '---',
+    '',
+    `Hello${enMention}! Please register as an MFCP participant before opening or commenting on issues. This issue has been closed for now:`,
+    '',
+    '1. Follow the [participant registration guide](https://github.com/missionhub-oss/mfcp/blob/main/participants/README.md) to fork this repository and add `participants/<your-lowercase-username>.json`.',
+    '2. Open a registration PR following [CONTRIBUTING.md](https://github.com/missionhub-oss/mfcp/blob/main/CONTRIBUTING.md) (PR discussions stay open for unregistered accounts).',
+    '3. Once your registration PR is merged, you can reopen this issue or submit a new one.',
+  ].join('\n');
+}
+
+export function hasRegistrationNotice(comments) {
+  return comments.some(
+    comment => comment?.user?.type === 'Bot' && typeof comment.body === 'string' && comment.body.includes(REGISTRATION_REQUIRED_MARKER),
+  );
+}
+
 export async function moderate(client, event, eventName) {
   if (event.repository?.id !== REPOSITORY_ID) throw new Error('Unexpected event repository.');
   if (event.issue?.pull_request) return 'PR discussions remain open.';
@@ -217,6 +249,12 @@ export async function moderate(client, event, eventName) {
     const issue = await client.request(`${client.root}/issues/${event.issue.number}`);
     if (issue.pull_request || issue.state !== 'open') return 'No open issue to process.';
     if (await client.registered(issue.user)) return 'Registered issue author.';
+    const comments = await client.list(`${client.root}/issues/${issue.number}/comments`);
+    if (!hasRegistrationNotice(comments)) {
+      await client.request(`${client.root}/issues/${issue.number}/comments`, 'POST', {
+        body: registrationRequiredComment(issue.user),
+      });
+    }
     await client.request(`${client.root}/issues/${issue.number}`, 'PATCH',
       {state: 'closed', state_reason: 'not_planned'});
     return `Closed unregistered issue #${issue.number}.`;

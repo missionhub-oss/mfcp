@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
   issues: write
+concurrency:
+  group: membership-${{ github.event.issue.number }}
+  cancel-in-progress: false
 jobs:
   moderate:
     if: >-
@@ -47,10 +50,20 @@ jobs:
           cache: 'npm'
       - run: npm ci --ignore-scripts
         if: steps.fast_check.outputs.registered != 'true'
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        if: steps.fast_check.outputs.registered != 'true' && vars.MFCP_APP_ID != ''
+        with:
+          app-id: ${{ vars.MFCP_APP_ID }}
+          private-key: ${{ secrets.MFCP_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: read
+          permission-issues: write
       - name: Enforce participant registration
         if: steps.fast_check.outputs.registered != 'true'
         run: node scripts/membership.mjs moderate
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app.outputs.token || github.token }}
           MFCP_APP_ID: ${{ vars.MFCP_APP_ID }}
           MFCP_BOT_ID: ${{ vars.MFCP_BOT_ID }}

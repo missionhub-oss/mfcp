@@ -7,7 +7,7 @@
 
 先按[参与者注册说明](participants/README.md) Fork 仓库，提交仅包含本人 GitHub 身份文件的 PR。维护者审核合并后，可以创建 Issue 和发表评论，Bot 根据已合入的注册 PR 自动记录 L0 → L1 晋级。后续等级按年度规则评估。
 
-未注册账号创建或重新打开的 Issue 会自动关闭，其新建或编辑的 Issue 评论会自动删除。PR 讨论用于注册沟通，保持开放。自动处理在提交后执行，内容可能短暂可见。
+未注册账号创建或重新打开的 Issue 会由 MFCP Bot 回复注册指引并自动关闭，其新建或编辑的 Issue 评论会自动删除。PR 讨论用于注册沟通，保持开放。自动处理在提交后执行，内容可能短暂可见。
 
 ## 提交格式与 DCO
 
@@ -78,7 +78,7 @@ PR 修改代码作为数据读取，校验程序来自默认分支。
 
 ## 提出任务
 
-通过[新建 Issue](https://github.com/missionhub-oss/mfcp/issues/new/choose) 选择实践任务提议、问题报告、改进建议或参与求助表单。提出实践任务时填写以下信息：
+通过[新建 Issue](https://github.com/missionhub-oss/mfcp/issues/new/choose) 选择任务专题大单、实践任务提议、问题报告、改进与需求建议或参与与技术求助表单。提出实践任务时填写以下信息：
 
 - 项目方向：Zephyr、Linux、Yocto、Humanize 或 QEMU；openRuyi 的软件包、系统验证与文档任务选择 Linux。
 - 问题背景：实际需求、已有问题链接和相关技术资料。
