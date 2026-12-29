@@ -1,4 +1,39 @@
 {
   "github_id": 318294681,
-  "github_login": "JX123-Coder"
+  "github_login": "JX123-Coder",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-605",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 605
+        },
+        "actor": 318294681,
+        "at": "2026-12-29T02:37:21Z",
+        "digest": "b36a3d512046846b5be1e285b70dc04632df411e2f474725052d6030ed75941e",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/605\",\"merge_commit\":\"f761a2d1c9177c4fc2f62184212c2a29cd09cc00\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 605
+  },
+  "updated_at": "2026-12-29T02:37:21Z"
 }
