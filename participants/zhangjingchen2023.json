@@ -3,13 +3,29 @@
   "github_login": "zhangjingchen2023",
   "schema_version": 1,
   "level": 1,
-  "experience": 40,
+  "experience": 70,
   "contributions": [
     {
       "id": "task-6",
       "issue": 6,
       "participant_id": 48172757,
       "mentor_id": 62325246,
+      "mentors": [
+        {
+          "mentor_id": 62325246,
+          "configuration": {
+            "source": {
+              "kind": "comment",
+              "issue": 6,
+              "comment": 6328323857
+            },
+            "actor": 62325246,
+            "at": "2026-10-21T22:52:07Z",
+            "digest": "b9f2f2e7adc47eac6e546cc57be013b7f7db62ee9e04a0c2e31c01c5ed5cf612",
+            "details": "{\"mentor\":\"@zevorn\"}"
+          }
+        }
+      ],
       "difficulty": 1,
       "policy": {
         "id": "2026.v8",
@@ -42,7 +58,6 @@
             "digest": "cf2a7258f272fd76d28030f5cc47906c24ae384ca6cf4567535b36fe84d88dd5",
             "details": "{\"pull_requests\":[\"https://github.com/zephyrproject-rtos/zephyr/pull/124978\"]}"
           },
-          "mentor_id": 62325246,
           "upstream": [
             {
               "repository": "zephyrproject-rtos/zephyr",
@@ -56,7 +71,51 @@
               "url": "https://github.com/zephyrproject-rtos/zephyr/pull/124978"
             }
           ],
-          "points": 10
+          "points": 10,
+          "mentor_id": 62325246
+        }
+      ]
+    },
+    {
+      "id": "task-160",
+      "issue": 160,
+      "participant_id": 48172757,
+      "mentor_id": 62325246,
+      "difficulty": 2,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "points": 30,
+      "configuration": {
+        "source": {
+          "kind": "comment",
+          "issue": 160,
+          "comment": 6704937886
+        },
+        "actor": 62325246,
+        "at": "2026-11-07T09:15:10Z",
+        "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
+        "details": "{\"mentor\":\"@zevorn\"}"
+      },
+      "stages": [],
+      "settlements": [
+        {
+          "id": "comment-8172319077",
+          "proof": {
+            "source": {
+              "kind": "comment",
+              "issue": 160,
+              "comment": 8172319077
+            },
+            "actor": 62325246,
+            "at": "2026-12-29T02:55:54Z",
+            "digest": "130e5259392897b59bb0539e558fecf00517b30ad4be030c582b2e166467dc07",
+            "details": "{\"pull_requests\":[]}"
+          },
+          "mentor_id": 62325246,
+          "upstream": [],
+          "points": 30
         }
       ],
       "mentors": [
@@ -65,12 +124,12 @@
           "configuration": {
             "source": {
               "kind": "comment",
-              "issue": 6,
-              "comment": 6328323857
+              "issue": 160,
+              "comment": 6704937886
             },
             "actor": 62325246,
-            "at": "2026-10-21T22:52:07Z",
-            "digest": "b9f2f2e7adc47eac6e546cc57be013b7f7db62ee9e04a0c2e31c01c5ed5cf612",
+            "at": "2026-11-07T09:15:10Z",
+            "digest": "c8786ab2ef55be82f643a3988a60b24cfd9efb0adcfbfe92e3219404dd85e22f",
             "details": "{\"mentor\":\"@zevorn\"}"
           }
         }
@@ -122,8 +181,8 @@
   ],
   "last_event": {
     "kind": "comment",
-    "issue": 6,
-    "comment": 7672978769
+    "issue": 160,
+    "comment": 8172319077
   },
-  "updated_at": "2026-12-13T13:16:36Z"
+  "updated_at": "2026-12-29T02:55:54Z"
 }
