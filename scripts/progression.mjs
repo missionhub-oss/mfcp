@@ -20,7 +20,7 @@ import {collectReconciliationWork, processReconciliationWork, reconciliationScop
   reconciliationStateSchema, commandFingerprint, sourceKey, prepareReconciliationState} from './lib/reconciliation.mjs';
 import {readProfileSnapshot} from './lib/profile-snapshot.mjs';
 
-const CHECKS = ['JSON format and fields', 'validate', 'Progression integrity'];
+const CHECKS = ['validate'];
 const botLogin = () => `${process.env.MFCP_APP_SLUG}[bot]`;
 
 export async function verifyCandidate(client, head) {

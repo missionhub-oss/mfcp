@@ -225,16 +225,16 @@ closed task can be reopened by commenting on it.
 
 ## Workflow and branch controls
 
-- `Refresh open PR checks`: serializes validation of open pull requests
-  targeting `main` (`JSON format and fields`, `validate`,
-  `Progression integrity` and `check`) using trusted default-branch code on
-  human PR comments, after pushes to `main`, on manual dispatch, and on a
-  five-minute schedule, exiting early without installing dependencies when no
-  PR is open. It avoids `pull_request` trigger workflows on fork PRs so
-  unapproved or cancelled `check_suite` entries do not block merge gates.
-- `Automatic progression checks`: validates each candidate once before main
-  can advance. The three required check names report the result of that shared
-  verification under GitHub Actions, including its failure or cancellation.
+- `PR check`: runs the single required `validate` check on `pull_request`
+  events targeting `main`. Using a read-only `GITHUB_TOKEN` (no secrets on fork
+  PRs), it validates PR title and commit DCO policy, published rule
+  immutability, participant JSON format and GitHub identity/conflict checks,
+  repository checks (`npm run check`), and unit tests (`npm test`). Same-repo
+  `mfcp-bot[bot]` progression review PRs additionally mint a read-only
+  organization membership token to verify mentor team evidence.
+- `Automatic progression checks`: validates each `progress/auto/**` candidate
+  once before main can advance and reports the required `validate` check under
+  GitHub Actions, including its failure or cancellation.
   A candidate whose base advanced while its checks were running is rebuilt on
   the new main; unrelated check failures still stop the run.
 - `Contributor progression`: serializes writes on task comments, task closure
@@ -274,36 +274,19 @@ closed task can be reopened by commenting on it.
   and contribution updates, and refreshes every six hours or on Task issue
   changes without re-running unit tests. See [website behavior](website.md).
 
-PR checks run through `Refresh open PR checks` on default-branch events instead
-of `pull_request_target`, including for first-time contributors. Validation code
-and npm dependencies come from the default branch.
-The repository check reads selected regular files from the proposed merge
-through the GitHub API, validates contributor
-JSON and rules, checks JavaScript syntax without running submitted scripts,
-and builds the directory with trusted code. Mentor-dependent validators receive
-a separate read-only membership token minted by a trusted composite action.
-The App private key is passed only to that action; it is never passed to PR
-files or validation scripts. Runtime changes execute after reviewed merge to main.
-The public-repository approval setting still applies to any future workflow
-that uses `pull_request` to execute contributor-supplied code.
-
-On human PR comments, after main changes, on manual dispatch, and on a
-five-minute schedule, `Refresh open PR checks` reads
-open PR update times and their current checks (exiting early when no PR targets
-`main`). It reuses confirmed successful
-checks when the update time, head, base, title, author and trusted validator
-revision match. Missing, failed, replaced or pending checks remain eligible for
-validation. Maintainer permissions and applicable review approvals are checked
-again before reuse; bot-authored progression proposals receive full evidence
-verification. Required results are published on the actual head commit. This trusted
-workflow has Checks write permission to report results; it executes no PR code
-and receives no App private key. Existing PRs also receive current validation
-without contributors reopening or updating them. Review approvals are read by
-these default-branch scheduled workflows. GitHub may delay scheduled runs.
+PR checks run directly through `PR check` (`on: pull_request`) instead of a
+scheduled polling loop. Fork PRs run with a read-only `GITHUB_TOKEN` and never
+receive repository secrets or the App private key. Changes to `.github/`,
+`scripts/`, `site/`, `programs/*/rules/`, `programs/*/governance.json`, and
+`package*.json` are protected by `.github/CODEOWNERS` so maintainer review is
+required before merge. Setting the repository's fork workflow approval policy
+to *Require approval for first-time contributors who are new to GitHub* lets
+established GitHub accounts receive immediate PR checks while still holding
+brand-new accounts for one-click maintainer approval.
 
 ## Incremental processing
 
-The notification, PR refresh and progression workflows each restore a separate
+The notification and progression workflows each restore a separate
 processing state through GitHub Actions Cache. Serialized runs save confirmed
 progress even when a later operation fails. A cache miss reads the authoritative
 GitHub records to establish the state again.
@@ -331,20 +314,18 @@ When GitHub reports an API rate limit, processing stops and retains unfinished
 sources for a subsequent run.
 
 Run summaries include `api.total` and HTTP method counts for REST calls made by
-the repository client. PR refresh totals also include the proposed-input child
-process under `api.child_requests`. App token creation, Git transport and Actions
+the repository client. App token creation, Git transport and Actions
 cache storage requests are outside these application REST counters.
 
-Main requires `JSON format and fields`, `validate` and `Progression integrity`
-from GitHub Actions. PR authors do not need to update their branch after every
-main change; trusted repository checks read the current proposed merge.
-Automatic progression candidates still verify their parent against current
-main immediately before publishing. A separate PR ruleset lets only
-the progression App bypass the PR requirement. The App cannot bypass required
-checks, force-push protection or deletion protection. App permissions are at
-repository scope; trusted candidate validation restricts automatic changes to
-the verified set of contributor records and positive L0–L2 updates. If any
-assignee requires review, the entire settlement goes through one review PR.
+Main requires `validate` from GitHub Actions. Automatic progression candidates
+still verify their parent against current main immediately before publishing. A
+separate PR ruleset lets only the progression App bypass the PR requirement and
+enforces `.github/CODEOWNERS` review on protected paths. The App cannot bypass
+required checks, force-push protection or deletion protection. App permissions
+are at repository scope; trusted candidate validation restricts automatic
+changes to the verified set of contributor records and positive L0–L2 updates.
+If any assignee requires review, the entire settlement goes through one review
+PR.
 
 Enable repository auto-merge for reviewed proposals and GitHub Pages with
 GitHub Actions as its build source. Keep the `github-pages` environment limited

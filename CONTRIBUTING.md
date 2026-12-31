@@ -59,7 +59,7 @@ Signed-off-by: Your Real Full Name
 以及作者与签署信息的一致性。
 CI 使用 Git 解析签署，逐行检查 72 字符限制；每个 commit 都需要解释正文
 和作者本人的签署。检查覆盖 PR 全部提交，包括合并提交和 Bot 提交。
-PR 修改代码作为数据读取，校验程序来自默认分支。
+工作流、校验脚本与年度规则目录受 `.github/CODEOWNERS` 保护，须由维护者审核。
 
 修正自己最新的提交时使用 `git commit --amend -s`，编辑标题和正文，
 然后用 `git push --force-with-lease` 更新自己的 PR 分支。
@@ -67,14 +67,14 @@ PR 修改代码作为数据读取，校验程序来自默认分支。
 需要同步上游时，执行 `git fetch upstream` 和 `git rebase upstream/main`。
 维护者采用 rebase 合并以保留已验证的提交说明，禁止修改其他人的 DCO。
 
-必过检查 `Progression integrity` 同时验证 commit 格式、DCO、PR 标题和
-贡献记录权限；任一项失败都阻止合并。
+必过检查 `validate`（`PR check` 工作流）验证 commit 格式、DCO、PR 标题、
+参与者注册文件与仓库数据完整性；任一项失败都阻止合并。
 
 错误注释与 Actions 页面摘要统一使用英文。检查失败时，打开对应检查的详情查看。
 提交规范检查会一次列出所有提交的问题，标明提交编号、行号、列号、
 实际内容及修复方法。`\r` 表示 CR 字符，`\t` 表示制表符；行宽超限会
 显示实际 Unicode 字符数。作者 DCO 缺失或不匹配会单独列出。
-修正原提交并推送后，CI 自动重新检查。PR 自动刷新检查使用同样的说明。
+修正原提交并推送后，CI 自动重新检查。
 
 ## 提出任务
 

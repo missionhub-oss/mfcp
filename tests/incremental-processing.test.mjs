@@ -6,7 +6,6 @@ import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {notificationDelivered, notificationsFor, notificationStateSchema} from '../scripts/lib/notifications.mjs';
 import {FEISHU_GROUP_URL, MEETINGS_URL, REGIONAL_QQ_GROUPS} from '../scripts/lib/community-links.mjs';
-import {reusableCheck, validationFingerprint, prCheckStateSchema} from '../scripts/lib/pr-checks.mjs';
 import {readProcessingState, saveProcessingState, isRateLimited, overlapSince} from '../scripts/lib/processing-state.mjs';
 import {completedRegistrationPRs, reconciliationStateSchema, sourceKey, prepareReconciliationState,
   processReconciliationWork} from '../scripts/lib/reconciliation.mjs';
@@ -15,21 +14,6 @@ import {isTrustedBotComment} from '../scripts/lib/bot-identity.mjs';
 
 const evidence = JSON.parse(await readFile(new URL('./fixtures/incremental-evidence.json', import.meta.url), 'utf8'));
 const profile = JSON.parse(await readFile(new URL('../participants/asymecat.json', import.meta.url), 'utf8'));
-
-test('successful PR checks are reused only for their verified revision and update time', () => {
-  const {pr, check, trusted_ref: ref} = evidence;
-  const record = {fingerprint: validationFingerprint(pr, ref), updated_at: pr.updated_at,
-    checks: {[check.name]: check.id}};
-  assert.equal(reusableCheck(pr, ref, record, check), true);
-  const {changed_files, ...listItem} = pr;
-  assert.equal(reusableCheck(listItem, ref, record, check), false);
-  assert.equal(reusableCheck(pr, ref, {...record, updated_at: pr.created_at}, check), false);
-  assert.equal(reusableCheck(pr, pr.head.sha, record, check), false);
-  assert.equal(reusableCheck(pr, ref, {...record, checks: {}}, check), false);
-  assert.equal(reusableCheck(pr, ref, undefined, check), false);
-  const withoutCheck = {...check, head_sha: pr.base.sha};
-  assert.equal(reusableCheck(pr, ref, record, withoutCheck), false);
-});
 
 test('confirmed notification receipts survive new profile scans and leave pending messages eligible', async () => {
   const state = notificationStateSchema.parse({});
@@ -89,7 +73,6 @@ test('update cursors overlap while unfinished sources remain explicit retry entr
   assert.equal(isRateLimited(evidence.rate_limit), true);
   assert.equal(isRateLimited({cause: evidence.rate_limit}), true);
   assert.equal(isRateLimited(null), false);
-  assert.deepEqual(prCheckStateSchema.parse({}).prs, {});
 });
 
 test('terminal command failures are recorded while retryable sources remain pending', async () => {

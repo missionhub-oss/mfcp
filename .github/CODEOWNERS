@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Process Mission
+# SPDX-License-Identifier: MIT
+
+# Require maintainer review on automation, validation scripts, rules, and governance.
+/.github/ @zevorn
+/scripts/ @zevorn
+/site/ @zevorn
+/programs/*/rules/ @zevorn
+/programs/*/governance.json @zevorn
+/package.json @zevorn
+/package-lock.json @zevorn

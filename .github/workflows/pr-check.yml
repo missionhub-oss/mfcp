@@ -1,0 +1,46 @@
+name: PR check
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+concurrency:
+  group: mfcp-pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    name: validate
+    if: github.repository_id == '1428030862'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/mentor-membership-token
+        id: members
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login == format('{0}[bot]', vars.MFCP_APP_SLUG)
+        with:
+          app-id: ${{ vars.MFCP_APP_ID }}
+          private-key: ${{ secrets.MFCP_APP_PRIVATE_KEY }}
+      - name: Validate PR commits and registrations
+        run: node scripts/run-check.mjs pr-check.mjs
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+          MFCP_MEMBERS_TOKEN: ${{ steps.members.outputs.token }}
+          MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
+      - name: Run repository checks and tests
+        run: npm run check && npm test
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
