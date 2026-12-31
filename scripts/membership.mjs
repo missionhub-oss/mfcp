@@ -148,6 +148,19 @@ async function recognitionUpdate(client, pr, registrations, files) {
   return 'Recognition updates verified.';
 }
 
+async function isMaintainerAuthor(client, pr, levels) {
+  // Fork PR read-only tokens cannot query /collaborators/{login}/permission.
+  if (!['OWNER', 'MEMBER', 'COLLABORATOR'].includes(pr.author_association)) return false;
+  try {
+    const access = await client.request(`${client.root}/collaborators/${encodeURIComponent(pr.user.login)}/permission`);
+    return levels.includes(access.permission);
+  } catch (error) {
+    if (error.status !== 403) throw error;
+    const governance = (await client.file('programs/2026/governance.json', pr.base.sha)).value;
+    return governance.maintainers.includes(pr.user.id);
+  }
+}
+
 export async function validatePullRequest(client, number) {
   const pr = await client.request(`${client.root}/pulls/${number}`);
   const repo = await client.request(client.root);
@@ -164,15 +177,13 @@ export async function validatePullRequest(client, number) {
   }
   if (files.length === registrations.length && registrations.every(file =>
     file.status === 'removed' && /^participants\/[a-z0-9-]{1,39}\.json$/.test(file.filename))) {
-    const access = await client.request(`${client.root}/collaborators/${encodeURIComponent(pr.user.login)}/permission`);
-    if (!['admin', 'maintain', 'write'].includes(access.permission)) {
+    if (!await isMaintainerAuthor(client, pr, ['admin', 'maintain', 'write'])) {
       throw new Error('Registration removal requires a repository maintainer.');
     }
     if (pr.base.ref !== repo.default_branch) throw new Error('Removal must target the default branch.');
     return 'Maintainer registration removal; human review is required.';
   }
-  const permission = await client.request(`${client.root}/collaborators/${encodeURIComponent(pr.user.login)}/permission`);
-  if (['admin', 'maintain'].includes(permission.permission)) {
+  if (await isMaintainerAuthor(client, pr, ['admin', 'maintain'])) {
     const recognition = await recognitionUpdate(client, pr, registrations, files);
     if (recognition) return recognition;
   }

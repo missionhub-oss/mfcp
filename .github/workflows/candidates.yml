@@ -34,13 +34,9 @@ jobs:
           MFCP_MEMBERS_TOKEN: ${{ steps.members.outputs.token }}
           MFCP_APP_SLUG: ${{ vars.MFCP_APP_SLUG }}
   result:
-    name: ${{ matrix.check }}
+    name: validate
     needs: verify
     if: always() && github.repository_id == '1428030862'
-    strategy:
-      fail-fast: false
-      matrix:
-        check: ['JSON format and fields', 'validate', 'Progression integrity']
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

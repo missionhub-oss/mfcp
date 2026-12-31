@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {waitChecks} from '../scripts/progression.mjs';
 
-const NAMES = ['JSON format and fields', 'validate', 'Progression integrity'];
+const NAMES = ['validate'];
 
 function check(name, conclusion) {
   return {id: NAMES.indexOf(name) + 1, name, app: {id: 15368}, status: 'completed', conclusion};

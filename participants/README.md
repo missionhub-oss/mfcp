@@ -42,12 +42,11 @@ write access is managed separately.
 
 自动处理在提交后执行，内容可能短暂可见并触发通知。工作流失败或暂停期间可能延迟处理，维护者检查失败运行并重新执行。已删除的评论需要在注册完成后重新发表；已关闭的 Issue 可以在注册完成后重新打开。
 
-登记依据为默认分支中的身份文件。PR 创建、提交新修改、重新打开、编辑信息或转为待审核时，`Registration` 工作流执行以下检查：
+登记依据为默认分支中的身份文件。PR 创建、提交新修改、重新打开、编辑信息或转为待审核时，`PR check` 工作流运行必过检查 `validate`，一次完成以下验证：
 
-- `JSON format and fields`：检查 JSON 语法、字段集合、数字 ID 类型、用户名格式和小写用户名文件名。首次注册可以只提供 `github_id` 与 `github_login`；Bot 将其扩展为包含等级、经验值及历史的完整记录。完整记录大小不超过 2 MB，并校验历史与统计一致。
-- `validate`：查询 GitHub API，核对数字 ID 与用户名对应关系，并确认登记属于 PR 作者。账号更名时同时核对原文件的数字 ID。
-
-`Progression integrity` 同时检查每个 commit 的标题、正文行宽、作者 DCO、PR 标题、参与者修改权限、已发布年度规则的不可变性及 Bot 晋级依据。三项检查均为合并条件。检查读取 PR 文件作为数据，执行的代码来自默认分支。
+- **JSON 格式与冲突校验**：检查 `participants/*.json` 语法、字段集合、数字 ID 类型、用户名格式和小写用户名文件名，并确保与已有登记记录不存在重复 `github_id`。首次注册可以只提供 `github_id` 与 `github_login`；Bot 将其扩展为包含等级、经验值及历史的完整记录。完整记录大小不超过 2 MB，并校验历史与统计一致。
+- **身份与来源核验**：查询 GitHub API，核对数字 ID 与用户名对应关系，并确认登记来自作者 Fork 且属于 PR 作者。账号更名时同时核对原文件的数字 ID。
+- **提交规范与规则不可变性**：检查每个 commit 的标题、正文行宽、作者 DCO、PR 标题、已发布年度规则的不可变性及仓库单测。自动化工作流、校验脚本与治理规则的修改由 `.github/CODEOWNERS` 要求维护者审核。
 
 完整记录包含 `schema_version`、`level`、`experience`、`contributions`、`promotions`、`adjustments`、`last_event` 和 `updated_at`。本人更名 PR 保留已有成果和晋级历史。注册 PR 可以使用 L0、零经验及空历史的完整记录；等级与经验由 Bot 根据已核实的证据更新。
 
