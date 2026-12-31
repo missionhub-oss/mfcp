@@ -1,4 +1,39 @@
 {
   "github_id": 162577283,
-  "github_login": "musicandrap"
+  "github_login": "musicandrap",
+  "schema_version": 1,
+  "level": 1,
+  "experience": 0,
+  "contributions": [],
+  "promotions": [
+    {
+      "id": "registration-612",
+      "from": 0,
+      "to": 1,
+      "policy": {
+        "id": "2026.v9",
+        "sha": "27e9c587d524861196ef2844dc019520cadda053"
+      },
+      "proof": {
+        "source": {
+          "kind": "registration",
+          "pr": 612
+        },
+        "actor": 162577283,
+        "at": "2026-12-31T09:26:17Z",
+        "digest": "3c8a9538fb7a2038395c35fb29cd4fb66e002534c29655910fd80c375f0b2165",
+        "details": "{\"registration_pr\":\"https://github.com/missionhub-oss/mfcp/pull/612\",\"merge_commit\":\"965874bf2c7b38d1bd396304831a06b9880d43c5\"}"
+      },
+      "reason": "Identity registration PR merged.",
+      "evidence": [],
+      "review_pr": null
+    }
+  ],
+  "adjustments": [],
+  "recognitions": [],
+  "last_event": {
+    "kind": "registration",
+    "pr": 612
+  },
+  "updated_at": "2026-12-31T09:26:17Z"
 }
